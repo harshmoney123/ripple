@@ -1289,27 +1289,30 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
   const carryReveal = easeOutCubic(carryBack);
   const holdReveal = clamp01(mergeHold);
 
-  const flickLift = clamp01(flickTransfer / 0.24);
-  // Staggered 3-phase handoff with ZERO overlapping text layers:
+  const flickLift = clamp01(flickTransfer / 0.22);
+  // Staggered 3-phase handoff with ZERO overlapping text or graphic layers:
   // 1) TV ambient copy clears completely BEFORE card leaves phone (`0.06 -> 0.20`)
-  // 2) Flying card travels & exits completely BEFORE TV received canvas blooms (`0.18 -> 0.66`)
-  // 3) TV received canvas blooms ONLY AFTER flying card has exited (`0.67 -> 1.00`)
+  // 2) Flying card detaches solid-opaque (`opacity = 1`) from card slot (`0.22 -> 0.66`) & TV radar fades out (`0.56 -> 0.65`)
+  // 3) TV received canvas blooms ONLY AFTER flying card & radar ring have completely exited (`0.67 -> 1.00`)
   const tvAmbientCopyOpacity =
     flickTarget === "tv" ? 1 - easeOutCubic(clamp01((flickTransfer - 0.06) / 0.14)) : 1;
-  const flickFlight = clamp01((flickTransfer - 0.18) / 0.48);
+  const tvRadarOpacity =
+    flickTarget === "tv" ? 1 - easeOutCubic(clamp01((flickTransfer - 0.56) / 0.09)) : 1;
+  const flickFlight = clamp01((flickTransfer - 0.22) / 0.44);
   const flickArrive = clamp01((flickTransfer - 0.67) / 0.33);
   const flickTargetPos = poseLayout.positions[flickTarget];
   const flickTargetSpec = CONNECTED_SURFACE_MAP[flickTarget];
-  const showFlyingCard = flickTransfer > 0.18 && flickTransfer < 0.66;
+  const showFlyingCard = flickTransfer >= 0.22 && flickTransfer < 0.66;
 
-  const flightStart = { x: posHome.x, y: posHome.y - 340 };
+  // Launch solid-opaque straight from the card slot (`posHome.y - 60`) so card never crossfades over the phone header!
+  const flightStart = { x: posHome.x, y: posHome.y - 60 };
   const flightEnd = { x: flickTargetPos.x, y: flickTargetPos.y };
   const flightEased = easeInOutCubic(flickFlight);
   const flyingX = flightStart.x + (flightEnd.x - flightStart.x) * flightEased;
   const flyingY = flightStart.y + (flightEnd.y - flightStart.y) * flightEased;
-  const flyingScale = 0.86 + Math.sin(Math.PI * flickFlight) * 0.16;
-  const flyingCardOpacity =
-    flickFlight < 0.12 ? flickFlight / 0.12 : flickFlight > 0.84 ? Math.max(0, (1 - flickFlight) / 0.16) : 1;
+  const flyingScale = 0.92 + Math.sin(Math.PI * flickFlight) * 0.12;
+  // Solid `1.0` opacity from launch across the entire transit over the phone; dissolves cleanly ONLY once centered inside empty dark TV (`> 0.84`)
+  const flyingCardOpacity = flickFlight > 0.84 ? Math.max(0, (1 - flickFlight) / 0.16) : 1;
 
   const tvReceived = flickTarget === "tv" && flickTransfer >= 0.67;
   const tvReveal = flickTarget === "tv" ? easeOutCubic(flickArrive) : 0;
@@ -1326,9 +1329,10 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
   const endDriftScale = endCard > 0.005 ? 0.980 + endDriftT * 0.032 : 1;
   const endDriftY = endCard > 0.005 ? (1 - endCard) * 10 - endDriftT * 6 : 0;
 
-  // Hide the top room-orientation pill during the return sweep back to Feed (`flickTransfer >= 0.95 && artifactFocus < 0.98`)
-  // so the receding TV card never slides underneath it (zero text-over-text at 35.0–35.9s!)
-  const showRoomPill = cam.zoom < 0.68 && (!film || (flickTransfer < 0.95 || artifactFocus > 0.98));
+  // Smoothly fade the top room-orientation pill across `cam.zoom 0.56 -> 0.66` (~10 frames, ZERO 1-frame pop!)
+  // and keep it hidden during the return sweep back to Feed (`flickTransfer >= 0.90 && artifactFocus < 0.99`)
+  const zoomPillFade = easeOutCubic(clamp01((0.66 - cam.zoom) / 0.10));
+  const roomPillOpacity = film && flickTransfer >= 0.90 && artifactFocus < 0.99 ? 0 : zoomPillFade;
 
   // In film mode, render ONLY the surfaces participating in this story (ZERO cropped side tablet/dummy cards!)
   const showNonStorySurfaces = !film;
@@ -1693,7 +1697,7 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
                   onPointerUp={onArtifactFlickUp}
                   onPointerCancel={onArtifactFlickUp}
                   style={{
-                    opacity: flickTransfer > 0.22 ? Math.max(0.14, 1 - (flickTransfer - 0.22) * 3.8).toFixed(3) : "1",
+                    opacity: flickTransfer >= 0.22 ? "0" : "1",
                     transform:
                       flickTransfer > 0.005
                         ? `perspective(900px) translate3d(0, ${(-18 * flickLift - dragLiftPx * 0.25).toFixed(1)}px, 0) scale(${(1 - 0.06 * flickLift).toFixed(3)}) rotateX(${(5.5 * flickLift).toFixed(2)}deg)`
@@ -1816,8 +1820,8 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
             </header>
 
             <div className="pi-tv-screen">
-              {tvReveal < 0.98 && (
-                <div className="pi-tv-ambient" style={{ opacity: (1 - tvReveal).toFixed(3) }}>
+              {tvRadarOpacity > 0.01 && (
+                <div className="pi-tv-ambient" style={{ opacity: tvRadarOpacity.toFixed(3) }}>
                   <svg className="pi-tv-radar-svg" viewBox="0 0 400 400" aria-hidden>
                     <circle cx="200" cy="200" r="64" fill="none" stroke="rgba(232,238,240,0.16)" strokeWidth="1" />
                     <circle cx="200" cy="200" r="118" fill="none" stroke="rgba(232,238,240,0.10)" strokeWidth="1" strokeDasharray="4 8" />
@@ -2185,9 +2189,14 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
         </nav>
       )}
 
-      {/* Clean Plain-English Orientation Header when viewing the connected Phone → TV surface */}
-      {showRoomPill && (
-        <div className={`pi-infinity-brand${!film ? " is-below-pose" : ""}`} data-testid="infinity-brand-pill" aria-hidden>
+      {/* Clean Plain-English Orientation Header when viewing the connected Phone → TV surface (smooth 10-frame zoom fade!) */}
+      {roomPillOpacity > 0.01 && (
+        <div
+          className={`pi-infinity-brand${!film ? " is-below-pose" : ""}`}
+          data-testid="infinity-brand-pill"
+          style={{ opacity: roomPillOpacity.toFixed(3) }}
+          aria-hidden
+        >
           <RippleTakuLockup variant="glass" />
           {film && (
             <div className="pi-infinity-pose-sub" data-testid="infinity-facing-label">

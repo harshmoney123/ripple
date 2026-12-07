@@ -1,6 +1,6 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-ez_0d8O5.js","assets/protocol-CxI9IX4R.js","assets/index-Ce8e3NYt.js","assets/index-BR4qiAL9.css"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-CiFwxFOI.js","assets/protocol-CxI9IX4R.js","assets/index-D7c9DrTk.js","assets/index-BR4qiAL9.css"])))=>i.map(i=>d[i]);
 import { d as __toESM, l as require_react, o as require_jsx_runtime, s as require_client } from "./protocol-CxI9IX4R.js";
-import { a as parseEnvelope, i as Sequencer, n as initToken, o as strokePath, r as withT, t as __vitePreload } from "./index-Ce8e3NYt.js";
+import { a as parseEnvelope, i as Sequencer, n as initToken, o as strokePath, r as withT, t as __vitePreload } from "./index-D7c9DrTk.js";
 // node_modules/@kvnloo/canvas-wm/src/types.ts
 /** What a window shows. The renderer owns the mapping from kind to component. */
 var WINDOW_KINDS = [
@@ -37280,7 +37280,7 @@ function TakuWindowBody({ view, slotKey, compact = false }) {
 	}
 }
 // src/desk/windows.tsx
-var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-ez_0d8O5.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3])));
+var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-CiFwxFOI.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3])));
 /**
 * What a window shows, by kind. `dzi` draws nothing here: its pixels come from the desk's one tile canvas,
 * which sits under the window chrome. Everything heavy is lazy or attribute-driven: `<video>` is played and
@@ -40834,16 +40834,17 @@ function TakuPhoneInfinity({ film = false }) {
 	const artifactLayerOpacity = easeOutCubic(clamp01((focusReveal - .55) / .45));
 	const carryReveal = easeOutCubic(carryBack);
 	const holdReveal = clamp01(mergeHold);
-	const flickLift = clamp01(flickTransfer / .24);
+	const flickLift = clamp01(flickTransfer / .22);
 	const tvAmbientCopyOpacity = flickTarget === "tv" ? 1 - easeOutCubic(clamp01((flickTransfer - .06) / .14)) : 1;
-	const flickFlight = clamp01((flickTransfer - .18) / .48);
+	const tvRadarOpacity = flickTarget === "tv" ? 1 - easeOutCubic(clamp01((flickTransfer - .56) / .09)) : 1;
+	const flickFlight = clamp01((flickTransfer - .22) / .44);
 	const flickArrive = clamp01((flickTransfer - .67) / .33);
 	const flickTargetPos = poseLayout.positions[flickTarget];
 	const flickTargetSpec = CONNECTED_SURFACE_MAP[flickTarget];
-	const showFlyingCard = flickTransfer > .18 && flickTransfer < .66;
+	const showFlyingCard = flickTransfer >= .22 && flickTransfer < .66;
 	const flightStart = {
 		x: posHome.x,
-		y: posHome.y - 340
+		y: posHome.y - 60
 	};
 	const flightEnd = {
 		x: flickTargetPos.x,
@@ -40852,8 +40853,8 @@ function TakuPhoneInfinity({ film = false }) {
 	const flightEased = easeInOutCubic(flickFlight);
 	const flyingX = flightStart.x + (flightEnd.x - flightStart.x) * flightEased;
 	const flyingY = flightStart.y + (flightEnd.y - flightStart.y) * flightEased;
-	const flyingScale = .86 + Math.sin(Math.PI * flickFlight) * .16;
-	const flyingCardOpacity = flickFlight < .12 ? flickFlight / .12 : flickFlight > .84 ? Math.max(0, (1 - flickFlight) / .16) : 1;
+	const flyingScale = .92 + Math.sin(Math.PI * flickFlight) * .12;
+	const flyingCardOpacity = flickFlight > .84 ? Math.max(0, (1 - flickFlight) / .16) : 1;
 	const tvReceived = flickTarget === "tv" && flickTransfer >= .67;
 	const tvReveal = flickTarget === "tv" ? easeOutCubic(flickArrive) : 0;
 	const tabletReceived = flickTarget === "tablet" && flickTransfer >= .67;
@@ -40863,7 +40864,8 @@ function TakuPhoneInfinity({ film = false }) {
 	const endDriftT = Math.min(1, Math.max(0, (sceneTime - 47.05) / 2.2));
 	const endDriftScale = endCard > .005 ? .98 + endDriftT * .032 : 1;
 	const endDriftY = endCard > .005 ? (1 - endCard) * 10 - endDriftT * 6 : 0;
-	const showRoomPill = cam.zoom < .68 && (!film || flickTransfer < .95 || artifactFocus > .98);
+	const zoomPillFade = easeOutCubic(clamp01((.66 - cam.zoom) / .1));
+	const roomPillOpacity = film && flickTransfer >= .9 && artifactFocus < .99 ? 0 : zoomPillFade;
 	const showNonStorySurfaces = !film;
 	const hideOrbitalsInVerticalCorridor = film && Math.abs(cam.x) < 40 && cam.y < -150;
 	const thumbHatchShift = (sceneTime * 16 % 18).toFixed(2);
@@ -41216,7 +41218,7 @@ function TakuPhoneInfinity({ film = false }) {
 											onPointerUp: onArtifactFlickUp,
 											onPointerCancel: onArtifactFlickUp,
 											style: {
-												opacity: flickTransfer > .22 ? Math.max(.14, 1 - (flickTransfer - .22) * 3.8).toFixed(3) : "1",
+												opacity: flickTransfer >= .22 ? "0" : "1",
 												transform: flickTransfer > .005 ? `perspective(900px) translate3d(0, ${(-18 * flickLift - dragLiftPx * .25).toFixed(1)}px, 0) scale(${(1 - .06 * flickLift).toFixed(3)}) rotateX(${(5.5 * flickLift).toFixed(2)}deg)` : void 0
 											},
 											children: [
@@ -41379,9 +41381,9 @@ function TakuPhoneInfinity({ film = false }) {
 									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "pi-tv-screen",
-									children: [tvReveal < .98 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									children: [tvRadarOpacity > .01 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "pi-tv-ambient",
-										style: { opacity: (1 - tvReveal).toFixed(3) },
+										style: { opacity: tvRadarOpacity.toFixed(3) },
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
 											className: "pi-tv-radar-svg",
 											viewBox: "0 0 400 400",
@@ -41829,9 +41831,10 @@ function TakuPhoneInfinity({ film = false }) {
 					children: "Room"
 				})]
 			}),
-			showRoomPill && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			roomPillOpacity > .01 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: `pi-infinity-brand${!film ? " is-below-pose" : ""}`,
 				"data-testid": "infinity-brand-pill",
+				style: { opacity: roomPillOpacity.toFixed(3) },
 				"aria-hidden": true,
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RippleTakuLockup, { variant: "glass" }), film && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "pi-infinity-pose-sub",
