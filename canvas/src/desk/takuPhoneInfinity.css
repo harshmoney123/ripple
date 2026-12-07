@@ -1,0 +1,1435 @@
+/* ============================================================================
+ * Taku Phone-Infinity & OG Orbitals Liquid-Glass Spatial Phone OS
+ * Native 390x844 (9:16 portrait) full-bleed infinite spatial world
+ * ============================================================================ */
+
+.pi-root {
+  --pi-mood: 0;
+  --pi-font: "Inter", "SF Pro Display", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --pi-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
+  --pi-coral: #ff713e;
+  --pi-cyan: #5bb8d4;
+  --pi-holo: #8ee4ff;
+  --pi-violet: #9b60ff;
+  --pi-mint: #7fe8c8;
+  --pi-rose: #cc4466;
+  --pi-rose-text: #ff8aa6;
+
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  font-family: var(--pi-font);
+  background: #070a14;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.pi-root *,
+.pi-root *::before,
+.pi-root *::after {
+  box-sizing: border-box;
+}
+
+/* ============================================================================
+ * Dynamic Breathing Luminous World Backdrop (Daylight Pearl <-> OG Orbitals Glass)
+ * ============================================================================ */
+
+.pi-bg-day,
+.pi-bg-night,
+.pi-bg-grain,
+.pi-parallax-stars,
+.pi-parallax-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Mood = 0.0: Sunlit Taku Pearl Daylight Aurora */
+.pi-bg-day {
+  z-index: 0;
+  opacity: calc(1 - var(--pi-mood));
+  background:
+    radial-gradient(56% 48% at 14% 12%, rgba(255, 158, 122, 0.38) 0%, transparent 68%),
+    radial-gradient(52% 46% at 88% 18%, rgba(114, 208, 236, 0.28) 0%, transparent 68%),
+    radial-gradient(54% 48% at 64% 88%, rgba(164, 150, 255, 0.22) 0%, transparent 68%),
+    radial-gradient(44% 40% at 22% 76%, rgba(255, 214, 150, 0.28) 0%, transparent 68%),
+    linear-gradient(165deg, #f9fbff 0%, #eaf1fb 48%, #f2eff9 100%);
+}
+
+/* Mood = 1.0: OG Orbitals Liquid Glass / Jarvis Obsidian (from worlds.css) */
+.pi-bg-night {
+  z-index: 1;
+  opacity: var(--pi-mood);
+  background:
+    radial-gradient(48% 46% at 14% 16%, rgba(255, 158, 122, 0.62) 0%, transparent 72%),
+    radial-gradient(52% 52% at 86% 20%, rgba(53, 201, 193, 0.56) 0%, transparent 72%),
+    radial-gradient(58% 52% at 62% 88%, rgba(109, 92, 255, 0.58) 0%, transparent 72%),
+    radial-gradient(42% 40% at 24% 80%, rgba(255, 207, 110, 0.34) 0%, transparent 72%),
+    linear-gradient(162deg, #1b2550 0%, #0d132b 46%, #070a14 100%);
+}
+
+.pi-bg-night::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-radial-gradient(circle at 72% 38%, rgba(255, 255, 255, 0.055) 0 1.5px, transparent 1.5px 28px),
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 22px);
+  filter: blur(1.4px);
+}
+
+/* Fine tactile SVG film grain (matches worlds.css glass/dash finish) */
+.pi-bg-grain {
+  z-index: 2;
+  opacity: calc(0.045 + var(--pi-mood) * 0.08);
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' seed='3' stitchTiles='stitch'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>");
+}
+
+/* Parallax Depth Layer 1 (0.55x): Infinite Nebula Starfield */
+.pi-parallax-stars {
+  z-index: 3;
+  overflow: visible;
+  will-change: transform;
+}
+
+/* Parallax Depth Layer 2 (0.85x): Infinite Mathematical Coordinate Mote Grid */
+.pi-parallax-grid {
+  z-index: 4;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(142, 228, 255, 0.34) 1px, transparent 0),
+    linear-gradient(to right, rgba(142, 228, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(142, 228, 255, 0.055) 1px, transparent 1px);
+  opacity: calc(0.18 + var(--pi-mood) * 0.45);
+}
+
+.pi-parallax-grid-day {
+  z-index: 4;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle at 1px 1px, rgba(34, 48, 86, 0.14) 1px, transparent 0);
+  opacity: calc((1 - var(--pi-mood)) * 0.42);
+}
+
+/* ============================================================================
+ * Continuous Infinite 2D Spatial World Plane
+ * ============================================================================ */
+
+.pi-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 10;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.pi-world-svg {
+  position: absolute;
+  left: -2400px;
+  top: -2200px;
+  width: 4800px;
+  height: 4400px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.pi-world-svg.is-front {
+  z-index: 40;
+}
+
+.pi-world-svg.is-back {
+  z-index: 1;
+}
+
+/* Base island container */
+.pi-island {
+  position: absolute;
+  z-index: 10;
+  border-radius: 34px;
+  transition: box-shadow 260ms ease;
+}
+
+.pi-island.is-clickable {
+  cursor: pointer;
+}
+
+/* Floating spatial coordinate label above islands (visible when zoomed out < 0.78) */
+.pi-island-tag {
+  position: absolute;
+  left: 16px;
+  bottom: calc(100% + 14px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-family: var(--pi-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(238, 246, 251, 0.94);
+  background: rgba(11, 16, 36, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-top-color: rgba(255, 255, 255, 0.48);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: 0 8px 24px rgba(5, 8, 22, 0.35);
+  white-space: nowrap;
+  pointer-events: none;
+  transform-origin: left bottom;
+}
+
+.pi-island-tag i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pi-holo);
+  box-shadow: 0 0 10px var(--pi-holo);
+}
+
+/* ============================================================================
+ * Island 1: HOME FEED (390x844) — Sunlit Taku Pearl Liquid Glass
+ * ============================================================================ */
+
+.pi-home {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px 20px;
+  border-radius: inherit;
+  color: #16181f;
+  background:
+    radial-gradient(75% 42% at 12% 8%, rgba(255, 158, 122, 0.32) 0%, transparent 70%),
+    radial-gradient(70% 42% at 92% 16%, rgba(116, 206, 232, 0.24) 0%, transparent 70%),
+    radial-gradient(65% 44% at 54% 92%, rgba(158, 142, 255, 0.16) 0%, transparent 70%),
+    linear-gradient(170deg, rgba(252, 253, 255, 0.94) 0%, rgba(236, 243, 252, 0.90) 56%, rgba(244, 241, 251, 0.92) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 32px 90px rgba(24, 34, 68, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  overflow: hidden;
+  position: relative;
+}
+
+.pi-home.is-fullbleed {
+  border-radius: 0;
+  border-color: transparent;
+  box-shadow: none;
+  background: transparent;
+}
+
+.pi-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: rgba(22, 24, 31, 0.88);
+}
+
+.pi-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #136d40;
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  box-shadow: 0 4px 14px rgba(19, 109, 64, 0.1), inset 0 1px 0 #ffffff;
+}
+
+.pi-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.65);
+}
+
+.pi-home-head {
+  padding: 2px 4px 14px;
+}
+
+.pi-home-date {
+  font-family: var(--pi-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(22, 24, 31, 0.5);
+}
+
+.pi-home-title {
+  margin: 4px 0 0;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: #14161d;
+}
+
+.pi-home-stack {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  min-height: 0;
+  position: relative;
+}
+
+/* Luminous Carry-Back Verdict Card (materializes smoothly when carryBack > 0) */
+.pi-carry-wrap {
+  position: relative;
+  overflow: hidden;
+  will-change: max-height, opacity, transform;
+}
+
+.pi-carry-mote {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, #8ee4ff 35%, #ff713e 72%, transparent 100%);
+  box-shadow: 0 0 28px rgba(255, 113, 62, 0.72), 0 0 42px rgba(91, 184, 212, 0.55);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.pi-carry-card {
+  position: relative;
+  padding: 14px 15px;
+  border-radius: 24px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.95) 0%, rgba(242, 252, 247, 0.9) 55%, rgba(255, 245, 240, 0.9) 100%);
+  backdrop-filter: blur(26px) saturate(1.5);
+  -webkit-backdrop-filter: blur(26px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 14px 36px rgba(22, 125, 76, 0.14),
+    0 4px 16px rgba(255, 113, 62, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.pi-carry-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(120deg, #ff713e 0%, #35c9c1 48%, #22c55e 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.pi-carry-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.pi-carry-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-family: var(--pi-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: #0f6b3d;
+  background: rgba(34, 197, 94, 0.14);
+}
+
+.pi-carry-origin {
+  font-size: 11px;
+  font-weight: 600;
+  color: #c24b22;
+  background: rgba(255, 113, 62, 0.11);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.pi-carry-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #11141b;
+}
+
+.pi-carry-sub {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.38;
+  color: rgba(20, 24, 34, 0.72);
+}
+
+/* Calm Frosted Taku Pearl Glass Cards */
+.pi-pearl-card {
+  position: relative;
+  padding: 14px 16px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(26px) saturate(1.45);
+  -webkit-backdrop-filter: blur(26px) saturate(1.45);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 12px 34px rgba(34, 48, 86, 0.075),
+    0 2px 6px rgba(34, 48, 86, 0.03),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pi-pearl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pi-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: rgba(22, 24, 31, 0.78);
+  background: rgba(22, 24, 31, 0.055);
+}
+
+.pi-tag-pill.is-blue {
+  color: #0055a5;
+  background: rgba(0, 95, 185, 0.1);
+}
+
+.pi-tag-pill.is-green {
+  color: #136d40;
+  background: rgba(34, 197, 94, 0.13);
+}
+
+.pi-tag-pill.is-coral {
+  color: #c74719;
+  background: rgba(255, 113, 62, 0.13);
+}
+
+.pi-flight-grid {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 2px 0;
+}
+
+.pi-iata {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: #14161d;
+}
+
+.pi-iata-sub {
+  font-family: var(--pi-mono);
+  font-size: 11px;
+  color: rgba(22, 24, 31, 0.52);
+  margin-top: 3px;
+}
+
+.pi-flight-arc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.pi-flight-line {
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(0, 95, 185, 0.2), #005fb9 50%, rgba(255, 113, 62, 0.75));
+  position: relative;
+}
+
+.pi-flight-line::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff713e;
+  box-shadow: 0 0 10px rgba(255, 113, 62, 0.6);
+}
+
+.pi-flight-meta {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: rgba(22, 24, 31, 0.62);
+}
+
+.pi-card-h {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: #14161d;
+}
+
+.pi-card-p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: rgba(22, 24, 31, 0.66);
+}
+
+.pi-bio-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.pi-bio-cell {
+  padding: 8px 10px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pi-bio-cell strong {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #14161d;
+  line-height: 1.05;
+}
+
+.pi-bio-cell span {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: rgba(22, 24, 31, 0.56);
+}
+
+/* Sleek #1b1b1b Bottom Sparkle Voice Pill */
+.pi-sparkle-dock {
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.pi-sparkle-pill {
+  width: 100%;
+  height: 54px;
+  padding: 0 16px 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(180deg, rgba(35, 37, 45, 0.94), rgba(20, 21, 27, 0.96));
+  box-shadow:
+    0 14px 32px rgba(15, 18, 30, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.pi-sparkle-orb {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  color: #ffffff;
+  background: radial-gradient(circle at 32% 28%, #8ee4ff 0%, #5bb8d4 45%, #7c5cff 85%);
+  box-shadow: 0 0 18px rgba(91, 184, 212, 0.55);
+}
+
+.pi-sparkle-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pi-sparkle-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+}
+
+.pi-sparkle-wave i {
+  display: block;
+  width: 3px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #8ee4ff, #ff9e7a);
+}
+
+/* ============================================================================
+ * Island 2: ORBITALS (390x844) — PURE OG ORBITALS WEBGL JARVIS PHONE LAYOUT
+ * ============================================================================ */
+
+.pi-orbitals-island {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  overflow: hidden;
+  position: relative;
+  background: #000000;
+  border: 1px solid rgba(142, 228, 255, 0.22);
+  box-shadow:
+    0 34px 96px rgba(2, 5, 16, 0.72),
+    0 0 42px rgba(79, 212, 238, 0.12),
+    inset 0 1px 0 rgba(142, 228, 255, 0.28);
+}
+
+.pi-orbitals-island.is-fullbleed {
+  border-radius: 0;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.pi-orbitals-host {
+  width: 100%;
+  height: 100%;
+}
+
+/* Keep OG Orbitals phone panel 100% flush with zero extra chrome or borders */
+.pi-orbitals-host.lk-root.lk-panel[data-lk-theme="jarvis"][data-lk-layout="phone"] {
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  --lk-peek: 44px;
+}
+
+.pi-orbitals-host .lk-phone {
+  padding: 14px 16px calc(var(--lk-peek) + 6px);
+  gap: 9px;
+}
+
+.pi-orbitals-host .lk-orbit-host {
+  margin: -4px 0 -6px;
+}
+
+/* ============================================================================
+ * Shared Dark Liquid Glass Panel Styling (Islands 3, 4, 5, 6)
+ * ============================================================================ */
+
+.pi-glass-panel {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: #f3f7ff;
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(24, 33, 74, 0.46) 48%,
+    rgba(11, 15, 36, 0.72) 100%
+  );
+  backdrop-filter: blur(28px) saturate(1.45);
+  -webkit-backdrop-filter: blur(28px) saturate(1.45);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-top-color: rgba(255, 255, 255, 0.56);
+  box-shadow:
+    0 32px 86px rgba(5, 8, 26, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.44);
+  overflow: hidden;
+  position: relative;
+}
+
+.pi-glass-kicker {
+  font-family: var(--pi-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(142, 228, 255, 0.86);
+}
+
+.pi-glass-title {
+  margin: 2px 0 0;
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(6, 10, 28, 0.35);
+}
+
+.pi-glass-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-family: var(--pi-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: #eef6fb;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  border-top-color: rgba(255, 255, 255, 0.48);
+  white-space: nowrap;
+}
+
+.pi-glass-pill.is-emerald {
+  color: #9ff7d6;
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(127, 232, 200, 0.45);
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.22);
+}
+
+.pi-glass-pill.is-coral {
+  color: #ffd3c2;
+  background: rgba(255, 113, 62, 0.22);
+  border-color: rgba(255, 158, 122, 0.5);
+}
+
+.pi-glass-pill.is-standin {
+  color: rgba(238, 246, 251, 0.82);
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.pi-glass-pill.is-concept {
+  color: #d6c4ff;
+  background: rgba(155, 96, 255, 0.2);
+  border: 1px dashed rgba(187, 128, 255, 0.62);
+}
+
+/* ============================================================================
+ * Island 3: S-PEN INK STUDIO (390x700)
+ * ============================================================================ */
+
+.pi-ink-studio {
+  padding: 20px 18px 18px;
+  gap: 14px;
+}
+
+.pi-ink-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pi-ink-canvas-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 360px;
+  border-radius: 26px;
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(85% 75% at 50% 42%, rgba(255, 255, 255, 0.2) 0%, rgba(18, 25, 56, 0.34) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-top-color: rgba(255, 255, 255, 0.56);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  overflow: hidden;
+  cursor: crosshair;
+}
+
+.pi-ink-taku-card {
+  width: 100%;
+  padding: 18px 17px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.91);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.98);
+  box-shadow: 0 18px 44px rgba(10, 14, 40, 0.28);
+  color: #16181f;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  pointer-events: none;
+}
+
+.pi-ink-card-spec {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(22, 24, 31, 0.09);
+  font-family: var(--pi-mono);
+  font-size: 11.5px;
+  color: #1e2432;
+}
+
+.pi-ink-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pi-ink-receipts {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.pi-receipt-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-top-color: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 8px 22px rgba(5, 8, 24, 0.24);
+  will-change: opacity, transform;
+}
+
+.pi-receipt-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.pi-receipt-idx {
+  font-family: var(--pi-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 113, 62, 0.24);
+  color: #ffd3c2;
+  border: 1px solid rgba(255, 158, 122, 0.48);
+}
+
+.pi-receipt-idx.is-cyan {
+  background: rgba(53, 201, 193, 0.22);
+  color: #b4f8f0;
+  border-color: rgba(142, 228, 255, 0.48);
+}
+
+.pi-receipt-text {
+  font-size: 13px;
+  font-weight: 550;
+  color: #f4f8ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pi-receipt-schema {
+  font-family: var(--pi-mono);
+  font-size: 10.5px;
+  color: rgba(142, 228, 255, 0.8);
+  flex: none;
+}
+
+/* ============================================================================
+ * Island 4: 6x VIRTUAL PHONE SCREENS (640x680)
+ * ============================================================================ */
+
+.pi-screens-panel {
+  padding: 22px;
+  gap: 16px;
+}
+
+/* Radiant Emerald Display-0 Protective Halo */
+.pi-d0-halo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 15px;
+  border-radius: 18px;
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.22), rgba(53, 201, 193, 0.12) 60%, rgba(255, 255, 255, 0.08));
+  border: 1px solid rgba(127, 232, 200, 0.48);
+  box-shadow: 0 0 32px rgba(16, 185, 129, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.pi-d0-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pi-d0-beacon {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.22), 0 0 16px #4ade80;
+}
+
+.pi-d0-title {
+  font-size: 14.5px;
+  font-weight: 650;
+  color: #ecfdf5;
+  letter-spacing: -0.01em;
+}
+
+.pi-d0-sub {
+  font-family: var(--pi-mono);
+  font-size: 11px;
+  color: rgba(167, 243, 208, 0.84);
+}
+
+.pi-phones-grid {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 14px;
+  min-height: 0;
+}
+
+.pi-mini-phone {
+  position: relative;
+  border-radius: 24px;
+  padding: 10px 11px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: linear-gradient(170deg, rgba(255, 255, 255, 0.16), rgba(14, 20, 44, 0.66) 55%, rgba(8, 12, 28, 0.82));
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  border-top-color: rgba(255, 255, 255, 0.56);
+  box-shadow: 0 16px 34px rgba(4, 7, 22, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  overflow: hidden;
+}
+
+.pi-mini-notch {
+  width: 44px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  margin: 0 auto 2px;
+}
+
+.pi-mini-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.pi-mini-did {
+  font-family: var(--pi-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #8ee4ff;
+}
+
+.pi-mini-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.pi-mini-app {
+  font-size: 13.5px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.pi-mini-body {
+  flex: 1 1 auto;
+  padding: 9px 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 11.5px;
+  line-height: 1.38;
+  color: rgba(235, 243, 255, 0.86);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.pi-mini-status {
+  font-family: var(--pi-mono);
+  font-size: 10px;
+  color: rgba(127, 232, 200, 0.9);
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* ============================================================================
+ * Island 5: ELEMENTS BYO & 15 AODL TOPOLOGIES (560x640)
+ * ============================================================================ */
+
+.pi-elements-panel {
+  padding: 20px;
+  gap: 13px;
+}
+
+.pi-byo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.pi-byo-pill {
+  padding: 9px 10px;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-top-color: rgba(255, 255, 255, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.pi-byo-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.pi-byo-orb {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: 0 0 10px currentColor;
+}
+
+.pi-byo-tier {
+  font-family: var(--pi-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(238, 246, 251, 0.88);
+}
+
+.pi-aodl-hero-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+}
+
+.pi-aodl-hero-tile {
+  padding: 8px 8px 9px;
+  border-radius: 16px;
+  background: rgba(9, 13, 30, 0.56);
+  border: 1px solid rgba(142, 228, 255, 0.2);
+  border-top-color: rgba(255, 255, 255, 0.36);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.pi-aodl-svg-box {
+  width: 78px;
+  height: 78px;
+  display: grid;
+  place-items: center;
+}
+
+.pi-aodl-svg-box svg {
+  width: 78px;
+  height: 78px;
+  display: block;
+}
+
+.pi-aodl-label {
+  font-family: var(--pi-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(238, 246, 251, 0.88);
+}
+
+.pi-aodl-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-top: auto;
+}
+
+.pi-aodl-mini {
+  padding: 6px 5px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.pi-aodl-mini b {
+  font-family: var(--pi-mono);
+  font-size: 11px;
+  color: #8ee4ff;
+}
+
+.pi-aodl-mini span {
+  font-size: 9.5px;
+  color: rgba(235, 243, 255, 0.74);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* ============================================================================
+ * Island 6: TAILNET MULTI-CANVAS MESH (540x620)
+ * ============================================================================ */
+
+.pi-tailnet-panel {
+  padding: 20px;
+  gap: 14px;
+}
+
+.pi-mesh-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.pi-mesh-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pi-mesh-cards {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 11px;
+  align-content: space-between;
+}
+
+.pi-device-tile {
+  padding: 12px 13px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.15), rgba(14, 21, 48, 0.64));
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  border-top-color: rgba(255, 255, 255, 0.52);
+  box-shadow: 0 12px 28px rgba(4, 8, 24, 0.36);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pi-device-tile.is-hub {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, rgba(53, 201, 193, 0.2), rgba(255, 158, 122, 0.14) 52%, rgba(16, 22, 52, 0.72));
+  border-color: rgba(142, 228, 255, 0.45);
+}
+
+.pi-device-tile.is-concept {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, rgba(155, 96, 255, 0.18), rgba(18, 14, 42, 0.68));
+  border: 1.5px dashed rgba(187, 128, 255, 0.68);
+}
+
+.pi-device-name {
+  font-size: 14px;
+  font-weight: 650;
+  color: #ffffff;
+  letter-spacing: -0.015em;
+}
+
+.pi-device-role {
+  font-family: var(--pi-mono);
+  font-size: 10.5px;
+  color: rgba(142, 228, 255, 0.85);
+}
+
+.pi-device-note {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: rgba(235, 243, 255, 0.8);
+}
+
+/* ============================================================================
+ * Peripheral Infinite Overscan Islands (makes zoomed-out phone genuinely infinite)
+ * ============================================================================ */
+
+.pi-peripheral {
+  position: absolute;
+  z-index: 5;
+  padding: 18px 20px;
+  border-radius: 28px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(20, 28, 66, 0.38));
+  backdrop-filter: blur(20px) saturate(1.3);
+  -webkit-backdrop-filter: blur(20px) saturate(1.3);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-top-color: rgba(255, 255, 255, 0.46);
+  box-shadow: 0 22px 60px rgba(4, 7, 24, 0.35);
+  color: rgba(240, 246, 255, 0.9);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+  opacity: 0.78;
+}
+
+.pi-periph-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pi-periph-title {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.pi-periph-kicker {
+  font-family: var(--pi-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(142, 228, 255, 0.82);
+}
+
+.pi-periph-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 76px;
+}
+
+.pi-periph-bars i {
+  flex: 1;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(142, 228, 255, 0.7), rgba(155, 96, 255, 0.28));
+}
+
+.pi-periph-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pi-periph-lines i {
+  display: block;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* ============================================================================
+ * Automatic Navigation Floating Pill + Edge Compass + End Card
+ * ============================================================================ */
+
+.pi-autonav-pill {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 80;
+  transform: translate3d(-50%, 0, 0);
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-family: var(--pi-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: #f4f9ff;
+  background: rgba(10, 14, 34, 0.72);
+  border: 1px solid rgba(142, 228, 255, 0.38);
+  border-top-color: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow: 0 14px 36px rgba(4, 8, 24, 0.5), 0 0 24px rgba(91, 184, 212, 0.25);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.pi-autonav-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #8ee4ff, #ff9e7a);
+  box-shadow: 0 0 12px #8ee4ff;
+}
+
+/* Subtle edge-of-screen directional spatial bezel ticks when zoomed in */
+.pi-compass-dot {
+  position: fixed;
+  z-index: 60;
+  border-radius: 999px;
+  pointer-events: none;
+  background: rgba(142, 228, 255, 0.85);
+  box-shadow: 0 0 10px rgba(142, 228, 255, 0.65);
+}
+
+.pi-compass-dot.is-h {
+  width: 18px;
+  height: 3px;
+  margin: -1.5px 0 0 -9px;
+}
+
+.pi-compass-dot.is-v {
+  width: 3px;
+  height: 18px;
+  margin: -9px 0 0 -1.5px;
+}
+
+.pi-compass-dot.is-day {
+  background: rgba(255, 113, 62, 0.72);
+  box-shadow: 0 0 8px rgba(255, 113, 62, 0.42);
+}
+
+/* Interactive quick-jump bar (strictly hidden in ?film=1 mode) */
+.pi-quickbar {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  z-index: 75;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(12, 16, 34, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(20px) saturate(1.5);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  box-shadow: 0 12px 32px rgba(4, 8, 24, 0.42);
+  max-width: calc(100vw - 24px);
+  overflow-x: auto;
+}
+
+.pi-quickbtn {
+  border: none;
+  background: transparent;
+  color: rgba(235, 243, 255, 0.82);
+  font-family: var(--pi-font);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pi-quickbtn.is-active {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+/* Optional clean glass end-card overlay */
+.pi-endcard {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  text-align: center;
+  background: radial-gradient(70% 60% at 50% 45%, rgba(11, 17, 38, 0.72), rgba(5, 8, 19, 0.92));
+  backdrop-filter: blur(28px) saturate(1.5);
+  -webkit-backdrop-filter: blur(28px) saturate(1.5);
+  pointer-events: none;
+}
+
+.pi-endcard-box {
+  padding: 28px 26px;
+  border-radius: 30px;
+  max-width: 334px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(16, 22, 52, 0.56));
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-top-color: rgba(255, 255, 255, 0.56);
+  box-shadow: 0 30px 80px rgba(4, 8, 24, 0.58);
+}
+
+.pi-endcard-kicker {
+  font-family: var(--pi-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8ee4ff;
+}
+
+.pi-endcard-title {
+  margin: 10px 0 8px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
+.pi-endcard-sub {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.48;
+  color: rgba(235, 243, 255, 0.8);
+}

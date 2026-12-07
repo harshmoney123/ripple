@@ -108,10 +108,27 @@ export function TakuWidget({ onExpand }: { onExpand: () => void }) {
           <p className="tk-card-sub">UIAutomator2 mobile padding run ready on Virtual Display 2.</p>
         </article>
 
-        {/* 1-Tap Expand Infinite Canvas Button */}
+        {/* 1-Tap Expand Infinite Canvas & Phone-Infinity Mode Buttons */}
         <button type="button" className="tk-widget-expand" data-testid="widget-expand-canvas" onClick={onExpand}>
           <span className="tk-expand-accent" aria-hidden />
           Expand Infinite Canvas
+        </button>
+        <button
+          type="button"
+          className="tk-widget-expand"
+          style={{ marginTop: 8, background: "rgba(255,255,255,0.78)", color: "#14161d", border: "1px solid rgba(255,255,255,0.92)" }}
+          data-testid="widget-open-phone-infinity"
+          onClick={() => {
+            const url = new URL(location.href);
+            url.searchParams.set("mode", "desk");
+            url.searchParams.set("board", "taku");
+            url.searchParams.set("infinity", "1");
+            url.searchParams.delete("widget");
+            location.href = url.toString();
+          }}
+        >
+          <span className="tk-expand-accent" style={{ background: "#5bb8d4" }} aria-hidden />
+          Open Phone Infinity · WebGL Orbitals
         </button>
       </div>
     </div>

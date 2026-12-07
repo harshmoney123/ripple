@@ -3,12 +3,24 @@ import { restore, serialize } from "@kvnloo/canvas-wm";
 import { SEEDS, taku } from "./seeds";
 import {
   describeOrbitalsAt,
+  describePhoneOrbitalsAt,
+  registerJarvisWebGLOrb,
   TAKU_ORBITALS_LANES,
   TAKU_ORBITALS_MOMENTS,
   TAKU_ORBITALS_THEME,
+  TAKU_PHONE_MODEL_COUNT,
+  TAKU_PHONE_ORBITALS_LANES,
+  TAKU_PHONE_ORBITALS_MOMENTS,
   takuOrbitalsScenario,
+  takuPhoneOrbitalsScenario,
   takuThemeForOrb,
 } from "./takuOrbitals";
+import {
+  computeBezierArc,
+  findInfinityIsland,
+  INFINITY_ISLANDS,
+  PERIPHERAL_ISLANDS,
+} from "./takuPhoneInfinity";
 import {
   fetchMirrorSlot,
   MIRROR_SLOTS,
@@ -239,5 +251,88 @@ describe("TAKU_ORBITALS_THEME & real @kvnloo/orbitals scenario", () => {
     expect(html).toContain('data-element="blackboard"');
     expect(html).toContain('data-element="craid"');
     expect(html).toContain('data-lk-theme="taku"');
+  });
+});
+
+describe("TakuPhoneInfinity 5-model Orbitals & spatial world geometry", () => {
+  it("enforces strictly 5 models + Council matching 'Five models are orbiting now'", () => {
+    const modelLanes = TAKU_PHONE_ORBITALS_LANES.filter((l) => l.role !== "council");
+    const councilLanes = TAKU_PHONE_ORBITALS_LANES.filter((l) => l.role === "council");
+    expect(TAKU_PHONE_MODEL_COUNT).toBe(5);
+    expect(modelLanes).toHaveLength(5);
+    expect(modelLanes.map((l) => l.label)).toEqual([
+      "LFM3-1.7B",
+      "Claude Haiku",
+      "Gemini Flash",
+      "GPT-5.2",
+      "Claude Opus",
+    ]);
+    expect(councilLanes).toHaveLength(1);
+    expect(councilLanes[0]?.label).toBe("Council");
+
+    // During fan-out, strictly 5 models orbit with zero extra lanes
+    const sFive = describePhoneOrbitalsAt(TAKU_PHONE_ORBITALS_MOMENTS.fiveModels);
+    expect(sFive.activeModelCount).toBe(5);
+    expect(sFive.hasCouncil).toBe(false);
+
+    // At changed beat, Council has joined alongside the 5 models and bridge card is CHANGED
+    const sChanged = describePhoneOrbitalsAt(TAKU_PHONE_ORBITALS_MOMENTS.changed);
+    expect(sChanged.activeModelCount).toBe(5);
+    expect(sChanged.hasCouncil).toBe(true);
+    const bridge = sChanged.cards.find((c) => c.id === "bridge");
+    expect(bridge?.kind).toBe("changed");
+    expect(bridge?.text).toContain("DISPLAY_0_GUARDED");
+
+    // At needsYou beat, NEEDS YOU card is pinned on top alongside rose CHANGED card
+    const sNeeds = describePhoneOrbitalsAt(TAKU_PHONE_ORBITALS_MOMENTS.needsYou);
+    expect(sNeeds.cards[0]?.id).toBe("pad-fix");
+    expect(sNeeds.cards[0]?.kind).toBe("needs");
+
+    // Registering Jarvis orb gracefully falls back to vector in headless Node (WebGL in browser)
+    const renderer = registerJarvisWebGLOrb();
+    expect(["webgl", "vector"]).toContain(renderer);
+
+    const html = renderLanesPanel(
+      takuPhoneOrbitalsScenario.viewAt(TAKU_PHONE_ORBITALS_MOMENTS.changed),
+      TAKU_PHONE_ORBITALS_MOMENTS.changed,
+      { theme: "jarvis", orb: "jarvis-orb", layout: "phone", board: "v2" },
+    );
+    expect(html).toContain('data-lk-theme="jarvis"');
+    expect(html).toContain("DISPLAY_0_GUARDED");
+  });
+
+  it("places all 6 hero islands and 12 peripheral overscan islands cleanly without overlap", () => {
+    expect(INFINITY_ISLANDS.map((i) => [i.id, i.x, i.y, i.w, i.h])).toEqual([
+      ["home", 0, 0, 390, 844],
+      ["orbitals", 540, 0, 390, 844],
+      ["ink", 1060, 680, 390, 700],
+      ["screens", 260, -820, 640, 680],
+      ["elements", -620, 600, 560, 640],
+      ["tailnet", -640, -240, 540, 620],
+    ]);
+    expect(PERIPHERAL_ISLANDS.length).toBeGreaterThanOrEqual(10);
+    expect(findInfinityIsland("orbitals")?.x).toBe(540);
+    expect(findInfinityIsland("nonexistent")).toBeNull();
+
+    // Verify pairwise non-overlap across every hero & peripheral island
+    const boxes = [
+      ...INFINITY_ISLANDS.map((i) => ({ id: i.id, l: i.x - i.w / 2, r: i.x + i.w / 2, t: i.y - i.h / 2, b: i.y + i.h / 2 })),
+      ...PERIPHERAL_ISLANDS.map((p) => ({ id: p.id, l: p.x - p.w / 2, r: p.x + p.w / 2, t: p.y - p.h / 2, b: p.y + p.h / 2 })),
+    ];
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i]!;
+        const b = boxes[j]!;
+        const overlapX = a.l < b.r && a.r > b.l;
+        const overlapY = a.t < b.b && a.b > b.t;
+        expect(overlapX && overlapY, `${a.id} overlaps ${b.id}`).toBe(false);
+      }
+    }
+
+    // Verify Bezier auto-nav trajectory endpoints
+    const arc = computeBezierArc(findInfinityIsland("home")!, findInfinityIsland("screens")!);
+    expect(arc.pointAt(0)).toEqual({ x: 0, y: 0 });
+    expect(arc.pointAt(1)).toEqual({ x: 260, y: -820 });
+    expect(arc.pathD.startsWith("M 0.0 0.0 Q ")).toBe(true);
   });
 });

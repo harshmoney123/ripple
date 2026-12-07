@@ -13,6 +13,7 @@ import {
   contextBoard,
   contextTimeline,
   createScenario,
+  registerOrbAdapter,
   theme as resolveOrbitalsTheme,
   type ContextEvent,
   type LaneConfig,
@@ -21,6 +22,24 @@ import {
   type OrbFamilyName,
   type ScenarioOp,
 } from "./vendor/orbitals/orbitals.js";
+import { jarvisOrbAdapter, jarvisRenderer } from "./vendor/orbitals/jarvis-orb.js";
+
+let jarvisRegistered = false;
+
+/**
+ * Register the real Three.js WebGL `jarvis-orb` adapter from `@kvnloo/orbitals` on boot.
+ * Falls back gracefully to the core vector build only when WebGL is unavailable (e.g. Node/Vitest).
+ */
+export function registerJarvisWebGLOrb(): "webgl" | "vector" {
+  if (!jarvisRegistered) {
+    registerOrbAdapter("jarvis-orb", jarvisOrbAdapter);
+    jarvisRegistered = true;
+  }
+  return jarvisRenderer();
+}
+
+// Register immediately on module load so every `jarvis-orb` mount uses the real WebGL clay-pinching orb.
+registerJarvisWebGLOrb();
 
 export type OrbFamily = OrbFamilyName;
 
@@ -443,6 +462,302 @@ function buildTakuOrbitalsScenario(): OrbitalsScenario & {
 }
 
 export const takuOrbitalsScenario = buildTakuOrbitalsScenario();
+
+// ============================================================================
+// Phone-Infinity OG Orbitals Scenario: strictly 5 models + Council (`jarvis` theme)
+// ============================================================================
+
+export const TAKU_PHONE_MODEL_COUNT = 5 as const;
+
+/** Strictly 5 BYO models + Socratic Council (matches "Five models are orbiting now" 100% verbatim). */
+export const TAKU_PHONE_ORBITALS_LANES: readonly LaneConfig[] = [
+  { id: "fast-npu", role: "fast", model: "lfm3-1.7b", label: "LFM3-1.7B", provider: "local", billing: "free", effort: "min", since: 3.6 },
+  { id: "small-haiku", role: "small", model: "claude-haiku-4-5", label: "Claude Haiku", provider: "anthropic", billing: "subscription", effort: "min", since: 4.1 },
+  { id: "small-flash", role: "small", model: "gemini-3-flash", label: "Gemini Flash", provider: "google", billing: "free", effort: "min", since: 4.6 },
+  { id: "large-codex", role: "large", model: "gpt-5.2", label: "GPT-5.2", provider: "openai", billing: "subscription", effort: "high", since: 5.1 },
+  { id: "large-opus", role: "large", model: "claude-opus-5-5", label: "Claude Opus", provider: "anthropic", billing: "subscription", effort: "high", since: 5.6 },
+  { id: "council-socratic", role: "council", model: "socratic-council", label: "Council", provider: "multi", billing: "subscription", effort: "max", since: 18.2 },
+];
+
+const PHONE_LANE_MAP = Object.fromEntries(TAKU_PHONE_ORBITALS_LANES.map((l) => [l.id, l]));
+
+export const TAKU_PHONE_ORBITALS_MOMENTS = {
+  listen: 2.0,
+  fiveModels: 7.4,
+  conclusions: 14.8,
+  changed: 24.4,
+  needsYou: 26.8,
+  resolved: 35.8,
+} as const;
+
+function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
+  events: ContextEvent[];
+  timeline: ReturnType<typeof contextTimeline>;
+} {
+  const ops: ScenarioOp[] = [];
+  const events: ContextEvent[] = [];
+
+  const op = (at: number, fn: ScenarioOp[1]) => ops.push([at, fn]);
+  const ev = (at: number, e: Omit<ContextEvent, "at">) => events.push({ at, ...e });
+
+  const work = (at: number, laneId: string, slot: string) => {
+    const l = PHONE_LANE_MAP[laneId]!;
+    ev(at, { type: "work", slot, lane: laneId, role: l.role, label: l.label });
+    op(at, (b) => {
+      b.setLane(laneId, "thinking", { epoch: b.epoch });
+    });
+  };
+
+  const evidence = (
+    at: number,
+    laneId: string,
+    slot: string,
+    claim: string,
+    text: string,
+    confidence: number,
+    more: {
+      detail?: string;
+      verified?: boolean;
+      corrects?: string;
+      say?: string;
+      v1verify?: string;
+      v1correct?: string;
+      v1disputes?: string;
+    } = {},
+  ) => {
+    const l = PHONE_LANE_MAP[laneId]!;
+    ev(at, {
+      type: "evidence",
+      slot,
+      lane: laneId,
+      role: l.role,
+      label: l.label,
+      claim,
+      text,
+      detail: more.detail,
+      confidence,
+      verified: more.verified,
+      corrects: more.corrects,
+      say: more.say,
+    });
+    op(at, (b, id) => {
+      if (more.v1verify && id[more.v1verify] != null) {
+        b.verify(id[more.v1verify]!, { author: laneId });
+        b.setLane(laneId, "verified", { epoch: b.epoch });
+        return;
+      }
+      if (more.v1correct && id[more.v1correct] != null) {
+        id[`${slot}:${claim}`] = b.correct(id[more.v1correct]!, { author: laneId, text, confidence });
+        b.setLane(laneId, "corrected", { epoch: b.epoch });
+        return;
+      }
+      const disputes = more.v1disputes && id[more.v1disputes] != null ? id[more.v1disputes] : undefined;
+      id[`${slot}:${claim}:${laneId}`] = b.write({ author: laneId, text, confidence, epoch: b.epoch, disputes });
+      b.setLane(laneId, "answered", { epoch: b.epoch });
+    });
+  };
+
+  // Beat 1 (0–3.5s): Listening
+  ev(0.5, { type: "topic", id: "morning-brief", title: "Flight · PR #89 · Display-0" });
+  ev(0.7, { type: "ask", id: "q1", text: "Check my flight, PR #89, and if Display 0 is safe." });
+
+  // Beat 2 (3.6–10s): Strictly 5 models peel off into clay sub-orb rings
+  ev(3.6, { type: "slot", id: "flight", question: "Is flight UA 1842 on time?", label: "Flight UA 1842", tag: "Flight UA 1842" });
+  ev(4.0, { type: "slot", id: "pr89", question: "Is PR #89 ready to ship?", label: "PR #89 Triage", tag: "PR #89" });
+  ev(4.4, { type: "slot", id: "bridge", question: "Is the Display-0 guard fail-closed?", label: "Display-0 Guard", tag: "Display-0 Guard" });
+
+  work(3.7, "fast-npu", "flight");
+  work(4.2, "small-haiku", "pr89");
+  work(4.7, "small-flash", "bridge");
+  work(5.2, "large-codex", "pr89");
+  work(5.7, "large-opus", "bridge");
+
+  evidence(6.5, "fast-npu", "flight", "ua1842-ontime", "UA 1842 on time · Gate B14", 0.62, {
+    detail: "SFO → NRT · Boarding 10:15",
+  });
+  evidence(7.2, "small-haiku", "pr89", "pr89-green", "PR #89 checks green (14/14)", 0.68, {
+    detail: "Mobile safe-area patch queued on Display 2",
+  });
+  evidence(8.0, "small-flash", "bridge", "bridge-v1", "Bridge active; policy flag guards Display 0", 0.56, {
+    detail: "Checked /v1/mirror status route",
+  });
+
+  // Beat 3 (10–18s): Conclusions land & voice speaks
+  evidence(9.8, "small-haiku", "flight", "ua1842-ontime", "UA 1842 on time · Gate B14", 0.78, {
+    detail: "Boarding 10:15 · TSA 9 min",
+  });
+  evidence(10.8, "large-codex", "flight", "ua1842-ontime", "UA 1842 on time · Gate B14", 0.94, {
+    detail: "Verified across 3 lanes",
+    verified: true,
+    v1verify: "flight:ua1842-ontime:fast-npu",
+  });
+  evidence(11.6, "small-flash", "pr89", "pr89-green", "PR #89 checks green (14/14)", 0.80, {
+    detail: "Typecheck, unit & Playwright green",
+  });
+  evidence(12.6, "large-codex", "pr89", "pr89-green", "PR #89 checks green (14/14)", 0.93, {
+    detail: "Ready for Display 2 padding check",
+    verified: true,
+    v1verify: "pr89:pr89-green:small-haiku",
+  });
+  evidence(13.6, "large-codex", "bridge", "bridge-v1", "Bridge active; policy flag guards Display 0", 0.75, {
+    detail: "2 backers · Opus auditing cold-boot path",
+  });
+
+  ev(14.5, { type: "read" });
+  ev(14.8, { type: "speak", ids: ["flight", "pr89", "bridge"] });
+  ev(17.4, { type: "heard", ids: ["flight", "pr89", "bridge"] });
+
+  // Beat 4 (18–26s): Opus contradiction + Council -> rose #CC4466 CHANGED card
+  evidence(18.0, "large-opus", "bridge", "bridge-edge", "Cold-boot omits displayId; must fail closed", 0.86, {
+    detail: "Disputes policy-only check",
+    v1disputes: "bridge:bridge-v1:large-codex",
+  });
+  op(18.2, (b) => {
+    b.convene({ id: "c-d0", topic: "Display-0 fail-closed guard", seats: ["large-codex", "large-opus", "small-flash"], rounds: 2 });
+    b.setLane("council-socratic", "thinking", { epoch: b.epoch });
+    b.setLane("large-codex", "thinking", { epoch: b.epoch });
+    b.setLane("large-opus", "thinking", { epoch: b.epoch });
+    b.setLane("small-flash", "thinking", { epoch: b.epoch });
+  });
+  work(18.6, "council-socratic", "bridge");
+  op(19.8, (b) => b.round(1));
+  op(21.2, (b) => b.round(2));
+
+  op(22.4, (b) => {
+    b.verdict();
+    b.write({
+      author: "council-socratic",
+      kind: "verdict",
+      text: "Council 3-0: fail closed on displayId === 0 with DISPLAY_0_GUARDED.",
+      confidence: 0.97,
+      status: "verified",
+      epoch: b.epoch,
+      seats: ["large-codex", "large-opus", "small-flash"],
+      rounds: 2,
+    });
+    b.setLane("council-socratic", "verified", { epoch: b.epoch });
+  });
+
+  evidence(22.6, "large-opus", "bridge", "bridge-v2", "Display 0 refused · DISPLAY_0_GUARDED", 0.97, {
+    detail: "Council 3-0 · Rejects displayId === 0 & unknown",
+    verified: true,
+    corrects: "bridge-v1",
+    say: "Correction on the bridge: Display 0 is now strictly refused fail-closed.",
+    v1correct: "bridge:bridge-v1:large-codex",
+  });
+  evidence(23.1, "large-codex", "bridge", "bridge-v2", "Display 0 refused · DISPLAY_0_GUARDED", 0.95, {
+    detail: "Council 3-0 · Verified",
+    verified: true,
+  });
+  evidence(23.5, "council-socratic", "bridge", "bridge-v2", "Display 0 refused · DISPLAY_0_GUARDED", 0.97, {
+    detail: "Council 3-0 · Verified",
+    verified: true,
+  });
+
+  ev(23.7, { type: "read" });
+  ev(23.9, { type: "speak", ids: ["bridge"] });
+
+  // Beat 5 (25.4–33.5s): NEEDS YOU decision pins on top alongside rose CHANGED card
+  ev(25.4, {
+    type: "decision",
+    id: "pad-fix",
+    text: "Run mobile padding fix on Display 2?",
+    actions: ["Run Display 2", "Later"],
+    lane: "large-codex",
+    role: "large",
+  });
+  op(25.4, (b) => {
+    b.closeCouncil();
+    b.setLane("large-codex", "thinking", { epoch: b.epoch });
+  });
+  ev(28.5, { type: "heard", ids: ["bridge"] });
+
+  // Beat 6 (33.6–40s): Verified resolution receipt
+  ev(33.6, { type: "resolve", id: "pad-fix", choice: "Run Display 2" });
+  ev(33.9, { type: "slot", id: "receipt", question: "Display 2 receipt", label: "Display 2 Receipt", tag: "Verified Receipt" });
+  evidence(34.2, "large-codex", "receipt", "d2-done", "Display 2 verified · Display 0 untouched", 0.98, {
+    detail: "0px overflow on 390×844 · Receipt #uia2-89",
+    verified: true,
+  });
+  evidence(34.8, "large-opus", "receipt", "d2-done", "Display 2 verified · Display 0 untouched", 0.99, {
+    detail: "Verified fail-closed · Ready to carry back",
+    verified: true,
+  });
+  ev(35.2, { type: "read" });
+  ev(35.4, { type: "speak", ids: ["receipt"] });
+  ev(37.8, { type: "heard", ids: ["receipt"] });
+  ev(38.8, { type: "end", keep: true });
+
+  const base = createScenario({
+    id: "taku-phone-orbitals",
+    title: "Taku × Orbitals · 5 Models + Council",
+    blurb: "Strictly 5 models + Socratic Council orbiting the WebGL Jarvis orb on an infinite phone canvas.",
+    duration: 40,
+    theme: "jarvis",
+    limit: 5,
+    lanes: [...TAKU_PHONE_ORBITALS_LANES],
+    call: [
+      [0, "idle"],
+      [0.7, "listening", { heard: "Check my flight, PR #89, and if Display 0 is safe.", heardAt: 0.8, cps: 22 }],
+      [3.6, "dispatching"],
+      [5.4, "thinking"],
+      [6.2, "answered", { said: "Five models are orbiting now — checking UA 1842, PR 89, and Display 0.", saidAt: 6.2 }],
+      [14.8, "answered", { said: "UA 1842 is on time at Gate B14, and PR 89 passed all 14 checks.", saidAt: 14.8 }],
+      [18.0, "conflict", { said: "Hold on — Opus spotted a cold-boot edge case. Convening Council.", saidAt: 18.1 }],
+      [19.6, "council", { said: "Council debating fail-closed Display-0 guard across 3 seats.", saidAt: 19.8 }],
+      [22.6, "answered", { said: "Display 0 is refused fail-closed. Ready to run the padding fix on Display 2?", saidAt: 22.6 }],
+      [29.0, "working", { said: "Running UIAutomator2 on Display 2 while Display 0 stays completely clear.", saidAt: 29.0 }],
+      [35.2, "verified", { said: "Verified — Display 2 padding clean and Display 0 untouched.", saidAt: 35.2 }],
+      [38.8, "idle", { said: "Carried verified verdict back to your Taku Feed.", saidAt: 38.8 }],
+    ],
+    ops,
+    captions: [
+      [0, "Listening"],
+      [3.6, "Five models are orbiting now"],
+      [10.0, "Context Board v2 conclusions"],
+      [18.0, "Contradiction caught · Council convenes"],
+      [22.6, "CHANGED: Display 0 refused fail-closed"],
+      [25.4, "NEEDS YOU: Run padding fix on Display 2"],
+      [34.2, "Verified Display 2 receipt"],
+    ],
+    moments: { ...TAKU_PHONE_ORBITALS_MOMENTS },
+  });
+
+  const timeline = contextTimeline(events, { cap: 4, fadeAfter: 20 });
+
+  return {
+    ...base,
+    events,
+    timeline,
+    viewAt(t: number) {
+      return { ...base.viewAt(t), context: timeline };
+    },
+  };
+}
+
+export const takuPhoneOrbitalsScenario = buildTakuPhoneOrbitalsScenario();
+
+/** Summarize the 5-model Phone-Infinity Orbitals state at any timestamp `t`. */
+export function describePhoneOrbitalsAt(t: number) {
+  const view = takuPhoneOrbitalsScenario.viewAt(t);
+  const ctxState = takuPhoneOrbitalsScenario.timeline.at(t);
+  const board = contextBoard(ctxState, t, { cap: 4 });
+  const modelLanes = view.lanes.filter((l) => l.role !== "council");
+  return {
+    t,
+    callState: view.call.state,
+    activeLaneIds: view.lanes.map((l) => l.id),
+    activeModelCount: modelLanes.length,
+    hasCouncil: view.lanes.some((l) => l.role === "council"),
+    cards: board.visible.map((c) => ({
+      id: c.id,
+      kind: cardKind(c),
+      text: c.text ?? c.label,
+      backers: c.support.length,
+      verified: c.verified,
+    })),
+  };
+}
 
 /** Summarize Context Board v2 state at any timestamp `t` (handy for tests & telemetry). */
 export function describeOrbitalsAt(t: number) {

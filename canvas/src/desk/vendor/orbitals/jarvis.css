@@ -1,0 +1,177 @@
+/*! orbitals 0.3.0 | MIT | Kevin Rajan */
+/* generated from src/themes.js: motion personality and the hue per role ring / provider */
+.lk-root[data-lk-theme='jarvis'] {
+  --lk-motion-ease: 450ms;
+  --lk-motion-split: 1300ms;
+  --lk-motion-spring-decay: 7;
+  --lk-motion-spring-freq: 5;
+  --lk-motion-trail: 8;
+  --lk-motion-trail-dt: 55ms;
+  --lk-motion-pulse: 4;
+  --lk-role-fast: #7fe8c8;
+  --lk-role-small: #4fd4ee;
+  --lk-role-large: #a48bff;
+  --lk-role-council: #5aa8ff;
+  --lk-role-agent: #ffb47a;
+  --lk-provider-local: #7fe8c8;
+  --lk-provider-anthropic: #ffb47a;
+  --lk-provider-openai: #9ef0c6;
+  --lk-provider-google: #6fb2ff;
+  --lk-provider-groq: #ffd68a;
+  --lk-provider-opencode: #c2b0ff;
+  --lk-provider-multi: #4fd4ee;
+}
+/* lanes-kit theme: jarvis. Tokens and structure for .lk-root[data-lk-theme='jarvis']. Load after lanes-kit.base.css.
+   The Jarvis design language: everything that is not the orb is made of the orb's material (glass, dust, glow) or
+   moved by it. Palette, type and motion tokens are TheStack-ai/jarvis-orb's own (orb.js / landing page numbers);
+   see docs/jarvis-design-language.md. Nothing here loads a font or touches another theme. */
+.lk-root[data-lk-theme='jarvis'] {
+  --lk-font: 'Inter', 'SF Pro Text', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --lk-display: 'Inter', 'SF Pro Display', ui-sans-serif, system-ui, sans-serif;
+  --lk-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  /* palette tokens (contrast on #000 / the #07080c panel): the orb's own colours */
+  --jv-teal: #4a9ebf; /* 6.9 / 6.6, band start, rare text */
+  --jv-purple: #6b4fa0; /* 3.25 / 3.1, surfaces only, never text */
+  --jv-glow: #5bb8d4; /* 9.3 / 8.8, accent, dust, rims */
+  --jv-holo: #8ee4ff; /* 14.7 / 14.0, highlight, NEEDS YOU tag */
+  --jv-violet: #9b60ff; --jv-violet-hi: #bb80ff; /* 5.5 / 7.6, thinking */
+  --jv-flash: #00d4ff; /* verified flash (a fill) */
+  --jv-alert: #cc4466; --jv-alert-text: #ff8aa6; /* the orb's contradiction rose: fill 4.6, text 9.4 */
+  --jv-grey: #555566; /* stalled fills only, never text */
+  --jv-ink: #eef6fb; --jv-mute: #8a97ab; /* 19.2 / 7.1 */
+  --jv-mint: #7fe8c8; /* OK marks only, the iridescence's third hue */
+  /* motion tokens: the orb's time constant and holds */
+  --jv-tau: 547ms; --jv-dur-tap: 160ms; --jv-dur-base: 440ms; --jv-dur-fade: 800ms; --jv-dur-condense: 1400ms;
+  --jv-breathe: 10.47s; --jv-hold: 3s;
+  /* critically damped, tau 0.18 s, no overshoot: layout, enter / leave */
+  --jv-ease-viscous: linear(0, 0.035, 0.116, 0.218, 0.324, 0.427, 0.521, 0.604, 0.676, 0.736, 0.787, 0.829, 0.863, 0.891, 0.914, 0.932, 0.946, 0.958, 0.967, 0.974, 0.98, 1);
+  /* clay.js CLAY.small (one overshoot): spawn and backer landing only, never layout */
+  --jv-ease-clay: linear(0, 0.241, 0.47, 0.676, 0.85, 0.987, 1.089, 1.157, 1.196, 1.21, 1.206, 1.188, 1.162, 1.131, 1.1, 1.069, 1.042, 1.019, 1.001, 0.988, 0.979, 0.974, 0.972, 0.973, 0.975, 1);
+  --lk-bg: #000000; --lk-panel: rgba(120, 170, 255, 0.035); --lk-fg: var(--jv-ink); --lk-muted: var(--jv-mute);
+  --lk-border: rgba(140, 180, 230, 0.14); --lk-faint: #151a24; --lk-accent: var(--jv-glow); --lk-cyan: var(--jv-glow);
+  --lk-violet: #a48bff; --lk-mint: #7fe8c8;
+  --lk-ok: #7fe8c8; --lk-warn: #ffb47a; --lk-bad: #ff6a5c; --lk-info: #5aa8ff; --lk-lock: #a48bff;
+  --lk-radius: 12px;
+  /* glass: a fill and a top sheen, never backdrop-filter (it janks over a moving canvas on a phone) */
+  --jv-glass: linear-gradient(180deg, rgba(142, 228, 255, 0.075), rgba(142, 228, 255, 0) 46%, rgba(107, 79, 160, 0.03)), rgba(120, 170, 255, 0.045);
+  --jv-hairline: rgba(140, 180, 230, 0.15);
+  background:
+    radial-gradient(55% 45% at 50% 34%, rgba(79, 212, 238, 0.07) 0%, rgba(164, 139, 255, 0.04) 45%, transparent 75%),
+    #000000;
+}
+.lk-root[data-lk-theme='jarvis'] { --lk-solid: #07080c; }
+.lk-panel[data-lk-layout='phone'][data-lk-theme='jarvis'] .lk-top .lk-call-state { letter-spacing: 0.06em; }
+.lk-panel[data-lk-layout='phone'][data-lk-theme='jarvis'] .lk-cap-lead { font-weight: 600; letter-spacing: 0; }
+.lk-panel[data-lk-layout='phone'][data-lk-theme='jarvis'] .lk-know-item { border-radius: 12px; border-color: rgba(140, 180, 230, 0.12); box-shadow: none; }
+.lk-panel[data-lk-layout='phone'][data-lk-theme='jarvis'] .lk-sheet { border-top: 1px solid rgba(164, 139, 255, 0.35); box-shadow: 0 -8px 30px rgba(79, 212, 238, 0.08); }
+/* jarvis: soft and quiet, so the orb is the only thing that glows. Pastel hairlines, an iridescent
+   (cyan -> violet -> mint) edge on the header and on each entry, rounded cards, sentence-case labels. */
+.lk-root[data-lk-theme='jarvis'] .lk-entry { border-color: rgba(140, 180, 230, 0.12); border-radius: 12px; box-shadow: inset 2px 0 0 -0.5px var(--lk-c); }
+.lk-root[data-lk-theme='jarvis'] .lk-model { font-size: 16px; font-weight: 600; letter-spacing: 0.01em; }
+.lk-root[data-lk-theme='jarvis'] .lk-call-state { font-size: 18px; font-weight: 600; letter-spacing: 0.04em; }
+.lk-root[data-lk-theme='jarvis'] .lk-call-state > .lk-cs { background: linear-gradient(90deg, var(--lk-cyan), var(--lk-violet) 55%, var(--lk-mint)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lk-root[data-lk-theme='jarvis'] .lk-head { border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, rgba(79, 212, 238, 0.4), rgba(164, 139, 255, 0.4), rgba(127, 232, 200, 0.3)) 1; }
+.lk-root.lk-panel[data-lk-theme='jarvis'] { border: 1px solid rgba(140, 180, 230, 0.14); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8); }
+
+/* ---- type: every label is >= 14 px (mono caps, tracking 0.06em = the original's label tracking), display >= 16 */
+.lk-root[data-lk-theme='jarvis'] :is(.lk-micro, .lk-role, .lk-pill, .lk-badge, .lk-status, .lk-tag, .lk-epoch, .lk-conf, .lk-was-tag,
+  .lk-council-chip, .lk-sheet-title, .lk-know-bump, .lk-bump, .lk-cb-tag, .lk-cb-speaking, .lk-cb-conf, .lk-cb-was-tag, .lk-vs-sum) {
+  font-family: var(--lk-mono); font-size: 14px; letter-spacing: 0.06em; font-weight: 400;
+}
+.lk-root[data-lk-theme='jarvis'] :is(.lk-count, .lk-know .lk-count, .lk-know-head .lk-author, .lk-know-head .lk-conf, .lk-know-was, .lk-cb-count,
+  .lk-cb-was, .lk-cb-shelf-sum, .lk-cb-toast-sum, .lk-cb-act, .lk-note, .lk-sheet-sum, .lk-heard, .lk-author, .lk-bump-sum, .lk-vs-json, .lk-j-l) {
+  font-size: 14px;
+}
+.lk-root[data-lk-theme='jarvis'] :is(.lk-heard .lk-micro, .lk-said .lk-micro, .lk-caption .lk-micro, .lk-chip) { font-size: 14px; }
+.lk-root[data-lk-theme='jarvis'] .lk-pill { border-radius: 999px; padding: 0 9px; }
+.lk-root[data-lk-theme='jarvis'] .lk-badge { line-height: 1.5; }
+.lk-root[data-lk-theme='jarvis'] .lk-cb-was { line-height: 1.2; }
+.lk-root[data-lk-theme='jarvis'] .lk-cb-claim { letter-spacing: -0.01em; font-weight: 600; }
+@container (max-width: 379px) {
+  .lk-panel[data-lk-theme='jarvis'] .lk-chip { font-size: 14px; }
+}
+
+/* ---- chips and rail rows: the dot is the lane's sub-orb, driven by the same cues (state shows in its material;
+   the glyph stays in the accessible name and the title). Radial core (c1 -> c2), fresnel rim, glow = the glow cue. */
+.lk-root[data-lk-theme='jarvis'] .lk-jdot {
+  position: relative; flex: none; display: block; width: 15px; height: 15px; border-radius: 50%;
+  background:
+    radial-gradient(circle at 36% 30%, rgb(var(--jd-c2, 142 228 255) / 0.95) 0%, rgb(var(--jd-c1, 91 184 212)) 58%, color-mix(in srgb, rgb(var(--jd-c1, 91 184 212)) 62%, #000) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.2),
+    inset 0 0 calc(var(--jd-al, 0) * 6px) rgb(204 68 102 / calc(var(--jd-al, 0) * 0.9)),
+    0 0 calc(var(--jd-g, 0.2) * 14px) rgb(var(--jd-gc, 91 184 212) / calc(0.25 + var(--jd-g, 0.2) * 0.9));
+  opacity: var(--jd-a, 1);
+  transform: scale(calc(1 + var(--jd-wx, 0)), calc(1 - var(--jd-wy, 0)));
+}
+.lk-panel[data-lk-theme='jarvis'] .lk-chip {
+  height: 40px; border-color: var(--jv-hairline); border-radius: 999px; background: var(--jv-glass); box-shadow: none;
+  font-weight: 500; letter-spacing: 0; padding: 0 12px 0 11px; gap: 9px;
+}
+.lk-panel[data-lk-theme='jarvis'] .lk-chip-flash { box-shadow: none; }
+.lk-panel[data-lk-theme='jarvis'] .lk-chip[aria-pressed='true'] { border-color: rgb(var(--jd-gc, 91 184 212) / 0.5); background: var(--jv-glass); }
+.lk-panel[data-lk-theme='jarvis'] .lk-chip[aria-pressed='true']::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; opacity: 0.6;
+  background: linear-gradient(110deg, var(--jv-teal), var(--jv-violet), var(--jv-mint), var(--jv-teal)) calc(var(--jv-ph, 0.25) * 100%) 0 / 300% 100%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.lk-panel[data-lk-theme='jarvis'] .lk-chip { position: relative; }
+/* the state glyph: kept for assistive tech, not drawn */
+.lk-panel[data-lk-theme='jarvis'] .lk-chip-state { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.lk-root[data-lk-theme='jarvis'] .lk-row .lk-jdot { margin-right: 2px; }
+
+/* ---- context board cards: glass, the iridescent hairline only where it means something */
+.lk-root[data-lk-theme='jarvis'] .lk-cb-card {
+  border-color: var(--jv-hairline); border-radius: 12px; background: var(--jv-glass); background-color: transparent;
+}
+.lk-root[data-lk-theme='jarvis'] .lk-cb-card[data-kind='open'] { background: transparent; border-color: rgba(140, 180, 230, 0.24); }
+/* hairline + breathing layer share one recipe: a 1 px gradient ring (mask), phase 0.6 rad/s from the renderer */
+.lk-root[data-lk-theme='jarvis'] .lk-cb-card.lk-cb-glow::before, .lk-root[data-lk-theme='jarvis'] .lk-cb-card[data-kind='needs']::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(110deg, var(--jv-teal), var(--jv-violet), var(--jv-mint), var(--jv-teal)) calc(var(--jv-ph, 0) * 100%) 0 / 300% 100%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: var(--lk-glow, 1);
+}
+.lk-root[data-lk-theme='jarvis'] .lk-cb-card.lk-cb-glow:not([data-kind='needs']) { box-shadow: 0 0 calc(var(--lk-glow, 0) * 24px) rgb(74 158 191 / calc(var(--lk-glow, 0) * 0.16)); }
+/* CHANGED reads as the orb's contradiction: a rose gradient at the left edge (not a border), rose tag, rose strike */
+.lk-root[data-lk-theme='jarvis'] .lk-cb-card[data-kind='changed'] {
+  border-left: 1px solid var(--jv-hairline);
+  background: linear-gradient(90deg, rgb(204 68 102 / 0.34), rgb(204 68 102 / 0) 24px), linear-gradient(90deg, rgb(204 68 102 / 0.07), rgb(204 68 102 / 0.02)), var(--jv-glass);
+}
+.lk-root[data-lk-theme='jarvis'] .lk-cb-card[data-kind='changed'] .lk-cb-tag { color: var(--jv-alert-text); }
+.lk-root[data-lk-theme='jarvis'] .lk-cb-was s { background-image: linear-gradient(var(--jv-alert-text), var(--jv-alert-text)); }
+.lk-root[data-lk-theme='jarvis'] .lk-cb-hl { box-shadow: 0 0 0 calc(var(--lk-hl) * 3px) rgb(204 68 102 / calc(var(--lk-hl) * 0.42)); background-image: linear-gradient(90deg, rgb(204 68 102 / calc(var(--lk-hl) * 0.3)), transparent 75%), linear-gradient(90deg, rgb(204 68 102 / 0.07), rgb(204 68 102 / 0.02)); }
+/* NEEDS YOU reads as the orb listening: iridescent hairline, tinted fill, the surface layer breathes (text never scales) */
+.lk-root[data-lk-theme='jarvis'] .lk-cb-card[data-kind='needs'] { border-color: transparent; background: transparent; }
+.lk-root[data-lk-theme='jarvis'] .lk-cb-card[data-kind='needs']::before { opacity: 1; z-index: 1; }
+.lk-root[data-lk-theme='jarvis'] .lk-cb-card[data-kind='needs']::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: rgb(91 184 212 / 0.07);
+  transform: scale(calc(1 + 0.008 * var(--jv-br, 0)));
+}
+.lk-root[data-lk-theme='jarvis'] .lk-cb-card[data-kind='needs'] .lk-cb-tag { color: var(--jv-holo); }
+.lk-root[data-lk-theme='jarvis'] .lk-cb-act { border-radius: 999px; border-color: var(--jv-hairline); background: transparent; }
+.lk-root[data-lk-theme='jarvis'] .lk-cb-act.lk-cb-primary { border-color: var(--jv-holo); background: linear-gradient(90deg, rgb(74 158 191 / 0.35), rgb(155 96 255 / 0.35)); color: var(--jv-ink); }
+/* the unheard marker and the speaking edge take the orb's glow, not a flat accent */
+.lk-root[data-lk-theme='jarvis'] .lk-cb-new { background: var(--jv-glow); box-shadow: 0 0 4px rgb(91 184 212 / 0.55); }
+.lk-root[data-lk-theme='jarvis'] .lk-cb-count .lk-cb-new { box-shadow: none; }
+/* backers: tiny sub-orbs (9 px, role tint 24 %, rim in the full role colour so the role still reads) that launch as clay */
+.lk-root[data-lk-theme='jarvis'] .lk-cb-dot {
+  width: 9px; height: 9px;
+  background: radial-gradient(circle at 36% 30%, color-mix(in srgb, var(--lk-dc) 24%, #c8f2ff), color-mix(in srgb, var(--lk-dc) 24%, #4a9ebf) 68%, color-mix(in srgb, var(--lk-dc) 24%, #6b4fa0));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2), 0 0 0 1px color-mix(in srgb, var(--lk-dc) 62%, transparent);
+}
+.lk-root[data-lk-theme='jarvis'] .lk-cb[data-lk-cb='wide'] .lk-cb-dot { width: 10px; height: 10px; }
+.lk-root[data-lk-theme='jarvis'] .lk-cb-fly {
+  box-shadow: 0 0 8px var(--lk-dc);
+  transform: translate(calc(var(--lk-fx, 0px) * var(--lk-r, 0)), calc(var(--lk-fy, 0px) * var(--lk-r, 0) - var(--lk-arc, 0px)))
+    rotate(atan2(calc(var(--lk-fy, 0px) * -1), calc(var(--lk-fx, 0px) * -1)))
+    scale(calc(var(--lk-s, 1) * var(--lk-sx, 1)), calc(var(--lk-s, 1) / sqrt(var(--lk-sx, 1))));
+}
+.lk-root[data-lk-theme='jarvis'] .lk-cb-landed::after { border-color: var(--lk-dc); opacity: calc(0.35 * (1 - var(--lk-ring))); transform: scale(calc(1 + 1.7 * var(--lk-ring))); }
+.lk-root[data-lk-theme='jarvis'] .lk-vs, .lk-root[data-lk-theme='jarvis'] .lk-know-item { background: var(--jv-glass); border-color: var(--jv-hairline); }
+
+/* ---- bloom stays in the orb: its box is feathered so no glow reaches the first text row */
+.lk-root[data-lk-theme='jarvis'] .lk-orbit image { -webkit-mask-image: radial-gradient(closest-side, #000 92%, transparent 100%); mask-image: radial-gradient(closest-side, #000 92%, transparent 100%); }
+/* orchestration elements: jarvis tiles */
+.lk-root[data-lk-theme='jarvis'] .lk-el-card, .lk-el-card.lk-root[data-lk-theme='jarvis'] { --lk-el-surface: #07080c; border-color: rgba(140, 180, 230, 0.16); }
+.lk-root[data-lk-theme='jarvis'] .lk-el-sym, .lk-el-card.lk-root[data-lk-theme='jarvis'] .lk-el-sym { font-weight: 500; letter-spacing: 0.04em; }

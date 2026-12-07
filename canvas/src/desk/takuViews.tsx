@@ -19,6 +19,8 @@ import {
   type ElementState,
 } from "./vendor/orbitals/elements.js";
 import "./vendor/orbitals/orbitals.base.css";
+import "./vendor/orbitals/jarvis.css";
+import "./vendor/orbitals/glass.css";
 import {
   TAKU_ORBITALS_MOMENTS,
   TAKU_ORBITALS_THEME,

@@ -1,0 +1,54 @@
+/*! orbitals 0.3.0 | MIT | Kevin Rajan */
+/* generated from src/themes.js: motion personality and the hue per role ring / provider */
+.lk-root[data-lk-theme='glass'] {
+  --lk-motion-ease: 440ms;
+  --lk-motion-split: 1250ms;
+  --lk-motion-spring-decay: 4.2;
+  --lk-motion-spring-freq: 11;
+  --lk-motion-trail: 6;
+  --lk-motion-trail-dt: 55ms;
+  --lk-motion-pulse: 5;
+  --lk-role-fast: #ffd98a;
+  --lk-role-small: #8ef0d6;
+  --lk-role-large: #d4b8ff;
+  --lk-role-council: #9fd0ff;
+  --lk-role-agent: #ffb3d1;
+  --lk-provider-local: #8ef0d6;
+  --lk-provider-anthropic: #ffcfa8;
+  --lk-provider-openai: #b8f5c8;
+  --lk-provider-google: #a8c8ff;
+  --lk-provider-groq: #ffe08a;
+  --lk-provider-opencode: #e0c8ff;
+  --lk-provider-multi: #9fd0ff;
+}
+/* lanes-kit theme: glass. Tokens and structure for .lk-root[data-lk-theme='glass']. Load after lanes-kit.base.css. */
+.lk-root[data-lk-theme='glass'] {
+  --lk-font: 'SF Pro Display', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --lk-bg: transparent; --lk-panel: rgba(255, 255, 255, 0.09); --lk-fg: #ffffff; --lk-muted: rgba(240, 244, 255, 0.82);
+  --lk-border: rgba(255, 255, 255, 0.24); --lk-faint: rgba(255, 255, 255, 0.18); --lk-accent: #ffffff;
+  --lk-ok: #8ef0c6; --lk-warn: #ffd38a; --lk-bad: #ff9a9a; --lk-info: #a8dcff; --lk-lock: #e0c8ff;
+  --lk-radius: 18px;
+}
+.lk-root[data-lk-theme='glass'] { --lk-solid: rgba(40, 50, 92, 0.94); }
+.lk-panel[data-lk-layout='phone'][data-lk-theme='glass'] { border-radius: 0; }
+.lk-panel[data-lk-layout='phone'][data-lk-theme='glass'] .lk-chip { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.26); border-top-color: rgba(255, 255, 255, 0.5); }
+.lk-panel[data-lk-layout='phone'][data-lk-theme='glass'] .lk-know-item { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.2); border-top-color: rgba(255, 255, 255, 0.42); box-shadow: none; }
+.lk-panel[data-lk-layout='phone'][data-lk-theme='glass'] .lk-sheet { backdrop-filter: blur(24px) saturate(1.4); -webkit-backdrop-filter: blur(24px) saturate(1.4); border-top-color: rgba(255, 255, 255, 0.55); border-radius: 26px 26px 0 0; }
+/* glass: frosted panel, bright rim, soft shadow, glass chips */
+.lk-root.lk-panel[data-lk-theme='glass'] {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.20), rgba(28, 36, 86, 0.34) 55%, rgba(20, 26, 64, 0.42));
+  backdrop-filter: blur(30px) saturate(1.5); -webkit-backdrop-filter: blur(30px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, 0.28); border-top-color: rgba(255, 255, 255, 0.6);
+  border-radius: 28px;
+  box-shadow: 0 30px 80px rgba(10, 14, 40, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  text-shadow: 0 1px 2px rgba(10, 14, 40, 0.35);
+}
+.lk-root[data-lk-theme='glass'] .lk-entry { background: rgba(255, 255, 255, 0.10); border-color: rgba(255, 255, 255, 0.22); border-top-color: rgba(255, 255, 255, 0.45); box-shadow: 0 6px 18px rgba(10, 14, 40, 0.18); }
+.lk-root[data-lk-theme='glass'] .lk-pill { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.35); }
+.lk-root[data-lk-theme='glass'] .lk-row { border-bottom-color: rgba(255, 255, 255, 0.16); }
+/* orchestration elements: glass tiles */
+.lk-root[data-lk-theme='glass'] .lk-el-card, .lk-el-card.lk-root[data-lk-theme='glass'] {
+  --lk-el-surface: linear-gradient(160deg, rgba(255, 255, 255, 0.18), rgba(28, 36, 86, 0.32) 60%);
+  backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border-color: rgba(255, 255, 255, 0.26); border-top-color: rgba(255, 255, 255, 0.55); text-shadow: 0 1px 2px rgba(10, 14, 40, 0.3);
+}

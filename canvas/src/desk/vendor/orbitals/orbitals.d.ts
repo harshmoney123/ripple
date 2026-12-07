@@ -250,6 +250,7 @@ export interface MountedVoiceOrb {
 export const THEMES: Record<string, OrbitalsTheme>;
 export const THEME_NAMES: readonly string[];
 export function theme(t?: string | Partial<OrbitalsTheme>): OrbitalsTheme;
+export function registerOrbAdapter(name: string, adapter: unknown): void;
 
 export function createScenario(spec: {
   id: string;
