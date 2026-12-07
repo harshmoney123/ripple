@@ -1,6 +1,6 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-DnWFNvxP.js","assets/protocol-CxI9IX4R.js","assets/index-DiaxXYO_.js","assets/index-BR4qiAL9.css"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-BTpIP3r7.js","assets/protocol-CxI9IX4R.js","assets/index-i59RjxsQ.js","assets/index-BR4qiAL9.css"])))=>i.map(i=>d[i]);
 import { d as __toESM, l as require_react, o as require_jsx_runtime, s as require_client } from "./protocol-CxI9IX4R.js";
-import { a as parseEnvelope, i as Sequencer, n as initToken, o as strokePath, r as withT, t as __vitePreload } from "./index-DiaxXYO_.js";
+import { a as parseEnvelope, i as Sequencer, n as initToken, o as strokePath, r as withT, t as __vitePreload } from "./index-i59RjxsQ.js";
 // node_modules/@kvnloo/canvas-wm/src/types.ts
 /** What a window shows. The renderer owns the mapping from kind to component. */
 var WINDOW_KINDS = [
@@ -37282,7 +37282,7 @@ function TakuWindowBody({ view, slotKey, compact = false }) {
 	}
 }
 // src/desk/windows.tsx
-var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-DnWFNvxP.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3])));
+var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-BTpIP3r7.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3])));
 /**
 * What a window shows, by kind. `dzi` draws nothing here: its pixels come from the desk's one tile canvas,
 * which sits under the window chrome. Everything heavy is lazy or attribute-driven: `<video>` is played and
@@ -40214,6 +40214,7 @@ function TakuPhoneInfinity({ film = false }) {
 		label: ""
 	});
 	const [endCard, setEndCard] = (0, import_react.useState)(0);
+	const [sparkleDockOpacity, setSparkleDockOpacity] = (0, import_react.useState)(1);
 	const [userInk, setUserInk] = (0, import_react.useState)([]);
 	const [activeStroke, setActiveStroke] = (0, import_react.useState)(null);
 	const [panelMounted, setPanelMounted] = (0, import_react.useState)(false);
@@ -40562,6 +40563,9 @@ function TakuPhoneInfinity({ film = false }) {
 				}
 				setFlickTarget(targetId);
 				setFlickTransfer(clamp01(p01));
+			},
+			setSparkleDockOpacity(a01) {
+				setSparkleDockOpacity(clamp01(a01));
 			},
 			renderer() {
 				return registerJarvisWebGLOrb();
@@ -41442,6 +41446,7 @@ function TakuPhoneInfinity({ film = false }) {
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 											className: "pi-sparkle-dock",
+											style: { opacity: sparkleDockOpacity.toFixed(3) },
 											children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 												type: "button",
 												className: "pi-sparkle-pill",
@@ -41509,10 +41514,10 @@ function TakuPhoneInfinity({ film = false }) {
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: "pi-throw-chevron",
 												"aria-hidden": true,
-												children: "↑"
+												children: inkProgress < .85 || annotationProgress < .85 ? "✎" : "↑"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: "pi-throw-copy",
-												children: flickTransfer > .01 && flickTransfer < .72 ? `Throwing to ${flickTargetSpec.shortLabel}…` : flickTransfer >= .72 ? `Appeared on ${flickTargetSpec.shortLabel} · ${tvSyncLatencyMs} ms` : `Grab & flick up → ${facingSurfaceSpec.shortLabel} (${facingBearingText})`
+												children: flickTransfer > .01 && flickTransfer < .72 ? `Throwing to ${flickTargetSpec.shortLabel}…` : flickTransfer >= .72 ? `Appeared on ${flickTargetSpec.shortLabel} · ${tvSyncLatencyMs} ms` : inkProgress < .85 || annotationProgress < .85 ? "Circle the inset & speak · PR #89" : `Grab & flick up → ${facingSurfaceSpec.shortLabel} (${facingBearingText})`
 											})]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
@@ -41597,7 +41602,7 @@ function TakuPhoneInfinity({ film = false }) {
 													}),
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 														className: "pi-sparkle-copy",
-														children: flickTransfer >= .65 ? `Synced to ${flickTargetSpec.shortLabel} · WireGuard ${tvSyncLatencyMs} ms` : "S-Pen circled · Voice note pinned"
+														children: flickTransfer >= .65 ? `Synced to ${flickTargetSpec.shortLabel} · WireGuard ${tvSyncLatencyMs} ms` : annotationProgress >= .55 ? "S-Pen circled · Voice note pinned" : inkProgress >= .25 ? "Circling safe-area inset with S-Pen…" : "Inspecting PR #89 · Circle with S-Pen"
 													}),
 													!film ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 														type: "button",
@@ -42027,7 +42032,7 @@ function TakuPhoneInfinity({ film = false }) {
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
 										cx: "0",
 										cy: "0",
-										r: "94",
+										r: "88",
 										fill: "none",
 										stroke: orbitalsRingMode === "verified" ? "rgba(34, 197, 94, 0.34)" : orbitalsRingMode === "dissent" ? "rgba(204, 68, 102, 0.34)" : "rgba(91, 184, 212, 0.28)",
 										strokeWidth: "1.2",
@@ -42036,23 +42041,23 @@ function TakuPhoneInfinity({ film = false }) {
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
 										cx: "0",
 										cy: "0",
-										r: "76",
+										r: "72",
 										fill: "none",
 										stroke: orbitalsRingMode === "verified" ? "rgba(74, 222, 128, 0.5)" : orbitalsRingMode === "dissent" ? "rgba(255, 107, 143, 0.45)" : "rgba(155, 96, 255, 0.36)",
 										strokeWidth: "1.4"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-										d: "M -70 -44 A 83 83 0 0 1 75 -33",
+										d: "M -66 -41 A 78 78 0 0 1 70 -31",
 										fill: "none",
 										stroke: orbitalsRingMode === "verified" ? "url(#pi-orb-emerald-arc)" : orbitalsRingMode === "dissent" ? "url(#pi-orb-rose-arc)" : "url(#pi-orb-cyan-arc)",
-										strokeWidth: "2.5",
+										strokeWidth: "2.4",
 										strokeLinecap: "round"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-										d: "M 73 39 A 83 83 0 0 1 -71 42",
+										d: "M 69 36 A 78 78 0 0 1 -67 39",
 										fill: "none",
 										stroke: orbitalsSummary.hasChangedCard ? "url(#pi-orb-emerald-arc)" : "url(#pi-orb-cyan-arc)",
-										strokeWidth: "2.1",
+										strokeWidth: "2.0",
 										strokeLinecap: "round",
 										opacity: "0.85"
 									}),
@@ -42061,37 +42066,37 @@ function TakuPhoneInfinity({ film = false }) {
 										"data-testid": "orbitals-dissent-ring",
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("polygon", {
-												points: "0,-86 74,43 -74,43",
+												points: "0,-80 69,40 -69,40",
 												fill: "rgba(204, 68, 102, 0.06)",
 												stroke: "rgba(255, 138, 166, 0.46)",
-												strokeWidth: "1.35",
+												strokeWidth: "1.3",
 												strokeDasharray: "5 5"
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
 												cx: "0",
 												cy: "0",
-												r: "85",
+												r: "80",
 												fill: "none",
 												stroke: "#cc4466",
-												strokeWidth: "2",
+												strokeWidth: "1.9",
 												strokeOpacity: "0.65"
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
 												cx: "0",
-												cy: "-86",
-												r: "4",
+												cy: "-80",
+												r: "3.8",
 												fill: "#ff8aa6"
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-												cx: "74",
-												cy: "43",
-												r: "3.4",
+												cx: "69",
+												cy: "40",
+												r: "3.2",
 												fill: "#8ee4ff"
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-												cx: "-74",
-												cy: "43",
-												r: "3.4",
+												cx: "-69",
+												cy: "40",
+												r: "3.2",
 												fill: "#a48bff"
 											})
 										]
@@ -42099,11 +42104,11 @@ function TakuPhoneInfinity({ film = false }) {
 									(orbitalsRingMode === "verified" || orbitalsSummary.hasChangedCard) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
 										cx: "0",
 										cy: "0",
-										r: "101",
+										r: "94",
 										fill: "none",
 										stroke: "#22c55e",
-										strokeWidth: orbitalsRingMode === "verified" ? "2.4" : "1.7",
-										strokeDasharray: orbitalsRingMode === "verified" ? void 0 : "16 10",
+										strokeWidth: orbitalsRingMode === "verified" ? "2.2" : "1.6",
+										strokeDasharray: orbitalsRingMode === "verified" ? void 0 : "15 10",
 										strokeOpacity: orbitalsRingMode === "verified" ? "0.78" : "0.62",
 										"data-testid": "orbitals-confirm-ring"
 									})

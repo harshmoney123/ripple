@@ -276,6 +276,7 @@ export interface PhoneInfinityApi {
   setArtifactFocus(p01: number): void;
   setAnnotationProgress(p01: number): void;
   setFlickTransfer(p01: number, targetId?: "tv" | "tablet" | "screens"): void;
+  setSparkleDockOpacity(a01: number): void;
   renderer(): "webgl" | "vector";
   ready(): boolean;
 }
@@ -474,6 +475,7 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
   const [carryBack, setCarryBack] = useState<number>(0);
   const [navArc, setNavArc] = useState<NavArcState>({ fromId: null, toId: null, p01: 0, label: "" });
   const [endCard, setEndCard] = useState<number>(0);
+  const [sparkleDockOpacity, setSparkleDockOpacity] = useState<number>(1);
   const [userInk, setUserInk] = useState<Array<{ id: string; points: [number, number, number][] }>>([]);
   const [activeStroke, setActiveStroke] = useState<[number, number, number][] | null>(null);
   const [panelMounted, setPanelMounted] = useState(false);
@@ -853,6 +855,9 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
         }
         setFlickTarget(targetId);
         setFlickTransfer(clamp01(p01));
+      },
+      setSparkleDockOpacity(a01: number) {
+        setSparkleDockOpacity(clamp01(a01));
       },
       renderer() {
         return registerJarvisWebGLOrb();
@@ -1616,8 +1621,8 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
                   </article>
                 </div>
 
-                {/* Bottom Sleek #1b1b1b Sparkle Voice Pill */}
-                <div className="pi-sparkle-dock">
+                {/* Bottom Sleek #1b1b1b Sparkle Voice Pill (fades cleanly to 0 before closing lockup!) */}
+                <div className="pi-sparkle-dock" style={{ opacity: sparkleDockOpacity.toFixed(3) }}>
                   <button
                     type="button"
                     className="pi-sparkle-pill"
@@ -1677,18 +1682,22 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
                   </div>
                 </div>
 
-                {/* Top Magnetic Throw Affordance Bar */}
+                {/* Top Magnetic Throw Affordance Bar (truthful progression: annotate first -> flick up once pinned!) */}
                 <div
                   className={`pi-throw-bar${flickTransfer > 0.01 ? " is-throwing" : ""}`}
                   data-testid="artifact-throw-bar"
                 >
-                  <span className="pi-throw-chevron" aria-hidden>↑</span>
+                  <span className="pi-throw-chevron" aria-hidden>
+                    {inkProgress < 0.85 || annotationProgress < 0.85 ? "✎" : "↑"}
+                  </span>
                   <span className="pi-throw-copy">
                     {flickTransfer > 0.01 && flickTransfer < 0.72
                       ? `Throwing to ${flickTargetSpec.shortLabel}…`
                       : flickTransfer >= 0.72
                         ? `Appeared on ${flickTargetSpec.shortLabel} · ${tvSyncLatencyMs} ms`
-                        : `Grab & flick up → ${facingSurfaceSpec.shortLabel} (${facingBearingText})`}
+                        : inkProgress < 0.85 || annotationProgress < 0.85
+                          ? "Circle the inset & speak · PR #89"
+                          : `Grab & flick up → ${facingSurfaceSpec.shortLabel} (${facingBearingText})`}
                   </span>
                 </div>
 
@@ -1748,7 +1757,11 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
                     <span className="pi-sparkle-copy">
                       {flickTransfer >= 0.65
                         ? `Synced to ${flickTargetSpec.shortLabel} · WireGuard ${tvSyncLatencyMs} ms`
-                        : "S-Pen circled · Voice note pinned"}
+                        : annotationProgress >= 0.55
+                          ? "S-Pen circled · Voice note pinned"
+                          : inkProgress >= 0.25
+                            ? "Circling safe-area inset with S-Pen…"
+                            : "Inspecting PR #89 · Circle with S-Pen"}
                     </span>
                     {!film ? (
                       <button
@@ -1998,11 +2011,11 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
                 </linearGradient>
               </defs>
 
-              {/* Outer atmospheric guide rings (tightly bounded inside 176px orb lane — zero overlap with COUNCIL badge or YOU!) */}
+              {/* Outer atmospheric guide rings (strictly bounded inside 176px orb lane — clears COUNCIL & YOU!) */}
               <circle
                 cx="0"
                 cy="0"
-                r="94"
+                r="88"
                 fill="none"
                 stroke={
                   orbitalsRingMode === "verified"
@@ -2017,7 +2030,7 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
               <circle
                 cx="0"
                 cy="0"
-                r="76"
+                r="72"
                 fill="none"
                 stroke={
                   orbitalsRingMode === "verified"
@@ -2031,7 +2044,7 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
 
               {/* Glowing orbital comet trail arcs */}
               <path
-                d="M -70 -44 A 83 83 0 0 1 75 -33"
+                d="M -66 -41 A 78 78 0 0 1 70 -31"
                 fill="none"
                 stroke={
                   orbitalsRingMode === "verified"
@@ -2040,14 +2053,14 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
                       ? "url(#pi-orb-rose-arc)"
                       : "url(#pi-orb-cyan-arc)"
                 }
-                strokeWidth="2.5"
+                strokeWidth="2.4"
                 strokeLinecap="round"
               />
               <path
-                d="M 73 39 A 83 83 0 0 1 -71 42"
+                d="M 69 36 A 78 78 0 0 1 -67 39"
                 fill="none"
                 stroke={orbitalsSummary.hasChangedCard ? "url(#pi-orb-emerald-arc)" : "url(#pi-orb-cyan-arc)"}
-                strokeWidth="2.1"
+                strokeWidth="2.0"
                 strokeLinecap="round"
                 opacity="0.85"
               />
@@ -2056,24 +2069,24 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
               {orbitalsRingMode === "dissent" && (
                 <g className="pi-orb-council-lattice" data-testid="orbitals-dissent-ring">
                   <polygon
-                    points="0,-86 74,43 -74,43"
+                    points="0,-80 69,40 -69,40"
                     fill="rgba(204, 68, 102, 0.06)"
                     stroke="rgba(255, 138, 166, 0.46)"
-                    strokeWidth="1.35"
+                    strokeWidth="1.3"
                     strokeDasharray="5 5"
                   />
                   <circle
                     cx="0"
                     cy="0"
-                    r="85"
+                    r="80"
                     fill="none"
                     stroke="#cc4466"
-                    strokeWidth="2"
+                    strokeWidth="1.9"
                     strokeOpacity="0.65"
                   />
-                  <circle cx="0" cy="-86" r="4" fill="#ff8aa6" />
-                  <circle cx="74" cy="43" r="3.4" fill="#8ee4ff" />
-                  <circle cx="-74" cy="43" r="3.4" fill="#a48bff" />
+                  <circle cx="0" cy="-80" r="3.8" fill="#ff8aa6" />
+                  <circle cx="69" cy="40" r="3.2" fill="#8ee4ff" />
+                  <circle cx="-69" cy="40" r="3.2" fill="#a48bff" />
                 </g>
               )}
 
@@ -2082,11 +2095,11 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
                 <circle
                   cx="0"
                   cy="0"
-                  r="101"
+                  r="94"
                   fill="none"
                   stroke="#22c55e"
-                  strokeWidth={orbitalsRingMode === "verified" ? "2.4" : "1.7"}
-                  strokeDasharray={orbitalsRingMode === "verified" ? undefined : "16 10"}
+                  strokeWidth={orbitalsRingMode === "verified" ? "2.2" : "1.6"}
+                  strokeDasharray={orbitalsRingMode === "verified" ? undefined : "15 10"}
                   strokeOpacity={orbitalsRingMode === "verified" ? "0.78" : "0.62"}
                   data-testid="orbitals-confirm-ring"
                 />
