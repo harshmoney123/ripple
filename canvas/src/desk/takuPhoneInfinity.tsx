@@ -1302,14 +1302,14 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
   const artCardKeep = 1 - easeInOutCubic(clamp01((flickTransfer - 0.10) / 0.095));
   const tvRadarOpacity =
     flickTarget === "tv" ? 1 - easeOutCubic(clamp01((flickTransfer - 0.52) / 0.10)) : 1;
-  const flickFlight = clamp01((flickTransfer - 0.205) / 0.455);
   const flickArrive = clamp01((flickTransfer - 0.67) / 0.33);
   const flickTargetPos = poseLayout.positions[flickTarget];
   const flickTargetSpec = CONNECTED_SURFACE_MAP[flickTarget];
-  const showFlyingCard = flickTransfer >= 0.205 && flickTransfer < 0.66;
+  const showFlyingCard = flickTransfer >= 0.205 && flickTransfer < 0.665;
 
   // Launch inside the empty card slot (`posHome.y - 50`, well below the phone header!),
-  // smoothly blooming linearly across 7 even frames (`0.205 -> 0.325`) BEFORE rising across the phone header at full `1.0` opacity!
+  // smoothly blooming linearly across 7 even frames (`0.205 -> 0.325`) BEFORE rising across the phone header at full `1.0` opacity,
+  // then dissolving evenly across 6 frames (`0.550 -> 0.665`, -17.0%/frame!) inside the empty dark TV!
   const flightStart = { x: posHome.x, y: posHome.y - 50 };
   const flightEnd = { x: flickTargetPos.x, y: flickTargetPos.y };
   const flightTravel = clamp01((flickTransfer - 0.30) / 0.36);
@@ -1319,9 +1319,13 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
   const flyingEnter = clamp01((flickTransfer - 0.205) / 0.12);
   const flyingScale = 0.86 + flyingEnter * 0.08 + Math.sin(Math.PI * flightTravel) * 0.10;
   const flyingCardOpacity =
-    flickTransfer < 0.325 ? flyingEnter : flickFlight > 0.84 ? Math.max(0, (1 - flickFlight) / 0.16) : 1;
+    flickTransfer < 0.325 ? flyingEnter : flickTransfer > 0.550 ? Math.max(0, (0.665 - flickTransfer) / 0.115) : 1;
 
   const tvReceived = flickTarget === "tv" && flickTransfer >= 0.67;
+  // Continuous 7-frame fade (`+17%/frame` max) for TV orange border, emerald LED & Synced pill (ZERO frame-920 pop!)
+  const tvSyncGlow = flickTarget === "tv" ? clamp01((flickTransfer - 0.67) / 0.22) : 0;
+  const tvBorderColor = `rgba(${Math.round(232 + (217 - 232) * tvSyncGlow)}, ${Math.round(238 + (79 - 238) * tvSyncGlow)}, ${Math.round(240 + (36 - 240) * tvSyncGlow)}, ${(0.22 + (0.58 - 0.22) * tvSyncGlow).toFixed(3)})`;
+  const tvLedColor = `rgba(${Math.round(232 + (73 - 232) * tvSyncGlow)}, ${Math.round(238 + (166 - 238) * tvSyncGlow)}, ${Math.round(240 + (125 - 240) * tvSyncGlow)}, ${(0.35 + (1 - 0.35) * tvSyncGlow).toFixed(3)})`;
   const tvReveal = flickTarget === "tv" ? easeInOutCubic(flickArrive) : 0;
   const tabletReceived = flickTarget === "tablet" && flickTransfer >= 0.67;
 
@@ -1796,27 +1800,38 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
             </div>
           )}
 
-          {flickTarget === "tv" && flickTransfer >= 0.66 && flickTransfer < 0.99 && (
+          {flickTarget === "tv" && flickArrive > 0.01 && flickArrive < 0.99 && (
             <div
               className="pi-tv-shockwave"
               aria-hidden
               style={{
-                opacity: ((1 - flickArrive) * 0.72).toFixed(3),
-                transform: `scale(${(0.94 + flickArrive * 0.1).toFixed(3)})`,
+                opacity: (Math.sin(Math.PI * flickArrive) * 0.42).toFixed(3),
+                transform: `scale(${(0.96 + flickArrive * 0.08).toFixed(3)})`,
               }}
             />
           )}
 
-          {/* Stacked Architectural Gallery 85" Living Room TV Frame */}
-          <div className={`pi-tv-frame${tvReceived ? " is-received" : ""}`}>
+          {/* Stacked Architectural Gallery 85" Living Room TV Frame (continuous border/LED/chip glow — zero 1-frame pop!) */}
+          <div
+            className={`pi-tv-frame${tvReceived ? " is-received" : ""}`}
+            style={{ borderColor: tvBorderColor }}
+          >
             <header className="pi-tv-topbar">
               <div className="pi-tv-brand">
-                <i className={`pi-tv-led${tvReceived ? " is-synced" : ""}`} aria-hidden />
+                <i
+                  className={`pi-tv-led${tvReceived ? " is-synced" : ""}`}
+                  style={{ background: tvLedColor }}
+                  aria-hidden
+                />
                 <span className="pi-tv-kicker">85&quot; LIVING ROOM TV</span>
               </div>
               <div className="pi-tv-badges">
-                {tvReceived && (
-                  <span className="pi-tv-sync-pill" data-testid="tv-synced-pill">
+                {tvSyncGlow > 0.01 && (
+                  <span
+                    className="pi-tv-sync-pill"
+                    data-testid="tv-synced-pill"
+                    style={{ opacity: tvSyncGlow.toFixed(3) }}
+                  >
                     Synced · {tvSyncLatencyMs} ms
                   </span>
                 )}
