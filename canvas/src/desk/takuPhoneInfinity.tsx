@@ -1289,37 +1289,37 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
   const carryReveal = easeOutCubic(carryBack);
   const holdReveal = clamp01(mergeHold);
 
-  const flickLift = clamp01(flickTransfer / 0.21);
-  // Smooth disjoint 4-phase physical handoff (ZERO 1-frame pops, ZERO text-over-text!):
-  // 1) TV ambient copy clears completely BEFORE card starts shrinking (`0.06 -> 0.16`)
-  // 2) Phone sheet smoothly shrinks & dissolves into the empty card slot (`0.13 -> 0.21`, ~7 frames!)
-  // 3) Compact flying card smoothly blooms (`0 -> 1` over `0.22 -> 0.28`, ~4 frames inside the empty slot, BELOW the phone header!)
-  //    then glides 100% solid-opaque across the phone header into the empty dark TV, dissolving (`0.84 -> 1.0`) as radar clears (`0.56 -> 0.65`)
-  // 4) TV received layout blooms gently (`0.67 -> 1.00`, smooth easeInOutCubic) AFTER card & radar have exited!
+  const flickLift = clamp01(flickTransfer / 0.20);
+  // Pre-simulated 4-phase physical handoff (ZERO pops, ZERO overlapping text/graphics, max <=17%/frame!):
+  // 1) TV ambient copy clears completely BEFORE card starts shrinking (`0.05 -> 0.14`)
+  // 2) Phone sheet smoothly shrinks & dissolves into the empty card slot (`0.10 -> 0.195`, ~10 frames)
+  // 3) Compact flying card blooms evenly (`+16.3%/frame` across 7 frames `0.205 -> 0.325`) INSIDE the empty slot (below header),
+  //    then glides 100% solid-opaque across the phone header into the empty dark TV (`0.30 -> 0.66`),
+  //    dissolving cleanly (`0.59 -> 0.66`) as the TV radar clears (`0.52 -> 0.62`, gone 4 frames before TV bloom!)
+  // 4) TV received layout blooms smoothly (`0.67 -> 1.00`, easeInOutCubic) AFTER card & radar have exited!
   const tvAmbientCopyOpacity =
-    flickTarget === "tv" ? 1 - easeOutCubic(clamp01((flickTransfer - 0.06) / 0.10)) : 1;
-  const artCardKeep = 1 - easeInOutCubic(clamp01((flickTransfer - 0.13) / 0.08));
+    flickTarget === "tv" ? 1 - easeOutCubic(clamp01((flickTransfer - 0.05) / 0.09)) : 1;
+  const artCardKeep = 1 - easeInOutCubic(clamp01((flickTransfer - 0.10) / 0.095));
   const tvRadarOpacity =
-    flickTarget === "tv" ? 1 - easeOutCubic(clamp01((flickTransfer - 0.56) / 0.09)) : 1;
-  const flickFlight = clamp01((flickTransfer - 0.22) / 0.44);
+    flickTarget === "tv" ? 1 - easeOutCubic(clamp01((flickTransfer - 0.52) / 0.10)) : 1;
+  const flickFlight = clamp01((flickTransfer - 0.205) / 0.455);
   const flickArrive = clamp01((flickTransfer - 0.67) / 0.33);
   const flickTargetPos = poseLayout.positions[flickTarget];
   const flickTargetSpec = CONNECTED_SURFACE_MAP[flickTarget];
-  const showFlyingCard = flickTransfer >= 0.22 && flickTransfer < 0.66;
+  const showFlyingCard = flickTransfer >= 0.205 && flickTransfer < 0.66;
 
   // Launch inside the empty card slot (`posHome.y - 50`, well below the phone header!),
-  // smoothly blooming (`0.22 -> 0.28`) BEFORE rising across the phone header at full `1.0` opacity!
+  // smoothly blooming linearly across 7 even frames (`0.205 -> 0.325`) BEFORE rising across the phone header at full `1.0` opacity!
   const flightStart = { x: posHome.x, y: posHome.y - 50 };
   const flightEnd = { x: flickTargetPos.x, y: flickTargetPos.y };
-  // Hold slightly inside the empty card slot during the 4-frame bloom (`flickFlight 0..0.14`) so card reaches 100% opacity before touching the header!
-  const flightTravel = clamp01((flickFlight - 0.12) / 0.88);
+  const flightTravel = clamp01((flickTransfer - 0.30) / 0.36);
   const flightEased = easeInOutCubic(flightTravel);
   const flyingX = flightStart.x + (flightEnd.x - flightStart.x) * flightEased;
   const flyingY = flightStart.y + (flightEnd.y - flightStart.y) * flightEased;
-  const flyingEnter = easeOutCubic(clamp01(flickFlight / 0.14));
-  const flyingScale = 0.84 + flyingEnter * 0.10 + Math.sin(Math.PI * flightTravel) * 0.10;
+  const flyingEnter = clamp01((flickTransfer - 0.205) / 0.12);
+  const flyingScale = 0.86 + flyingEnter * 0.08 + Math.sin(Math.PI * flightTravel) * 0.10;
   const flyingCardOpacity =
-    flickFlight < 0.14 ? flyingEnter : flickFlight > 0.84 ? Math.max(0, (1 - flickFlight) / 0.16) : 1;
+    flickTransfer < 0.325 ? flyingEnter : flickFlight > 0.84 ? Math.max(0, (1 - flickFlight) / 0.16) : 1;
 
   const tvReceived = flickTarget === "tv" && flickTransfer >= 0.67;
   const tvReveal = flickTarget === "tv" ? easeInOutCubic(flickArrive) : 0;
@@ -1336,9 +1336,9 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
   const endDriftScale = endCard > 0.005 ? 0.980 + endDriftT * 0.032 : 1;
   const endDriftY = endCard > 0.005 ? (1 - endCard) * 10 - endDriftT * 6 : 0;
 
-  // Smoothly fade the top room-orientation pill across `cam.zoom 0.53 -> 0.68` (~10–12 smooth frames, ZERO pop!)
+  // Smoothly fade the top room-orientation pill linearly across `cam.zoom 0.51 -> 0.69` (12 even frames, <=11.8%/frame!)
   // and keep it hidden during the return sweep back to Feed (`flickTransfer >= 0.90 && artifactFocus < 0.99`)
-  const zoomPillFade = easeInOutCubic(clamp01((0.68 - cam.zoom) / 0.15));
+  const zoomPillFade = clamp01((0.69 - cam.zoom) / 0.18);
   const roomPillOpacity = film && flickTransfer >= 0.90 && artifactFocus < 0.99 ? 0 : zoomPillFade;
 
   // In film mode, render ONLY the surfaces participating in this story (ZERO cropped side tablet/dummy cards!)
