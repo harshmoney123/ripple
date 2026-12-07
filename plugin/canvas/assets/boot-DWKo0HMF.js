@@ -1,6 +1,6 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-CiFwxFOI.js","assets/protocol-CxI9IX4R.js","assets/index-D7c9DrTk.js","assets/index-BR4qiAL9.css"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-B6YEUrQW.js","assets/protocol-CxI9IX4R.js","assets/index-flfhs5hq.js","assets/index-BR4qiAL9.css"])))=>i.map(i=>d[i]);
 import { d as __toESM, l as require_react, o as require_jsx_runtime, s as require_client } from "./protocol-CxI9IX4R.js";
-import { a as parseEnvelope, i as Sequencer, n as initToken, o as strokePath, r as withT, t as __vitePreload } from "./index-D7c9DrTk.js";
+import { a as parseEnvelope, i as Sequencer, n as initToken, o as strokePath, r as withT, t as __vitePreload } from "./index-flfhs5hq.js";
 // node_modules/@kvnloo/canvas-wm/src/types.ts
 /** What a window shows. The renderer owns the mapping from kind to component. */
 var WINDOW_KINDS = [
@@ -37280,7 +37280,7 @@ function TakuWindowBody({ view, slotKey, compact = false }) {
 	}
 }
 // src/desk/windows.tsx
-var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-CiFwxFOI.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3])));
+var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-B6YEUrQW.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3])));
 /**
 * What a window shows, by kind. `dzi` draws nothing here: its pixels come from the desk's one tile canvas,
 * which sits under the window chrome. Everything heavy is lazy or attribute-driven: `<video>` is played and
@@ -40834,8 +40834,9 @@ function TakuPhoneInfinity({ film = false }) {
 	const artifactLayerOpacity = easeOutCubic(clamp01((focusReveal - .55) / .45));
 	const carryReveal = easeOutCubic(carryBack);
 	const holdReveal = clamp01(mergeHold);
-	const flickLift = clamp01(flickTransfer / .22);
-	const tvAmbientCopyOpacity = flickTarget === "tv" ? 1 - easeOutCubic(clamp01((flickTransfer - .06) / .14)) : 1;
+	const flickLift = clamp01(flickTransfer / .21);
+	const tvAmbientCopyOpacity = flickTarget === "tv" ? 1 - easeOutCubic(clamp01((flickTransfer - .06) / .1)) : 1;
+	const artCardKeep = 1 - easeInOutCubic(clamp01((flickTransfer - .13) / .08));
 	const tvRadarOpacity = flickTarget === "tv" ? 1 - easeOutCubic(clamp01((flickTransfer - .56) / .09)) : 1;
 	const flickFlight = clamp01((flickTransfer - .22) / .44);
 	const flickArrive = clamp01((flickTransfer - .67) / .33);
@@ -40844,19 +40845,21 @@ function TakuPhoneInfinity({ film = false }) {
 	const showFlyingCard = flickTransfer >= .22 && flickTransfer < .66;
 	const flightStart = {
 		x: posHome.x,
-		y: posHome.y - 60
+		y: posHome.y - 50
 	};
 	const flightEnd = {
 		x: flickTargetPos.x,
 		y: flickTargetPos.y
 	};
-	const flightEased = easeInOutCubic(flickFlight);
+	const flightTravel = clamp01((flickFlight - .12) / .88);
+	const flightEased = easeInOutCubic(flightTravel);
 	const flyingX = flightStart.x + (flightEnd.x - flightStart.x) * flightEased;
 	const flyingY = flightStart.y + (flightEnd.y - flightStart.y) * flightEased;
-	const flyingScale = .92 + Math.sin(Math.PI * flickFlight) * .12;
-	const flyingCardOpacity = flickFlight > .84 ? Math.max(0, (1 - flickFlight) / .16) : 1;
+	const flyingEnter = easeOutCubic(clamp01(flickFlight / .14));
+	const flyingScale = .84 + flyingEnter * .1 + Math.sin(Math.PI * flightTravel) * .1;
+	const flyingCardOpacity = flickFlight < .14 ? flyingEnter : flickFlight > .84 ? Math.max(0, (1 - flickFlight) / .16) : 1;
 	const tvReceived = flickTarget === "tv" && flickTransfer >= .67;
-	const tvReveal = flickTarget === "tv" ? easeOutCubic(flickArrive) : 0;
+	const tvReveal = flickTarget === "tv" ? easeInOutCubic(flickArrive) : 0;
 	const tabletReceived = flickTarget === "tablet" && flickTransfer >= .67;
 	const tvSyncLatencyMs = tvDispatch?.latencyMs ?? 18;
 	const tvIsLive = tvDispatch?.mode === "live" && tvDispatch.ok;
@@ -40864,7 +40867,7 @@ function TakuPhoneInfinity({ film = false }) {
 	const endDriftT = Math.min(1, Math.max(0, (sceneTime - 47.05) / 2.2));
 	const endDriftScale = endCard > .005 ? .98 + endDriftT * .032 : 1;
 	const endDriftY = endCard > .005 ? (1 - endCard) * 10 - endDriftT * 6 : 0;
-	const zoomPillFade = easeOutCubic(clamp01((.66 - cam.zoom) / .1));
+	const zoomPillFade = easeInOutCubic(clamp01((.68 - cam.zoom) / .15));
 	const roomPillOpacity = film && flickTransfer >= .9 && artifactFocus < .99 ? 0 : zoomPillFade;
 	const showNonStorySurfaces = !film;
 	const hideOrbitalsInVerticalCorridor = film && Math.abs(cam.x) < 40 && cam.y < -150;
@@ -41218,8 +41221,8 @@ function TakuPhoneInfinity({ film = false }) {
 											onPointerUp: onArtifactFlickUp,
 											onPointerCancel: onArtifactFlickUp,
 											style: {
-												opacity: flickTransfer >= .22 ? "0" : "1",
-												transform: flickTransfer > .005 ? `perspective(900px) translate3d(0, ${(-18 * flickLift - dragLiftPx * .25).toFixed(1)}px, 0) scale(${(1 - .06 * flickLift).toFixed(3)}) rotateX(${(5.5 * flickLift).toFixed(2)}deg)` : void 0
+												opacity: artCardKeep.toFixed(3),
+												transform: flickTransfer > .005 ? `perspective(900px) translate3d(0, ${(-14 * flickLift - (1 - artCardKeep) * 14 - dragLiftPx * .25).toFixed(1)}px, 0) scale(${(1 - .04 * flickLift - (1 - artCardKeep) * .1).toFixed(3)}) rotateX(${(4.5 * flickLift).toFixed(2)}deg)` : void 0
 											},
 											children: [
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -41636,8 +41639,9 @@ function TakuPhoneInfinity({ film = false }) {
 						})
 					] }),
 					showFlyingCard && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-						className: "pi-world-svg is-front",
+						className: "pi-world-svg is-back",
 						viewBox: "-2200 -2000 4400 4000",
+						style: { opacity: (flyingCardOpacity * tvRadarOpacity).toFixed(3) },
 						"aria-hidden": true,
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
