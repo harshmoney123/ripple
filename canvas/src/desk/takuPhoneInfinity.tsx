@@ -665,7 +665,7 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
   return (
     <div
       ref={rootRef}
-      className="pi-root"
+      className={`pi-root${film ? " is-film" : ""}`}
       data-testid="phone-infinity"
       data-renderer={rendererKind}
       data-ready={panelMounted ? "1" : "0"}
@@ -846,17 +846,20 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
 
             <div className="pi-home-head">
               <div className="pi-home-date">Monday · San Francisco · 62°</div>
-              <h1 className="pi-home-title">Morning Brief</h1>
+              <div className="pi-home-title-row">
+                <h1 className="pi-home-title">Morning Brief</h1>
+                <span className="pi-concept-tag" data-testid="home-concept-pill">Concept</span>
+              </div>
             </div>
 
             <div className="pi-home-stack">
-              {/* Carry-Back Verdict Mote & Card (materializes smoothly when carryBack > 0) */}
+              {/* ONE Calm Carry-Back Card: Answer + Proof + What Still Needs You (folds PR #89 card into itself!) */}
               {carryBack > 0.005 && (
                 <div
                   className="pi-carry-wrap"
                   data-testid="home-carryback-card"
                   style={{
-                    maxHeight: `${Math.round(carryReveal * 168)}px`,
+                    maxHeight: `${Math.round(carryReveal * 224)}px`,
                     overflow: carryBack >= 0.96 ? "visible" : "hidden",
                     opacity: carryReveal,
                     transform: `translateY(${((1 - carryReveal) * -14).toFixed(1)}px) scale(${(0.95 + 0.05 * carryReveal).toFixed(3)})`,
@@ -878,8 +881,18 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
                     </div>
                     <h2 className="pi-carry-title">Display-0 Guard Fail-Closed</h2>
                     <p className="pi-carry-sub">
-                      14/14 Green · Mobile padding verified on Display 2 · Display 0 untouched.
+                      Proof: 14/14 checks green · Display 2 padding verified · Display 0 untouched.
                     </p>
+                    <div className="pi-carry-needs" data-testid="home-carryback-needs">
+                      <div className="pi-carry-needs-copy">
+                        <span className="pi-carry-needs-kicker">NEEDS YOU</span>
+                        <span className="pi-carry-needs-q">Merge PR #89?</span>
+                      </div>
+                      <div className="pi-carry-actions">
+                        <span className="pi-carry-btn is-primary">Merge</span>
+                        <span className="pi-carry-btn">Later</span>
+                      </div>
+                    </div>
                   </article>
                 </div>
               )}
@@ -907,21 +920,28 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
                 </div>
               </article>
 
-              {/* Card 2: PR #89 Review */}
-              <article className="pi-pearl-card" data-testid="home-card-pr89">
-                <div className="pi-pearl-row">
-                  <span className={`pi-tag-pill ${carryBack > 0.5 ? "is-green" : "is-coral"}`}>
-                    {carryBack > 0.5 ? "PR #89 · Verified" : "PR #89 · Review"}
-                  </span>
-                  <span className="pi-tag-pill is-green">14/14 Green</span>
+              {/* Card 2: PR #89 Review — smoothly folds INTO the ONE Carry-Back card when carryBack lands */}
+              {carryReveal < 0.98 && (
+                <div
+                  style={{
+                    maxHeight: `${Math.round((1 - carryReveal) * 140)}px`,
+                    opacity: (1 - carryReveal).toFixed(3),
+                    overflow: "hidden",
+                    marginBottom: carryReveal > 0.05 ? `${Math.round(-10 * carryReveal)}px` : undefined,
+                  }}
+                >
+                  <article className="pi-pearl-card" data-testid="home-card-pr89">
+                    <div className="pi-pearl-row">
+                      <span className="pi-tag-pill is-coral">PR #89 · Review</span>
+                      <span className="pi-tag-pill is-green">14/14 Green</span>
+                    </div>
+                    <h2 className="pi-card-h">Display-0 Fail-Closed Guard + Safe Area</h2>
+                    <p className="pi-card-p">
+                      kvnloo/ripple · Ready to validate mobile feed padding on Virtual Display 2.
+                    </p>
+                  </article>
                 </div>
-                <h2 className="pi-card-h">Display-0 Fail-Closed Guard + Safe Area</h2>
-                <p className="pi-card-p">
-                  {carryBack > 0.5
-                    ? "kvnloo/taku-os · Display 2 safe-area verified · Ready to merge."
-                    : "kvnloo/taku-os · Ready to validate mobile feed padding on Virtual Display 2."}
-                </p>
-              </article>
+              )}
 
               {/* Card 3: Oura / WHOOP Recovery 88 */}
               <article className="pi-pearl-card" data-testid="home-card-recovery">
@@ -959,7 +979,7 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
               >
                 <span className="pi-sparkle-orb" aria-hidden>✦</span>
                 <span className="pi-sparkle-copy">
-                  {carryBack > 0.5 ? "All green — ask Orbitals anything…" : "Check my flight, PR #89, and Display 0…"}
+                  {carryBack > 0.5 ? "All green — ask Orbitals anything…" : "Ask Taku Orbitals anything…"}
                 </span>
                 <span className="pi-sparkle-wave" aria-hidden>
                   <i style={{ height: 10 }} />

@@ -476,7 +476,7 @@ export const TAKU_PHONE_ORBITALS_LANES: readonly LaneConfig[] = [
   { id: "small-flash", role: "small", model: "gemini-3-flash", label: "Gemini Flash", provider: "google", billing: "free", effort: "min", since: 4.6 },
   { id: "large-codex", role: "large", model: "gpt-5.2", label: "GPT-5.2", provider: "openai", billing: "subscription", effort: "high", since: 5.1 },
   { id: "large-opus", role: "large", model: "claude-opus-5-5", label: "Claude Opus", provider: "anthropic", billing: "subscription", effort: "high", since: 5.6 },
-  { id: "council-socratic", role: "council", model: "socratic-council", label: "Council", provider: "multi", billing: "subscription", effort: "max", since: 18.2 },
+  { id: "council-socratic", role: "council", model: "socratic-council", label: "Council", provider: "multi", billing: "subscription", effort: "max", since: 18.8 },
 ];
 
 const PHONE_LANE_MAP = Object.fromEntries(TAKU_PHONE_ORBITALS_LANES.map((l) => [l.id, l]));
@@ -486,7 +486,7 @@ export const TAKU_PHONE_ORBITALS_MOMENTS = {
   fiveModels: 7.4,
   conclusions: 14.8,
   changed: 24.4,
-  needsYou: 26.8,
+  needsYou: 31.2,
   resolved: 35.8,
 } as const;
 
@@ -558,13 +558,13 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
   };
 
   // Beat 1 (0–3.5s): Listening
-  ev(0.5, { type: "topic", id: "morning-brief", title: "Flight · PR #89 · Display-0" });
-  ev(0.7, { type: "ask", id: "q1", text: "Check my flight, PR #89, and if Display 0 is safe." });
+  ev(0.5, { type: "topic", id: "morning-brief", title: "Flight · PR #89 · Bridge" });
+  ev(0.7, { type: "ask", id: "q1", text: "Check my flight, PR #89, and ask 5 models if the bridge is safe." });
 
   // Beat 2 (3.6–10s): Strictly 5 models peel off into clay sub-orb rings
   ev(3.6, { type: "slot", id: "flight", question: "Is flight UA 1842 on time?", label: "Flight UA 1842", tag: "Flight UA 1842" });
   ev(4.0, { type: "slot", id: "pr89", question: "Is PR #89 ready to ship?", label: "PR #89 Triage", tag: "PR #89" });
-  ev(4.4, { type: "slot", id: "bridge", question: "Is the Display-0 guard fail-closed?", label: "Display-0 Guard", tag: "Display-0 Guard" });
+  ev(4.4, { type: "slot", id: "bridge", question: "Is the Display-0 bridge safe?", label: "Display-0 Bridge", tag: "Display-0 Bridge" });
 
   work(3.7, "fast-npu", "flight");
   work(4.2, "small-haiku", "pr89");
@@ -607,20 +607,20 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
   ev(14.8, { type: "speak", ids: ["flight", "pr89", "bridge"] });
   ev(17.4, { type: "heard", ids: ["flight", "pr89", "bridge"] });
 
-  // Beat 4 (18–26s): Opus contradiction + Council -> rose #CC4466 CHANGED card
-  evidence(18.0, "large-opus", "bridge", "bridge-edge", "Cold-boot omits displayId; must fail closed", 0.86, {
+  // Beat 4 (18.6–26s): Opus contradiction + Council -> rose #CC4466 CHANGED card
+  evidence(18.6, "large-opus", "bridge", "bridge-edge", "Cold-boot omits displayId; bridge must fail closed", 0.86, {
     detail: "Disputes policy-only check",
     v1disputes: "bridge:bridge-v1:large-codex",
   });
-  op(18.2, (b) => {
-    b.convene({ id: "c-d0", topic: "Display-0 fail-closed guard", seats: ["large-codex", "large-opus", "small-flash"], rounds: 2 });
+  op(18.8, (b) => {
+    b.convene({ id: "c-d0", topic: "Display-0 bridge fail-closed guard", seats: ["large-codex", "large-opus", "small-flash"], rounds: 2 });
     b.setLane("council-socratic", "thinking", { epoch: b.epoch });
     b.setLane("large-codex", "thinking", { epoch: b.epoch });
     b.setLane("large-opus", "thinking", { epoch: b.epoch });
     b.setLane("small-flash", "thinking", { epoch: b.epoch });
   });
-  work(18.6, "council-socratic", "bridge");
-  op(19.8, (b) => b.round(1));
+  work(19.0, "council-socratic", "bridge");
+  op(19.9, (b) => b.round(1));
   op(21.2, (b) => b.round(2));
 
   op(22.4, (b) => {
@@ -628,7 +628,7 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
     b.write({
       author: "council-socratic",
       kind: "verdict",
-      text: "Council 3-0: fail closed on displayId === 0 with DISPLAY_0_GUARDED.",
+      text: "Council settled: bridge fails closed on Display 0 (DISPLAY_0_GUARDED).",
       confidence: 0.97,
       status: "verified",
       epoch: b.epoch,
@@ -638,27 +638,27 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
     b.setLane("council-socratic", "verified", { epoch: b.epoch });
   });
 
-  evidence(22.6, "large-opus", "bridge", "bridge-v2", "Display 0 refused · DISPLAY_0_GUARDED", 0.97, {
-    detail: "Council 3-0 · Rejects displayId === 0 & unknown",
+  evidence(22.6, "large-opus", "bridge", "bridge-v2", "Council settled · DISPLAY_0_GUARDED", 0.97, {
+    detail: "Council 3-0 · Fail-closed Display 0 guard",
     verified: true,
     corrects: "bridge-v1",
-    say: "Correction on the bridge: Display 0 is now strictly refused fail-closed.",
+    say: "One model spotted a Display 0 edge case. The council settled it in two seconds.",
     v1correct: "bridge:bridge-v1:large-codex",
   });
-  evidence(23.1, "large-codex", "bridge", "bridge-v2", "Display 0 refused · DISPLAY_0_GUARDED", 0.95, {
-    detail: "Council 3-0 · Verified",
+  evidence(23.1, "large-codex", "bridge", "bridge-v2", "Council settled · DISPLAY_0_GUARDED", 0.95, {
+    detail: "Council 3-0 · Fail-closed guard",
     verified: true,
   });
-  evidence(23.5, "council-socratic", "bridge", "bridge-v2", "Display 0 refused · DISPLAY_0_GUARDED", 0.97, {
-    detail: "Council 3-0 · Verified",
+  evidence(23.5, "council-socratic", "bridge", "bridge-v2", "Council settled · DISPLAY_0_GUARDED", 0.97, {
+    detail: "Council 3-0 · Fail-closed guard",
     verified: true,
   });
 
   ev(23.7, { type: "read" });
   ev(23.9, { type: "speak", ids: ["bridge"] });
 
-  // Beat 5 (25.4–33.5s): NEEDS YOU decision pins on top alongside rose CHANGED card
-  ev(25.4, {
+  // Beat 5 (30.2–33.5s): NEEDS YOU decision pins AFTER user requests background padding fix
+  ev(30.2, {
     type: "decision",
     id: "pad-fix",
     text: "Fix padding?",
@@ -666,7 +666,7 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
     lane: "large-codex",
     role: "large",
   });
-  op(25.4, (b) => {
+  op(30.2, (b) => {
     b.closeCouncil();
     b.setLane("large-codex", "thinking", { epoch: b.epoch });
   });
@@ -698,17 +698,16 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
     lanes: [...TAKU_PHONE_ORBITALS_LANES],
     call: [
       [0, "idle"],
-      [0.7, "listening", { heard: "Check my flight, PR #89, and if Display 0 is safe.", heardAt: 0.8, cps: 22 }],
+      [0.7, "listening", { heard: "Check my flight, PR #89, and ask 5 models if the bridge is safe.", heardAt: 0.8, cps: 24 }],
       [3.6, "dispatching"],
       [5.4, "thinking"],
-      [6.2, "answered", { said: "Five models are orbiting now — checking UA 1842, PR 89, and Display 0.", saidAt: 6.2 }],
-      [14.8, "answered", { said: "UA 1842 is on time at Gate B14, and PR 89 passed all 14 checks.", saidAt: 14.8 }],
-      [18.0, "conflict", { said: "Hold on — Opus spotted a cold-boot edge case. Convening Council.", saidAt: 18.1 }],
-      [19.6, "council", { said: "Council debating fail-closed Display-0 guard across 3 seats.", saidAt: 19.8 }],
-      [22.6, "answered", { said: "Display 0 is refused fail-closed. Ready to run the padding fix on Display 2?", saidAt: 22.6 }],
-      [29.0, "working", { said: "Running UIAutomator2 on Display 2 while Display 0 stays completely clear.", saidAt: 29.0 }],
-      [35.2, "verified", { said: "Verified — Display 2 padding clean and Display 0 untouched.", saidAt: 35.2 }],
-      [38.8, "idle", { said: "Carried verified verdict back to your Taku Feed.", saidAt: 38.8 }],
+      [6.2, "answered", { said: "Five models are orbiting now. Local draft's already in, while Claude and Gemini cross-check.", saidAt: 6.2, cps: 22 }],
+      [17.8, "listening", { heard: "Wait — pull out and show me why they disagreed.", heardAt: 17.9, cps: 28 }],
+      [19.6, "council", { said: "Council reviewing Display-0 bridge edge case.", saidAt: 19.7, cps: 24 }],
+      [22.6, "answered", { said: "One model spotted a Display 0 edge case. The council settled it in two seconds.", saidAt: 22.6, cps: 24 }],
+      [30.2, "working", { said: "Running on background Display 2 now. Main screen stays untouched.", saidAt: 30.2, cps: 24 }],
+      [35.2, "verified", { said: "Verified — Display 2 padding clean, Display 0 untouched.", saidAt: 35.2, cps: 24 }],
+      [38.8, "idle", { said: "Carried one calm card back to your Taku Feed.", saidAt: 38.8 }],
     ],
     ops,
     captions: [

@@ -2916,6 +2916,82 @@ html, body, #root { height: 100%; margin: 0; }
   z-index: 4;
 }
 
+.pi-home-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pi-concept-tag {
+  font-family: var(--pi-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(27, 32, 46, 0.56);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(27, 32, 46, 0.14);
+  border-radius: 999px;
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+
+.pi-carry-needs {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(22, 125, 76, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pi-carry-needs-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.pi-carry-needs-kicker {
+  font-family: var(--pi-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #c84b20;
+}
+
+.pi-carry-needs-q {
+  font-size: 13px;
+  font-weight: 700;
+  color: #16181f;
+  letter-spacing: -0.015em;
+}
+
+.pi-carry-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pi-carry-btn {
+  font-size: 11.5px;
+  font-weight: 650;
+  padding: 5px 11px;
+  border-radius: 999px;
+  color: #2b3040;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(27, 32, 46, 0.16);
+  white-space: nowrap;
+}
+
+.pi-carry-btn.is-primary {
+  color: #ffffff;
+  background: linear-gradient(135deg, #1b1d26 0%, #2b3348 100%);
+  border-color: rgba(27, 29, 38, 0.9);
+  box-shadow: 0 4px 12px rgba(22, 28, 48, 0.22);
+}
+
 .pi-carry-card {
   position: relative;
   padding: 14px 15px;
@@ -3256,6 +3332,15 @@ html, body, #root { height: 100%; margin: 0; }
 
 .pi-orbitals-host .lk-cb {
   overflow: hidden;
+}
+
+/* Film mode: hide collapsed HISTORY drawer peel so kinetic captions have a spotless black lane with zero bleed-through */
+.pi-root.is-film .pi-orbitals-host .lk-history {
+  display: none !important;
+}
+
+.pi-root.is-film .pi-orbitals-host .lk-phone {
+  padding-bottom: 58px;
 }
 
 /* ============================================================================

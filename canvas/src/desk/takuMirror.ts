@@ -68,7 +68,7 @@ export const MIRROR_SLOTS: readonly MirrorSlotSpec[] = [
     title: "Display 3 · PR #89 CI",
     appName: "GitHub Actions Monitor",
     packageName: "com.github.android",
-    taskSummary: "kvnloo/taku-os #89 · 14/14 checks passed · build-plugin clean",
+    taskSummary: "kvnloo/ripple #89 · 14/14 checks passed · build-plugin clean",
     statusLine: "Head 72087e2 · green",
     accent: "#2a9d5c",
   },
