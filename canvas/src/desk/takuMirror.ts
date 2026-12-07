@@ -99,7 +99,7 @@ export const MIRROR_SLOTS: readonly MirrorSlotSpec[] = [
     appName: "Elements Remote Runner",
     packageName: "dev.kvnloo.elements",
     taskSummary: "Running vite build + vitest on feat/taku-ripple-orbitals via Tailscale",
-    statusLine: "102/102 green · 0 errors",
+    statusLine: "All checks green · 0 errors",
     accent: "#7c3aed",
   },
   {

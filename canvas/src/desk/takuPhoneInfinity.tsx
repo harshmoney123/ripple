@@ -41,7 +41,7 @@ export const INFINITY_WORLD_BOUNDS = { width: 4400, height: 4000 } as const;
 
 export const INFINITY_ISLANDS: readonly InfinityIslandSpec[] = [
   { id: "home", label: "Home Feed", shortLabel: "Feed", x: 0, y: 0, w: 390, h: 844, defaultZoom: 1, defaultMood: 0, accent: "#ff713e" },
-  { id: "orbitals", label: "Orbitals · 5 Models", shortLabel: "Orbitals", x: 540, y: 0, w: 390, h: 844, defaultZoom: 1, defaultMood: 1, accent: "#5bb8d4" },
+  { id: "orbitals", label: "Orbitals · WebGL", shortLabel: "Orbitals", x: 540, y: 0, w: 390, h: 844, defaultZoom: 1, defaultMood: 1, accent: "#5bb8d4" },
   { id: "ink", label: "S-Pen Ink Studio", shortLabel: "S-Pen", x: 1060, y: 680, w: 390, h: 700, defaultZoom: 1, defaultMood: 0.85, accent: "#ff713e" },
   { id: "screens", label: "6× Virtual Phone Screens", shortLabel: "Screens", x: 260, y: -820, w: 640, h: 680, defaultZoom: 0.58, defaultMood: 1, accent: "#7fe8c8" },
   { id: "elements", label: "Elements BYO · 15 AODL", shortLabel: "Elements", x: -620, y: 600, w: 560, h: 640, defaultZoom: 0.66, defaultMood: 1, accent: "#a48bff" },
@@ -910,12 +910,16 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
               {/* Card 2: PR #89 Review */}
               <article className="pi-pearl-card" data-testid="home-card-pr89">
                 <div className="pi-pearl-row">
-                  <span className="pi-tag-pill is-coral">PR #89 · Review</span>
+                  <span className={`pi-tag-pill ${carryBack > 0.5 ? "is-green" : "is-coral"}`}>
+                    {carryBack > 0.5 ? "PR #89 · Verified" : "PR #89 · Review"}
+                  </span>
                   <span className="pi-tag-pill is-green">14/14 Green</span>
                 </div>
                 <h2 className="pi-card-h">Display-0 Fail-Closed Guard + Safe Area</h2>
                 <p className="pi-card-p">
-                  kvnloo/taku-os · Ready to validate mobile feed padding on Virtual Display 2.
+                  {carryBack > 0.5
+                    ? "kvnloo/taku-os · Display 2 safe-area verified · Ready to merge."
+                    : "kvnloo/taku-os · Ready to validate mobile feed padding on Virtual Display 2."}
                 </p>
               </article>
 
@@ -983,7 +987,7 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
           {showIslandTags && (
             <div className="pi-island-tag" style={{ transform: `scale(${tagScale.toFixed(2)})` }}>
               <i style={{ background: "#8ee4ff", boxShadow: "0 0 10px #8ee4ff" }} />
-              Orbitals · 5 Models
+              Orbitals · WebGL
             </div>
           )}
 

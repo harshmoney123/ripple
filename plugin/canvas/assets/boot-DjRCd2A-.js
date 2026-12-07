@@ -1,6 +1,6 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-BMF2iTav.js","assets/protocol-CxI9IX4R.js","assets/index-D4ZX_JqD.js","assets/index-BR4qiAL9.css"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-DAvPugR8.js","assets/protocol-CxI9IX4R.js","assets/index-Cn9hQkxR.js","assets/index-BR4qiAL9.css"])))=>i.map(i=>d[i]);
 import { d as __toESM, l as require_react, o as require_jsx_runtime, s as require_client } from "./protocol-CxI9IX4R.js";
-import { a as parseEnvelope, i as Sequencer, n as initToken, o as strokePath, r as withT, t as __vitePreload } from "./index-D4ZX_JqD.js";
+import { a as parseEnvelope, i as Sequencer, n as initToken, o as strokePath, r as withT, t as __vitePreload } from "./index-Cn9hQkxR.js";
 // node_modules/@kvnloo/canvas-wm/src/types.ts
 /** What a window shows. The renderer owns the mapping from kind to component. */
 var WINDOW_KINDS = [
@@ -35659,7 +35659,7 @@ var MIRROR_SLOTS = [
 		appName: "Elements Remote Runner",
 		packageName: "dev.kvnloo.elements",
 		taskSummary: "Running vite build + vitest on feat/taku-ripple-orbitals via Tailscale",
-		statusLine: "102/102 green · 0 errors",
+		statusLine: "All checks green · 0 errors",
 		accent: "#7c3aed"
 	},
 	{
@@ -37271,7 +37271,7 @@ function TakuWindowBody({ view, slotKey, compact = false }) {
 	}
 }
 // src/desk/windows.tsx
-var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-BMF2iTav.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3])));
+var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-DAvPugR8.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3])));
 /**
 * What a window shows, by kind. `dzi` draws nothing here: its pixels come from the desk's one tile canvas,
 * which sits under the window chrome. Everything heavy is lazy or attribute-driven: `<video>` is played and
@@ -39125,7 +39125,7 @@ var INFINITY_ISLANDS = [
 	},
 	{
 		id: "orbitals",
-		label: "Orbitals · 5 Models",
+		label: "Orbitals · WebGL",
 		shortLabel: "Orbitals",
 		x: 540,
 		y: 0,
@@ -40290,8 +40290,8 @@ function TakuPhoneInfinity({ film = false }) {
 												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 													className: "pi-pearl-row",
 													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														className: "pi-tag-pill is-coral",
-														children: "PR #89 · Review"
+														className: `pi-tag-pill ${carryBack > .5 ? "is-green" : "is-coral"}`,
+														children: carryBack > .5 ? "PR #89 · Verified" : "PR #89 · Review"
 													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 														className: "pi-tag-pill is-green",
 														children: "14/14 Green"
@@ -40303,7 +40303,7 @@ function TakuPhoneInfinity({ film = false }) {
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 													className: "pi-card-p",
-													children: "kvnloo/taku-os · Ready to validate mobile feed padding on Virtual Display 2."
+													children: carryBack > .5 ? "kvnloo/taku-os · Display 2 safe-area verified · Ready to merge." : "kvnloo/taku-os · Ready to validate mobile feed padding on Virtual Display 2."
 												})
 											]
 										}),
@@ -40397,7 +40397,7 @@ function TakuPhoneInfinity({ film = false }) {
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: {
 								background: "#8ee4ff",
 								boxShadow: "0 0 10px #8ee4ff"
-							} }), "Orbitals · 5 Models"]
+							} }), "Orbitals · WebGL"]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 							className: `pi-orbitals-island${isOrbitalsFullbleed ? " is-fullbleed" : ""}`,
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
