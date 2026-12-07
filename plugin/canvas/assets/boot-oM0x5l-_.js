@@ -1,6 +1,6 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-Bz4EfXZc.js","assets/protocol-CxI9IX4R.js","assets/index-CFyYHAWg.js","assets/index-BR4qiAL9.css"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-BPs6O50n.js","assets/protocol-CxI9IX4R.js","assets/index-CpW1jcoZ.js","assets/index-BR4qiAL9.css"])))=>i.map(i=>d[i]);
 import { d as __toESM, l as require_react, o as require_jsx_runtime, s as require_client } from "./protocol-CxI9IX4R.js";
-import { a as parseEnvelope, i as Sequencer, n as initToken, o as strokePath, r as withT, t as __vitePreload } from "./index-CFyYHAWg.js";
+import { a as parseEnvelope, i as Sequencer, n as initToken, o as strokePath, r as withT, t as __vitePreload } from "./index-CpW1jcoZ.js";
 // node_modules/@kvnloo/canvas-wm/src/types.ts
 /** What a window shows. The renderer owns the mapping from kind to component. */
 var WINDOW_KINDS = [
@@ -35193,7 +35193,7 @@ var TAKU_PHONE_ORBITALS_MOMENTS = {
 	listen: 2,
 	fiveModels: 7.4,
 	conclusions: 14.8,
-	changed: 24.4,
+	changed: 26.4,
 	needsYou: 31.2,
 	resolved: 35.8
 };
@@ -35352,7 +35352,7 @@ function buildTakuPhoneOrbitalsScenario() {
 	work(19, "council-socratic", "bridge");
 	op(19.9, (b) => b.round(1));
 	op(21.2, (b) => b.round(2));
-	op(22.4, (b) => {
+	op(25.2, (b) => {
 		b.verdict();
 		b.write({
 			author: "council-socratic",
@@ -35370,23 +35370,23 @@ function buildTakuPhoneOrbitalsScenario() {
 		});
 		b.setLane("council-socratic", "verified", { epoch: b.epoch });
 	});
-	evidence(22.6, "large-opus", "bridge", "bridge-v2", "Council settled · DISPLAY_0_GUARDED", .97, {
+	evidence(25.4, "large-opus", "bridge", "bridge-v2", "Council settled · DISPLAY_0_GUARDED", .97, {
 		detail: "Council 3-0 · Fail-closed Display 0 guard",
 		verified: true,
 		corrects: "bridge-v1",
 		say: "One model spotted a Display 0 edge case. The council settled it in two seconds.",
 		v1correct: "bridge:bridge-v1:large-codex"
 	});
-	evidence(23.1, "large-codex", "bridge", "bridge-v2", "Council settled · DISPLAY_0_GUARDED", .95, {
+	evidence(25.8, "large-codex", "bridge", "bridge-v2", "Council settled · DISPLAY_0_GUARDED", .95, {
 		detail: "Council 3-0 · Fail-closed guard",
 		verified: true
 	});
-	evidence(23.5, "council-socratic", "bridge", "bridge-v2", "Council settled · DISPLAY_0_GUARDED", .97, {
+	evidence(26.1, "council-socratic", "bridge", "bridge-v2", "Council settled · DISPLAY_0_GUARDED", .97, {
 		detail: "Council 3-0 · Fail-closed guard",
 		verified: true
 	});
-	ev(23.7, { type: "read" });
-	ev(23.9, {
+	ev(26.2, { type: "read" });
+	ev(26.3, {
 		type: "speak",
 		ids: ["bridge"]
 	});
@@ -35482,34 +35482,26 @@ function buildTakuPhoneOrbitalsScenario() {
 				19.6,
 				"council",
 				{
-					said: "Council reviewing Display-0 bridge edge case.",
-					saidAt: 19.7,
-					cps: 24
+					heard: "Wait — pull out and show me why they disagreed.",
+					heardAt: 17.9,
+					cps: 28
 				}
 			],
 			[
 				22.6,
 				"answered",
 				{
-					said: "One model spotted a Display 0 edge case. The council settled it in two seconds.",
+					said: "Good catch — one model spotted a Display 0 edge case. The council settled it in two seconds.",
 					saidAt: 22.6,
 					cps: 24
 				}
 			],
-			[
-				30.2,
-				"working",
-				{
-					said: "Running on background Display 2 now. Main screen stays untouched.",
-					saidAt: 30.2,
-					cps: 24
-				}
-			],
+			[30.2, "working"],
 			[
 				35.2,
 				"verified",
 				{
-					said: "Verified — Display 2 padding clean, Display 0 untouched.",
+					said: "Display 2 padding verified · Display 0 untouched.",
 					saidAt: 35.2,
 					cps: 24
 				}
@@ -37269,7 +37261,7 @@ function TakuWindowBody({ view, slotKey, compact = false }) {
 	}
 }
 // src/desk/windows.tsx
-var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-Bz4EfXZc.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3])));
+var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-BPs6O50n.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3])));
 /**
 * What a window shows, by kind. `dzi` draws nothing here: its pixels come from the desk's one tile canvas,
 * which sits under the window chrome. Everything heavy is lazy or attribute-driven: `<video>` is played and
@@ -40326,19 +40318,19 @@ function TakuPhoneInfinity({ film = false }) {
 														className: "pi-pearl-row",
 														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 															className: "pi-tag-pill is-coral",
-															children: "PR #89 · Review"
+															children: "PR #89 · Open"
 														}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-															className: "pi-tag-pill is-green",
-															children: "14/14 Green"
+															className: "pi-tag-pill",
+															children: "Awaiting Review"
 														})]
 													}),
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 														className: "pi-card-h",
-														children: "Display-0 Fail-Closed Guard + Safe Area"
+														children: "Display-0 Bridge Guard + Feed Layout"
 													}),
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 														className: "pi-card-p",
-														children: "kvnloo/ripple · Ready to validate mobile feed padding on Virtual Display 2."
+														children: "kvnloo/ripple · Queued for multi-model check before merge."
 													})
 												]
 											})
@@ -40396,7 +40388,7 @@ function TakuPhoneInfinity({ film = false }) {
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: "pi-sparkle-copy",
-												children: carryBack > .5 ? "All green — ask Orbitals anything…" : "Ask Taku Orbitals anything…"
+												children: carryBack > .5 ? "PR #89 ready for your tap — ask anything…" : "Ask Taku Orbitals anything…"
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 												className: "pi-sparkle-wave",

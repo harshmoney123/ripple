@@ -732,13 +732,14 @@
   overflow: hidden;
 }
 
-/* Film mode: hide collapsed HISTORY drawer peel so kinetic captions have a spotless black lane with zero bleed-through */
-.pi-root.is-film .pi-orbitals-host .lk-history {
+/* Film mode: hide collapsed HISTORY sheet drawer (.lk-sheet) so kinetic captions have a spotless black lane with zero bleed-through */
+.pi-root.is-film .pi-orbitals-host .lk-sheet,
+.pi-root.is-film .pi-orbitals-host .lk-scrim {
   display: none !important;
 }
 
 .pi-root.is-film .pi-orbitals-host .lk-phone {
-  padding-bottom: 58px;
+  padding-bottom: 62px !important;
 }
 
 /* ============================================================================

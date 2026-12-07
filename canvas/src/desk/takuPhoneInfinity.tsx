@@ -932,12 +932,12 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
                 >
                   <article className="pi-pearl-card" data-testid="home-card-pr89">
                     <div className="pi-pearl-row">
-                      <span className="pi-tag-pill is-coral">PR #89 · Review</span>
-                      <span className="pi-tag-pill is-green">14/14 Green</span>
+                      <span className="pi-tag-pill is-coral">PR #89 · Open</span>
+                      <span className="pi-tag-pill">Awaiting Review</span>
                     </div>
-                    <h2 className="pi-card-h">Display-0 Fail-Closed Guard + Safe Area</h2>
+                    <h2 className="pi-card-h">Display-0 Bridge Guard + Feed Layout</h2>
                     <p className="pi-card-p">
-                      kvnloo/ripple · Ready to validate mobile feed padding on Virtual Display 2.
+                      kvnloo/ripple · Queued for multi-model check before merge.
                     </p>
                   </article>
                 </div>
@@ -979,7 +979,7 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
               >
                 <span className="pi-sparkle-orb" aria-hidden>✦</span>
                 <span className="pi-sparkle-copy">
-                  {carryBack > 0.5 ? "All green — ask Orbitals anything…" : "Ask Taku Orbitals anything…"}
+                  {carryBack > 0.5 ? "PR #89 ready for your tap — ask anything…" : "Ask Taku Orbitals anything…"}
                 </span>
                 <span className="pi-sparkle-wave" aria-hidden>
                   <i style={{ height: 10 }} />

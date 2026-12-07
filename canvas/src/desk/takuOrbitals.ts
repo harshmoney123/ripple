@@ -485,7 +485,7 @@ export const TAKU_PHONE_ORBITALS_MOMENTS = {
   listen: 2.0,
   fiveModels: 7.4,
   conclusions: 14.8,
-  changed: 24.4,
+  changed: 26.4,
   needsYou: 31.2,
   resolved: 35.8,
 } as const;
@@ -623,7 +623,7 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
   op(19.9, (b) => b.round(1));
   op(21.2, (b) => b.round(2));
 
-  op(22.4, (b) => {
+  op(25.2, (b) => {
     b.verdict();
     b.write({
       author: "council-socratic",
@@ -638,24 +638,24 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
     b.setLane("council-socratic", "verified", { epoch: b.epoch });
   });
 
-  evidence(22.6, "large-opus", "bridge", "bridge-v2", "Council settled · DISPLAY_0_GUARDED", 0.97, {
+  evidence(25.4, "large-opus", "bridge", "bridge-v2", "Council settled · DISPLAY_0_GUARDED", 0.97, {
     detail: "Council 3-0 · Fail-closed Display 0 guard",
     verified: true,
     corrects: "bridge-v1",
     say: "One model spotted a Display 0 edge case. The council settled it in two seconds.",
     v1correct: "bridge:bridge-v1:large-codex",
   });
-  evidence(23.1, "large-codex", "bridge", "bridge-v2", "Council settled · DISPLAY_0_GUARDED", 0.95, {
+  evidence(25.8, "large-codex", "bridge", "bridge-v2", "Council settled · DISPLAY_0_GUARDED", 0.95, {
     detail: "Council 3-0 · Fail-closed guard",
     verified: true,
   });
-  evidence(23.5, "council-socratic", "bridge", "bridge-v2", "Council settled · DISPLAY_0_GUARDED", 0.97, {
+  evidence(26.1, "council-socratic", "bridge", "bridge-v2", "Council settled · DISPLAY_0_GUARDED", 0.97, {
     detail: "Council 3-0 · Fail-closed guard",
     verified: true,
   });
 
-  ev(23.7, { type: "read" });
-  ev(23.9, { type: "speak", ids: ["bridge"] });
+  ev(26.2, { type: "read" });
+  ev(26.3, { type: "speak", ids: ["bridge"] });
 
   // Beat 5 (30.2–33.5s): NEEDS YOU decision pins AFTER user requests background padding fix
   ev(30.2, {
@@ -703,10 +703,10 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
       [5.4, "thinking"],
       [6.2, "answered", { said: "Five models are orbiting now. Local draft's already in, while Claude and Gemini cross-check.", saidAt: 6.2, cps: 22 }],
       [17.8, "listening", { heard: "Wait — pull out and show me why they disagreed.", heardAt: 17.9, cps: 28 }],
-      [19.6, "council", { said: "Council reviewing Display-0 bridge edge case.", saidAt: 19.7, cps: 24 }],
-      [22.6, "answered", { said: "One model spotted a Display 0 edge case. The council settled it in two seconds.", saidAt: 22.6, cps: 24 }],
-      [30.2, "working", { said: "Running on background Display 2 now. Main screen stays untouched.", saidAt: 30.2, cps: 24 }],
-      [35.2, "verified", { said: "Verified — Display 2 padding clean, Display 0 untouched.", saidAt: 35.2, cps: 24 }],
+      [19.6, "council", { heard: "Wait — pull out and show me why they disagreed.", heardAt: 17.9, cps: 28 }],
+      [22.6, "answered", { said: "Good catch — one model spotted a Display 0 edge case. The council settled it in two seconds.", saidAt: 22.6, cps: 24 }],
+      [30.2, "working"],
+      [35.2, "verified", { said: "Display 2 padding verified · Display 0 untouched.", saidAt: 35.2, cps: 24 }],
       [38.8, "idle", { said: "Carried one calm card back to your Taku Feed.", saidAt: 38.8 }],
     ],
     ops,
