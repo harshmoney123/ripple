@@ -558,8 +558,12 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
   };
 
   // Beat 1 (0–3.5s): Listening
-  ev(0.5, { type: "topic", id: "morning-brief", title: "Flight · PR #89 · Bridge" });
-  ev(0.7, { type: "ask", id: "q1", text: "Check my flight, PR #89, and ask 5 models if the bridge is safe." });
+  ev(0.5, { type: "topic", id: "morning-brief", title: "PR #89 · Display-0 Bridge" });
+  ev(0.7, {
+    type: "ask",
+    id: "q1",
+    text: "Circle that inset, ask 5 models if the bridge is safe, and fix it in the background.",
+  });
 
   // Beat 2 (3.6–10s): Strictly 5 models peel off into clay sub-orb rings
   ev(3.6, { type: "slot", id: "flight", question: "Is flight UA 1842 on time?", label: "Flight UA 1842", tag: "Flight UA 1842" });
@@ -639,10 +643,10 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
   });
 
   evidence(25.4, "large-opus", "bridge", "bridge-v2", "Council settled · DISPLAY_0_GUARDED", 0.97, {
-    detail: "Council 3-0 · Fail-closed Display 0 guard",
+    detail: "Opus caught Display 0 edge case · Council 3-0 fail-closed",
     verified: true,
     corrects: "bridge-v1",
-    say: "One model spotted a Display 0 edge case. The council settled it in two seconds.",
+    say: "Five models are orbiting now. Hold on — Opus caught a Display 0 edge case. Council settled it fail-closed.",
     v1correct: "bridge:bridge-v1:large-codex",
   });
   evidence(25.8, "large-codex", "bridge", "bridge-v2", "Council settled · DISPLAY_0_GUARDED", 0.95, {
@@ -698,15 +702,51 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
     lanes: [...TAKU_PHONE_ORBITALS_LANES],
     call: [
       [0, "idle"],
-      [0.7, "listening", { heard: "Check my flight, PR #89, and ask 5 models if the bridge is safe.", heardAt: 0.8, cps: 24 }],
+      [
+        0.7,
+        "listening",
+        {
+          heard: "Circle that inset, ask 5 models if the bridge is safe, and fix it in the background.",
+          heardAt: 0.8,
+          cps: 28,
+        },
+      ],
       [3.6, "dispatching"],
       [5.4, "thinking"],
-      [6.2, "answered", { said: "Five models are orbiting now. Local draft's already in, while Claude and Gemini cross-check.", saidAt: 6.2, cps: 22 }],
-      [17.8, "listening", { heard: "Wait — pull out and show me why they disagreed.", heardAt: 17.9, cps: 28 }],
-      [19.6, "council", { heard: "Wait — pull out and show me why they disagreed.", heardAt: 17.9, cps: 28 }],
-      [22.6, "answered", { said: "Good catch — one model spotted a Display 0 edge case. The council settled it in two seconds.", saidAt: 22.6, cps: 24 }],
+      [
+        6.2,
+        "speaking",
+        {
+          said: "Five models are orbiting now. Local draft's already in while Claude and Gemini cross-check.",
+          saidAt: 6.2,
+        },
+      ],
+      [
+        18.6,
+        "conflict",
+        {
+          said: "Five models are orbiting now. Hold on — Opus caught a Display 0 edge case.",
+          saidAt: 18.4,
+        },
+      ],
+      [
+        19.6,
+        "council",
+        {
+          said: "Five models are orbiting now. Hold on — Opus caught a Display 0 edge case. Council settled it fail-closed.",
+          saidAt: 19.0,
+        },
+      ],
+      [
+        25.2,
+        "answered",
+        {
+          said: "Five models are orbiting now. Hold on — Opus caught a Display 0 edge case. Council settled it fail-closed.",
+          saidAt: 19.0,
+        },
+      ],
       [30.2, "working"],
-      [35.2, "verified", { said: "Display 2 padding verified · Display 0 untouched.", saidAt: 35.2, cps: 24 }],
+      [35.2, "verified", { said: "Display 2 padding verified · Display 0 untouched.", saidAt: 33.8 }],
       [38.8, "idle", { said: "Carried one calm card back to your Taku Feed.", saidAt: 38.8 }],
     ],
     ops,
@@ -742,19 +782,26 @@ export function describePhoneOrbitalsAt(t: number) {
   const ctxState = takuPhoneOrbitalsScenario.timeline.at(t);
   const board = contextBoard(ctxState, t, { cap: 3 });
   const modelLanes = view.lanes.filter((l) => l.role !== "council");
+  const cards = board.visible.map((c) => ({
+    id: c.id,
+    kind: cardKind(c),
+    text: c.text ?? c.label,
+    backers: c.support.length,
+    verified: c.verified,
+  }));
+  const hasChangedCard = cards.some((c) => c.kind === "changed");
+  const isDissentWindow =
+    view.call.state === "conflict" || view.call.state === "council" || hasChangedCard;
   return {
     t,
     callState: view.call.state,
+    councilStatus: view.council?.status ?? null,
+    dissentLaneId: isDissentWindow ? "large-opus" : null,
+    hasChangedCard,
     activeLaneIds: view.lanes.map((l) => l.id),
     activeModelCount: modelLanes.length,
     hasCouncil: view.lanes.some((l) => l.role === "council"),
-    cards: board.visible.map((c) => ({
-      id: c.id,
-      kind: cardKind(c),
-      text: c.text ?? c.label,
-      backers: c.support.length,
-      verified: c.verified,
-    })),
+    cards,
   };
 }
 

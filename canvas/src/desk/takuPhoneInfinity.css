@@ -188,6 +188,12 @@
   transform-origin: left bottom;
 }
 
+.pi-island-tag.is-align-right {
+  left: auto;
+  right: 16px;
+  transform-origin: right bottom;
+}
+
 .pi-island-tag i {
   width: 8px;
   height: 8px;
@@ -393,7 +399,43 @@
   left: 50%;
   transform: translateX(-50%);
   z-index: 65;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
   pointer-events: none;
+}
+
+.pi-infinity-brand.is-below-pose {
+  top: 94px;
+}
+
+.pi-infinity-pose-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-family: var(--pi-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: rgba(235, 246, 255, 0.94);
+  background: rgba(10, 14, 32, 0.72);
+  border: 1px solid rgba(142, 228, 255, 0.34);
+  border-top-color: rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: 0 8px 24px rgba(4, 8, 24, 0.42);
+  white-space: nowrap;
+}
+
+.pi-infinity-pose-sub i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff5a1f;
+  box-shadow: 0 0 10px #ff5a1f;
 }
 
 .pi-home-title-row {
@@ -787,8 +829,63 @@
 }
 
 .pi-orbitals-host {
+  position: relative;
+  z-index: 2;
   width: 100%;
   height: 100%;
+}
+
+/* Concentric SVG orbital halo rings & council lattice centered behind WebGL Jarvis orb */
+.pi-orb-halo-svg {
+  position: absolute;
+  left: 50%;
+  width: 280px;
+  height: 280px;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.pi-orbitals-island[data-orbitals-mode="dissent"] .pi-orb-council-lattice {
+  filter: drop-shadow(0 0 10px rgba(204, 68, 102, 0.52));
+}
+
+/* Explicitly highlight dissenting lane chip (`Opus`) with glowing rose border & ⊘ badge */
+.pi-orbitals-island[data-orbitals-dissent="large-opus"] .lk-chip[data-lk-chip="large-opus"] {
+  border-color: rgba(255, 107, 143, 0.92) !important;
+  background: linear-gradient(
+    180deg,
+    rgba(204, 68, 102, 0.32),
+    rgba(204, 68, 102, 0.14)
+  ) !important;
+  box-shadow:
+    0 0 20px rgba(204, 68, 102, 0.56),
+    inset 0 0 12px rgba(255, 138, 166, 0.24) !important;
+  color: #ffe7ee !important;
+}
+
+.pi-orbitals-island[data-orbitals-dissent="large-opus"] .lk-chip[data-lk-chip="large-opus"]::after {
+  content: "⊘";
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 2px;
+  border-radius: 50%;
+  font-family: var(--pi-mono);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  color: #ffeef2;
+  background: #cc4466;
+  box-shadow: 0 0 10px rgba(204, 68, 102, 0.85);
+  padding: 0;
+  opacity: 1;
+  -webkit-mask: none;
+  mask: none;
 }
 
 /* Keep OG Orbitals phone panel 100% flush with zero extra chrome or borders */
@@ -798,6 +895,7 @@
   border: none;
   border-radius: 0;
   box-shadow: none;
+  background: transparent;
   --lk-peek: 44px;
 }
 
@@ -808,6 +906,12 @@
 
 .pi-orbitals-host .lk-orbit-host {
   margin: -6px 0 -8px;
+}
+
+.pi-orbitals-host .lk-caption .lk-cap-lead {
+  font-size: 17.5px;
+  line-height: 1.26;
+  -webkit-line-clamp: 4;
 }
 
 .pi-orbitals-host .lk-cb {
@@ -1604,4 +1708,1035 @@
   font-size: 14px;
   line-height: 1.48;
   color: rgba(235, 243, 255, 0.8);
+}
+
+/* ============================================================================
+ * V4 Connected Spatial Surface: Pose Transitions, Compass Arc & Interactive Pill
+ * ============================================================================ */
+
+.pi-pose-island {
+  transition: left 420ms cubic-bezier(0.22, 1, 0.36, 1), top 420ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease;
+}
+
+.pi-root.is-film .pi-pose-island {
+  transition: none;
+}
+
+.pi-island-tag.is-facing {
+  border-color: rgba(255, 90, 31, 0.72);
+  border-top-color: rgba(142, 228, 255, 0.85);
+  box-shadow: 0 8px 28px rgba(5, 8, 22, 0.45), 0 0 22px rgba(56, 189, 248, 0.32);
+}
+
+/* World-space 12 o'clock Relative Pose Compass Pill sitting cleanly between Phone & Faced Display */
+.pi-compass-north-pill {
+  position: absolute;
+  z-index: 16;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 26px;
+  border-radius: 999px;
+  font-family: var(--pi-mono);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #f5fbff;
+  background: linear-gradient(135deg, rgba(16, 22, 48, 0.88), rgba(10, 14, 30, 0.92));
+  border: 2px solid rgba(142, 228, 255, 0.56);
+  border-top-color: rgba(255, 158, 122, 0.82);
+  box-shadow:
+    0 16px 42px rgba(4, 8, 24, 0.56),
+    0 0 34px rgba(56, 189, 248, 0.28);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.pi-compass-north-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ff5a1f;
+  box-shadow: 0 0 18px #ff5a1f;
+  flex: none;
+}
+
+/* Interactive Pose Compass Pill (hidden in ?film=1) */
+.pi-pose-pill {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 78;
+  width: min(366px, calc(100vw - 20px));
+  padding: 8px 12px;
+  border-radius: 18px;
+  background: rgba(10, 15, 34, 0.78);
+  border: 1px solid rgba(142, 228, 255, 0.34);
+  border-top-color: rgba(255, 255, 255, 0.52);
+  backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow: 0 14px 36px rgba(4, 8, 24, 0.45);
+  color: #f2f7ff;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pi-pose-pill-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pi-pose-facing {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--pi-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: #eef7ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pi-pose-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff5a1f;
+  box-shadow: 0 0 10px #ff5a1f;
+  flex: none;
+}
+
+.pi-pose-imu-btn {
+  border: 1px solid rgba(142, 228, 255, 0.36);
+  background: rgba(255, 255, 255, 0.08);
+  color: #cfefff;
+  font-family: var(--pi-mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  flex: none;
+}
+
+.pi-pose-imu-btn.is-on {
+  background: rgba(34, 197, 94, 0.25);
+  border-color: rgba(74, 222, 128, 0.72);
+  color: #bbf7d0;
+}
+
+.pi-pose-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pi-pose-slider {
+  flex: 1 1 auto;
+  min-width: 72px;
+  accent-color: #ff5a1f;
+  cursor: pointer;
+}
+
+.pi-pose-snap {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(235, 245, 255, 0.85);
+  font-family: var(--pi-mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 7px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pi-pose-snap.is-active {
+  background: rgba(255, 90, 31, 0.28);
+  border-color: rgba(255, 130, 84, 0.75);
+  color: #ffffff;
+}
+
+/* ============================================================================
+ * V4 Semantic Artifact Studio inside Home Feed (`artifactFocus: 0..1`)
+ * ============================================================================ */
+
+.pi-home-brief-layer {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  will-change: opacity, transform;
+}
+
+.pi-pearl-card.is-tappable {
+  cursor: pointer;
+}
+
+.pi-artifact-layer {
+  position: absolute;
+  inset: 42px 16px 18px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  will-change: opacity, transform;
+}
+
+.pi-art-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+}
+
+.pi-art-brand-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pi-art-back-btn {
+  border: 1px solid rgba(22, 24, 31, 0.16);
+  background: rgba(255, 255, 255, 0.86);
+  color: #16181f;
+  font-size: 11px;
+  font-weight: 650;
+  padding: 3px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.pi-art-spen-pill {
+  font-family: var(--pi-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  color: #c84110;
+  background: rgba(255, 90, 31, 0.14);
+  border: 1px solid rgba(255, 90, 31, 0.34);
+}
+
+/* Top Magnetic Throw Affordance Bar */
+.pi-throw-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(22, 26, 40, 0.92), rgba(26, 36, 62, 0.92));
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  box-shadow: 0 10px 24px rgba(18, 28, 56, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  color: #f4f9ff;
+  font-family: var(--pi-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.pi-throw-bar.is-throwing {
+  background: linear-gradient(90deg, rgba(255, 90, 31, 0.94), rgba(56, 189, 248, 0.92));
+  border-color: #ffffff;
+  box-shadow: 0 0 28px rgba(255, 90, 31, 0.55), 0 0 28px rgba(56, 189, 248, 0.45);
+  color: #ffffff;
+}
+
+.pi-throw-chevron {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(255, 90, 31, 0.26);
+  color: #ff9c78;
+  font-size: 13px;
+  font-weight: 800;
+  flex: none;
+}
+
+.pi-throw-bar.is-throwing .pi-throw-chevron {
+  background: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+.pi-throw-copy {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Grabbable PR #89 Artifact Card */
+.pi-art-card {
+  position: relative;
+  padding: 12px 14px 14px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(26px) saturate(1.45);
+  -webkit-backdrop-filter: blur(26px) saturate(1.45);
+  border: 1px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 18px 46px rgba(24, 34, 68, 0.14),
+    0 2px 8px rgba(24, 34, 68, 0.05),
+    inset 0 1px 0 #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  cursor: grab;
+  will-change: transform, opacity;
+}
+
+.pi-art-card.is-lifting {
+  box-shadow:
+    0 26px 56px rgba(255, 90, 31, 0.28),
+    0 0 0 2px rgba(255, 90, 31, 0.72),
+    0 0 36px rgba(142, 228, 255, 0.56);
+}
+
+.pi-art-grip {
+  width: 42px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(22, 24, 31, 0.22);
+  margin: -2px auto 1px;
+}
+
+.pi-art-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #14161d;
+}
+
+/* Shared Interactive Mobile Layout Preview Stage (`320×220` ratio) */
+.pi-art-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 320 / 220;
+  border-radius: 18px;
+  overflow: hidden;
+  background: linear-gradient(165deg, #eef4fc 0%, #e4ecf8 100%);
+  border: 1px solid rgba(22, 24, 31, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.pi-art-stage.is-interactive {
+  cursor: crosshair;
+}
+
+.pi-art-mock {
+  position: absolute;
+  inset: 0;
+  padding: 10px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  pointer-events: none;
+}
+
+.pi-art-mock-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--pi-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  color: rgba(22, 24, 31, 0.62);
+}
+
+.pi-art-mock-dim {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(0, 95, 185, 0.1);
+  color: #0055a5;
+}
+
+.pi-art-mock-card {
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pi-art-mock-card.is-mid {
+  opacity: 0.72;
+}
+
+.pi-art-mock-line {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(22, 24, 31, 0.14);
+}
+
+.pi-art-mock-line.is-short {
+  width: 38%;
+}
+
+.pi-art-mock-line.is-med {
+  width: 56%;
+}
+
+.pi-art-mock-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pi-art-mock-iata {
+  font-size: 12px;
+  font-weight: 800;
+  color: #16181f;
+  letter-spacing: -0.02em;
+}
+
+.pi-art-mock-bar {
+  flex: 1;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #005fb9, #ff5a1f);
+}
+
+.pi-art-mock-pills {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.pi-art-mock-pills i {
+  display: block;
+  height: 16px;
+  border-radius: 7px;
+  background: rgba(22, 24, 31, 0.06);
+}
+
+/* Highlighted Broken Safe-Area Bottom Inset Zone (tightly encircled by #FF5A1F S-Pen oval outside text!) */
+.pi-art-inset-zone {
+  margin: auto 14px 4px;
+  position: relative;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(255, 90, 31, 0.11);
+  border: 1.5px dashed rgba(255, 90, 31, 0.52);
+  overflow: hidden;
+}
+
+.pi-art-inset-hatch {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 90, 31, 0.08) 0 6px,
+    transparent 6px 12px
+  );
+}
+
+.pi-art-inset-meta {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.pi-art-inset-label {
+  font-family: var(--pi-mono);
+  font-size: 8.8px;
+  font-weight: 700;
+  color: #9e3109;
+  white-space: nowrap;
+}
+
+.pi-art-inset-badge {
+  font-family: var(--pi-mono);
+  font-size: 8.2px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #ff5a1f;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.pi-art-stage.is-compact .pi-art-inset-zone {
+  margin: auto 10px 3px;
+  padding: 5px 7px;
+}
+
+.pi-art-stage.is-compact .pi-art-inset-label {
+  font-size: 7.4px;
+}
+
+.pi-art-stage.is-compact .pi-art-inset-badge {
+  font-size: 7px;
+  padding: 1.5px 5px;
+}
+
+/* Live Spoken Voice Annotation Callout Pin attached directly to the cyan callout leader */
+.pi-voice-pin {
+  position: absolute;
+  right: 10px;
+  top: 44px;
+  z-index: 4;
+  max-width: 212px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: rgba(11, 16, 34, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(56, 189, 248, 0.72);
+  border-top-color: rgba(255, 255, 255, 0.62);
+  box-shadow:
+    0 12px 26px rgba(6, 10, 28, 0.42),
+    0 0 18px rgba(56, 189, 248, 0.28);
+  color: #f4f9ff;
+  pointer-events: none;
+}
+
+.pi-art-stage.is-compact .pi-voice-pin {
+  right: 8px;
+  top: 38px;
+  max-width: 192px;
+  padding: 6px 8px;
+}
+
+.pi-voice-pin-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.pi-voice-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.pi-voice-wave i {
+  display: block;
+  width: 2.5px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #8ee4ff, #ff5a1f);
+}
+
+.pi-voice-pin-tag {
+  font-family: var(--pi-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #8ee4ff;
+}
+
+.pi-voice-pin-copy {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.28;
+  color: #ffffff;
+}
+
+.pi-art-stage.is-compact .pi-voice-pin-copy {
+  font-size: 9.5px;
+}
+
+.pi-art-svg {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Compact Obsidian Code Diff Block */
+.pi-art-diff {
+  padding: 10px 11px;
+  border-radius: 15px;
+  background: #101524;
+  border: 1px solid rgba(142, 228, 255, 0.18);
+  font-family: var(--pi-mono);
+  font-size: 10.5px;
+  line-height: 1.48;
+  color: #dbeafe;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pi-art-diff-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 9.5px;
+  color: rgba(148, 163, 184, 0.9);
+  margin-bottom: 4px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.pi-art-diff-stat {
+  color: #4ade80;
+  font-weight: 700;
+}
+
+.pi-art-diff-line {
+  padding: 1px 6px;
+  border-radius: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pi-art-diff-line.is-del {
+  background: rgba(244, 63, 94, 0.18);
+  color: #fda4af;
+}
+
+.pi-art-diff-line.is-add {
+  background: rgba(34, 197, 94, 0.18);
+  color: #86efac;
+}
+
+.pi-art-dock {
+  margin-top: auto;
+}
+
+.pi-sparkle-pill.is-artifact-dock {
+  cursor: default;
+}
+
+.pi-flick-now-btn {
+  border: none;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff5a1f, #ff8547);
+  color: #ffffff;
+  font-family: var(--pi-mono);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  flex: none;
+  box-shadow: 0 4px 14px rgba(255, 90, 31, 0.45);
+}
+
+/* ============================================================================
+ * V4 Hero 85" Samsung Tizen TV Island (`z0live-tv · radial-atlas`, 680×410)
+ * ============================================================================ */
+
+.pi-tv-backlight {
+  position: absolute;
+  inset: -34px;
+  border-radius: 36px;
+  background:
+    radial-gradient(60% 70% at 24% 38%, rgba(255, 90, 31, 0.44) 0%, transparent 70%),
+    radial-gradient(60% 70% at 78% 42%, rgba(56, 189, 248, 0.46) 0%, transparent 70%);
+  filter: blur(28px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pi-tv-shockwave {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 520px;
+  height: 520px;
+  margin-left: -260px;
+  margin-top: -260px;
+  border-radius: 50%;
+  border: 6px solid #8ee4ff;
+  box-shadow:
+    0 0 48px rgba(255, 90, 31, 0.85),
+    0 0 72px rgba(56, 189, 248, 0.72),
+    inset 0 0 40px rgba(255, 90, 31, 0.45);
+  pointer-events: none;
+  z-index: 12;
+}
+
+.pi-tv-frame {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: linear-gradient(160deg, #161a26 0%, #090c14 55%, #05070d 100%);
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  border-top-color: rgba(142, 228, 255, 0.45);
+  box-shadow:
+    0 34px 96px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  color: #f3f7ff;
+  overflow: hidden;
+}
+
+.pi-tv-frame.is-received {
+  border-color: rgba(142, 228, 255, 0.65);
+  box-shadow:
+    0 34px 96px rgba(0, 0, 0, 0.8),
+    0 0 42px rgba(56, 189, 248, 0.34),
+    0 0 24px rgba(255, 90, 31, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.48);
+}
+
+.pi-tv-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 6px 6px;
+  border-bottom: 1px solid rgba(142, 228, 255, 0.16);
+}
+
+.pi-tv-brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-family: var(--pi-mono);
+  font-size: 10.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pi-tv-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 12px #38bdf8;
+  flex: none;
+}
+
+.pi-tv-led.is-synced {
+  background: #22c55e;
+  box-shadow: 0 0 12px #22c55e;
+}
+
+.pi-tv-kicker {
+  font-weight: 700;
+  color: #8ee4ff;
+}
+
+.pi-tv-sep {
+  opacity: 0.45;
+}
+
+.pi-tv-meta {
+  color: rgba(226, 238, 255, 0.78);
+}
+
+.pi-tv-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.pi-tv-sync-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-family: var(--pi-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: #bbf7d0;
+  background: rgba(34, 197, 94, 0.2);
+  border: 1px solid rgba(74, 222, 128, 0.55);
+  white-space: nowrap;
+}
+
+.pi-tv-mode-pill {
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-family: var(--pi-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(235, 245, 255, 0.84);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  white-space: nowrap;
+}
+
+.pi-tv-screen {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: 12px;
+  background:
+    radial-gradient(75% 75% at 50% 45%, rgba(28, 44, 88, 0.48), rgba(6, 9, 20, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.pi-tv-ambient {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pi-tv-radar-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pi-tv-ambient-copy {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 16px 24px;
+  border-radius: 18px;
+  background: rgba(8, 12, 26, 0.68);
+  border: 1px solid rgba(142, 228, 255, 0.24);
+  backdrop-filter: blur(12px);
+}
+
+.pi-tv-ambient-kicker {
+  font-family: var(--pi-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: #8ee4ff;
+}
+
+.pi-tv-ambient-title {
+  margin-top: 4px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.pi-tv-ambient-sub {
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: rgba(220, 234, 255, 0.72);
+}
+
+/* Full-Bleed Received Annotated PR #89 Artifact on 85" Samsung TV */
+.pi-tv-artifact {
+  position: absolute;
+  inset: 0;
+  padding: 14px;
+  display: grid;
+  grid-template-columns: 0.96fr 1.04fr;
+  gap: 13px;
+  align-items: center;
+  background:
+    radial-gradient(60% 80% at 20% 20%, rgba(255, 90, 31, 0.16), transparent 65%),
+    radial-gradient(60% 80% at 85% 80%, rgba(56, 189, 248, 0.18), transparent 65%),
+    linear-gradient(155deg, rgba(13, 18, 36, 0.95), rgba(7, 10, 22, 0.98));
+}
+
+.pi-tv-art-left {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pi-tv-art-left .pi-art-stage {
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+.pi-tv-art-right {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pi-tv-art-tags {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pi-tv-art-title {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.pi-tv-diff {
+  padding: 8px 9px;
+  border-radius: 12px;
+  background: rgba(6, 9, 20, 0.88);
+  border: 1px solid rgba(142, 228, 255, 0.2);
+  font-family: var(--pi-mono);
+  font-size: 9px;
+  letter-spacing: -0.02em;
+  line-height: 1.44;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pi-tv-diff-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 8.5px;
+  color: rgba(148, 163, 184, 0.88);
+  margin-bottom: 3px;
+}
+
+.pi-tv-verify-box {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(74, 222, 128, 0.45);
+}
+
+.pi-tv-verify-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 12px #22c55e;
+  flex: none;
+}
+
+.pi-tv-verify-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #ecfdf5;
+}
+
+.pi-tv-verify-sub {
+  font-family: var(--pi-mono);
+  font-size: 9px;
+  color: rgba(167, 243, 208, 0.88);
+}
+
+.pi-tv-transcript {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 10px;
+  color: rgba(240, 248, 255, 0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pi-tv-tr-tag {
+  font-family: var(--pi-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: rgba(56, 189, 248, 0.22);
+  color: #8ee4ff;
+  flex: none;
+}
+
+.pi-tailnet-panel.is-received-panel {
+  border-color: rgba(127, 232, 200, 0.72);
+  box-shadow: 0 32px 86px rgba(5, 8, 26, 0.52), 0 0 38px rgba(53, 201, 193, 0.35);
+}
+
+/* ============================================================================
+ * V4 Ballistic Mid-Flight Glowing Miniature Artifact Card
+ * ============================================================================ */
+
+.pi-flying-card {
+  position: absolute;
+  z-index: 48;
+  width: 304px;
+  padding: 12px;
+  border-radius: 22px;
+  background: linear-gradient(155deg, rgba(20, 26, 52, 0.96), rgba(9, 13, 28, 0.96));
+  border: 2px solid rgba(142, 228, 255, 0.88);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.72),
+    0 0 46px rgba(255, 90, 31, 0.65),
+    0 0 36px rgba(56, 189, 248, 0.62);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+  color: #ffffff;
+}
+
+.pi-flying-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--pi-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pi-flying-badge {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 90, 31, 0.28);
+  border: 1px solid rgba(255, 130, 84, 0.75);
+  color: #ffd7c7;
+}
+
+.pi-flying-arrow {
+  color: #8ee4ff;
+}
+
+.pi-flying-preview {
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.pi-flying-crdt-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(142, 228, 255, 0.45);
+  font-family: var(--pi-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #d8f4ff;
+}
+
+.pi-flying-crdt-pill i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 10px #4ade80;
 }

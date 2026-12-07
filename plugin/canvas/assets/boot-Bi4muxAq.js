@@ -1,6 +1,6 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-DQ6Ou3-p.js","assets/protocol-CxI9IX4R.js","assets/index-COxDvQ6G.js","assets/index-BR4qiAL9.css"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-KRGaQmxJ.js","assets/protocol-CxI9IX4R.js","assets/index-biQIKCF6.js","assets/index-BR4qiAL9.css"])))=>i.map(i=>d[i]);
 import { d as __toESM, l as require_react, o as require_jsx_runtime, s as require_client } from "./protocol-CxI9IX4R.js";
-import { a as parseEnvelope, i as Sequencer, n as initToken, o as strokePath, r as withT, t as __vitePreload } from "./index-COxDvQ6G.js";
+import { a as parseEnvelope, i as Sequencer, n as initToken, o as strokePath, r as withT, t as __vitePreload } from "./index-biQIKCF6.js";
 // node_modules/@kvnloo/canvas-wm/src/types.ts
 /** What a window shows. The renderer owns the mapping from kind to component. */
 var WINDOW_KINDS = [
@@ -35263,12 +35263,12 @@ function buildTakuPhoneOrbitalsScenario() {
 	ev(.5, {
 		type: "topic",
 		id: "morning-brief",
-		title: "Flight · PR #89 · Bridge"
+		title: "PR #89 · Display-0 Bridge"
 	});
 	ev(.7, {
 		type: "ask",
 		id: "q1",
-		text: "Check my flight, PR #89, and ask 5 models if the bridge is safe."
+		text: "Circle that inset, ask 5 models if the bridge is safe, and fix it in the background."
 	});
 	ev(3.6, {
 		type: "slot",
@@ -35371,10 +35371,10 @@ function buildTakuPhoneOrbitalsScenario() {
 		b.setLane("council-socratic", "verified", { epoch: b.epoch });
 	});
 	evidence(25.4, "large-opus", "bridge", "bridge-v2", "Council settled · DISPLAY_0_GUARDED", .97, {
-		detail: "Council 3-0 · Fail-closed Display 0 guard",
+		detail: "Opus caught Display 0 edge case · Council 3-0 fail-closed",
 		verified: true,
 		corrects: "bridge-v1",
-		say: "One model spotted a Display 0 edge case. The council settled it in two seconds.",
+		say: "Five models are orbiting now. Hold on — Opus caught a Display 0 edge case. Council settled it fail-closed.",
 		v1correct: "bridge:bridge-v1:large-codex"
 	});
 	evidence(25.8, "large-codex", "bridge", "bridge-v2", "Council settled · DISPLAY_0_GUARDED", .95, {
@@ -35453,47 +35453,43 @@ function buildTakuPhoneOrbitalsScenario() {
 				.7,
 				"listening",
 				{
-					heard: "Check my flight, PR #89, and ask 5 models if the bridge is safe.",
+					heard: "Circle that inset, ask 5 models if the bridge is safe, and fix it in the background.",
 					heardAt: .8,
-					cps: 24
+					cps: 28
 				}
 			],
 			[3.6, "dispatching"],
 			[5.4, "thinking"],
 			[
 				6.2,
-				"answered",
+				"speaking",
 				{
-					said: "Five models are orbiting now. Local draft's already in, while Claude and Gemini cross-check.",
-					saidAt: 6.2,
-					cps: 22
+					said: "Five models are orbiting now. Local draft's already in while Claude and Gemini cross-check.",
+					saidAt: 6.2
 				}
 			],
 			[
-				17.8,
-				"listening",
+				18.6,
+				"conflict",
 				{
-					heard: "Wait — pull out and show me why they disagreed.",
-					heardAt: 17.9,
-					cps: 28
+					said: "Five models are orbiting now. Hold on — Opus caught a Display 0 edge case.",
+					saidAt: 18.4
 				}
 			],
 			[
 				19.6,
 				"council",
 				{
-					heard: "Wait — pull out and show me why they disagreed.",
-					heardAt: 17.9,
-					cps: 28
+					said: "Five models are orbiting now. Hold on — Opus caught a Display 0 edge case. Council settled it fail-closed.",
+					saidAt: 19
 				}
 			],
 			[
-				22.6,
+				25.2,
 				"answered",
 				{
-					said: "Good catch — one model spotted a Display 0 edge case. The council settled it in two seconds.",
-					saidAt: 22.6,
-					cps: 24
+					said: "Five models are orbiting now. Hold on — Opus caught a Display 0 edge case. Council settled it fail-closed.",
+					saidAt: 19
 				}
 			],
 			[30.2, "working"],
@@ -35502,8 +35498,7 @@ function buildTakuPhoneOrbitalsScenario() {
 				"verified",
 				{
 					said: "Display 2 padding verified · Display 0 untouched.",
-					saidAt: 35.2,
-					cps: 24
+					saidAt: 33.8
 				}
 			],
 			[
@@ -35544,6 +35539,32 @@ function buildTakuPhoneOrbitalsScenario() {
 	};
 }
 var takuPhoneOrbitalsScenario = buildTakuPhoneOrbitalsScenario();
+/** Summarize the 5-model Phone-Infinity Orbitals state at any timestamp `t`. */
+function describePhoneOrbitalsAt(t) {
+	const view = takuPhoneOrbitalsScenario.viewAt(t);
+	const board = contextBoard(takuPhoneOrbitalsScenario.timeline.at(t), t, { cap: 3 });
+	const modelLanes = view.lanes.filter((l) => l.role !== "council");
+	const cards = board.visible.map((c) => ({
+		id: c.id,
+		kind: cardKind(c),
+		text: c.text ?? c.label,
+		backers: c.support.length,
+		verified: c.verified
+	}));
+	const hasChangedCard = cards.some((c) => c.kind === "changed");
+	const isDissentWindow = view.call.state === "conflict" || view.call.state === "council" || hasChangedCard;
+	return {
+		t,
+		callState: view.call.state,
+		councilStatus: view.council?.status ?? null,
+		dissentLaneId: isDissentWindow ? "large-opus" : null,
+		hasChangedCard,
+		activeLaneIds: view.lanes.map((l) => l.id),
+		activeModelCount: modelLanes.length,
+		hasCouncil: view.lanes.some((l) => l.role === "council"),
+		cards
+	};
+}
 var TakuOrbitalsBus = class {
 	snap = {
 		orbFamily: "thinking-orbs",
@@ -37261,7 +37282,7 @@ function TakuWindowBody({ view, slotKey, compact = false }) {
 	}
 }
 // src/desk/windows.tsx
-var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-DQ6Ou3-p.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3])));
+var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-KRGaQmxJ.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3])));
 /**
 * What a window shows, by kind. `dzi` draws nothing here: its pixels come from the desk's one tile canvas,
 * which sits under the window chrome. Everything heavy is lazy or attribute-driven: `<video>` is played and
@@ -39362,26 +39383,35 @@ function WindowView({ p, n, win, bus, telemetry, leaving, focused, offset, onClo
 }
 /** Same-origin media cannot carry a header (video/img/iframe): they take the token in the query. */
 var srcOf = (s) => withT(s);
-// src/desk/takuPhoneInfinity.tsx
-var INFINITY_ISLANDS = [
+// src/desk/takuSpatialSurface.ts
+var CONNECTED_SURFACES = [
 	{
-		id: "home",
-		label: "Home Feed",
-		shortLabel: "Feed",
-		x: 0,
-		y: 0,
-		w: 390,
-		h: 844,
-		defaultZoom: 1,
-		defaultMood: 0,
-		accent: "#ff713e"
+		id: "tv",
+		label: "85\" Samsung Tizen TV",
+		shortLabel: "85\" Samsung TV",
+		subtitle: "z0live-tv · radial-atlas",
+		kind: "physical",
+		roomAzimuthDeg: 0,
+		distanceM: 2.4,
+		elevationDeg: 14,
+		worldRadius: 780,
+		w: 680,
+		h: 410,
+		defaultZoom: .54,
+		defaultMood: 1,
+		accent: "#38bdf8",
+		port: 8793
 	},
 	{
 		id: "orbitals",
-		label: "Orbitals · WebGL",
+		label: "Orbitals · 5 BYO Models",
 		shortLabel: "Orbitals",
-		x: 540,
-		y: 0,
+		subtitle: "WebGL Jarvis Orb",
+		kind: "virtual",
+		roomAzimuthDeg: 78,
+		distanceM: null,
+		elevationDeg: 0,
+		worldRadius: 540,
 		w: 390,
 		h: 844,
 		defaultZoom: 1,
@@ -39389,26 +39419,18 @@ var INFINITY_ISLANDS = [
 		accent: "#5bb8d4"
 	},
 	{
-		id: "ink",
-		label: "S-Pen Ink Studio",
-		shortLabel: "S-Pen",
-		x: 1060,
-		y: 680,
-		w: 390,
-		h: 700,
-		defaultZoom: 1,
-		defaultMood: .85,
-		accent: "#ff713e"
-	},
-	{
 		id: "screens",
 		label: "6× Virtual Phone Screens",
 		shortLabel: "Screens",
-		x: 260,
-		y: -820,
+		subtitle: "VirtualDisplayHost Displays 2–7",
+		kind: "virtual",
+		roomAzimuthDeg: 145,
+		distanceM: null,
+		elevationDeg: -6,
+		worldRadius: 920,
 		w: 640,
 		h: 680,
-		defaultZoom: .58,
+		defaultZoom: .56,
 		defaultMood: 1,
 		accent: "#7fe8c8"
 	},
@@ -39416,38 +39438,253 @@ var INFINITY_ISLANDS = [
 		id: "elements",
 		label: "Elements BYO · 15 AODL",
 		shortLabel: "Elements",
-		x: -620,
-		y: 600,
+		subtitle: "Personal Model Mesh & AODL",
+		kind: "virtual",
+		roomAzimuthDeg: -142,
+		distanceM: null,
+		elevationDeg: -6,
+		worldRadius: 920,
 		w: 560,
 		h: 640,
-		defaultZoom: .66,
+		defaultZoom: .62,
 		defaultMood: 1,
 		accent: "#a48bff"
 	},
 	{
-		id: "tailnet",
-		label: "Tailnet Multi-Canvas Mesh",
-		shortLabel: "Tailnet",
-		x: -640,
-		y: -240,
-		w: 540,
-		h: 620,
-		defaultZoom: .68,
+		id: "tablet",
+		label: "Lenovo Tab TB350FU · Desk Surface",
+		shortLabel: "Lenovo Tab",
+		subtitle: "Ripple Desk + S-Pen · Tailnet Mesh",
+		kind: "physical",
+		roomAzimuthDeg: -78,
+		distanceM: .7,
+		elevationDeg: -18,
+		worldRadius: 660,
+		w: 520,
+		h: 600,
+		defaultZoom: .66,
 		defaultMood: 1,
 		accent: "#35c9c1"
 	}
 ];
+var CONNECTED_SURFACE_MAP = Object.fromEntries(CONNECTED_SURFACES.map((s) => [s.id, s]));
+/** Normalize an angle in degrees into `(-180, 180]`. */
+function normalizeDeg(deg) {
+	if (!Number.isFinite(deg)) return 0;
+	let d = ((deg + 180) % 360 + 360) % 360 - 180;
+	if (d <= -180) d = 180;
+	return Object.is(d, -0) ? 0 : d;
+}
+/** Format a signed integer degree string (`0°`, `+78°`, `-78°`). */
+function formatBearingDeg(deg) {
+	const r = Math.round(normalizeDeg(deg));
+	if (r === 0) return "0°";
+	return r > 0 ? `+${r}°` : `${r}°`;
+}
+/**
+* Compute world positions of all connected surfaces around the user's phone `(0, 0)`
+* given the user's current compass heading & pitch.
+*/
+function computePoseLayout(pose) {
+	const headingDeg = normalizeDeg(pose.headingDeg);
+	const pitchDeg = Number.isFinite(pose.pitchDeg) ? Math.max(-45, Math.min(45, pose.pitchDeg ?? 0)) : 0;
+	const pitchShiftY = Math.round(pitchDeg * 1.4);
+	const positions = { home: {
+		id: "home",
+		x: 0,
+		y: 0,
+		w: 390,
+		h: 844,
+		relDeg: 0,
+		facing: false,
+		distanceM: 0,
+		elevationDeg: 0
+	} };
+	let facingSurface = null;
+	let facingRelDeg = 1e400;
+	for (const surface of CONNECTED_SURFACES) {
+		const relDeg = normalizeDeg(surface.roomAzimuthDeg - headingDeg);
+		const rad = relDeg * Math.PI / 180;
+		const x = Math.round(Math.sin(rad) * surface.worldRadius);
+		const y = Math.round(-Math.cos(rad) * surface.worldRadius) + pitchShiftY;
+		const absRel = Math.abs(relDeg);
+		const facing = absRel < 38;
+		if (facing && absRel < Math.abs(facingRelDeg)) {
+			facingSurface = surface;
+			facingRelDeg = relDeg;
+		}
+		positions[surface.id] = {
+			id: surface.id,
+			x: Object.is(x, -0) ? 0 : x,
+			y: Object.is(y, -0) ? 0 : y,
+			w: surface.w,
+			h: surface.h,
+			relDeg,
+			facing,
+			distanceM: surface.distanceM,
+			elevationDeg: surface.elevationDeg
+		};
+	}
+	for (const surface of CONNECTED_SURFACES) positions[surface.id].facing = facingSurface?.id === surface.id;
+	const facingLabel = facingSurface ? [
+		`Facing ${facingSurface.shortLabel}`,
+		formatBearingDeg(facingRelDeg),
+		facingSurface.distanceM != null ? `${facingSurface.distanceM.toFixed(1)} m` : "Virtual"
+	].join(" · ") : `Free Space · ${formatBearingDeg(headingDeg)}`;
+	return {
+		headingDeg,
+		pitchDeg,
+		positions,
+		facingSurfaceId: facingSurface?.id ?? null,
+		facingLabel
+	};
+}
+/**
+* Map a 2D swipe/flick velocity vector `(vx, vy)` on the phone screen
+* (`vy < 0` is UP = `0°` relative to the user's current heading) to the
+* exact connected surface in that angular sector.
+*/
+function resolveFlickTarget(vx, vy, pose) {
+	if (!Number.isFinite(vx) || !Number.isFinite(vy)) return null;
+	if (Math.hypot(vx, vy) < .001) return null;
+	const flickRelDeg = normalizeDeg(Math.atan2(vx, -vy) * 180 / Math.PI);
+	const headingDeg = normalizeDeg(pose.headingDeg);
+	let bestId = null;
+	let bestDelta = 1e400;
+	for (const surface of CONNECTED_SURFACES) {
+		const surfaceRelDeg = normalizeDeg(surface.roomAzimuthDeg - headingDeg);
+		const delta = Math.abs(normalizeDeg(surfaceRelDeg - flickRelDeg));
+		if (delta < bestDelta) {
+			bestDelta = delta;
+			bestId = surface.id;
+		}
+	}
+	return bestId;
+}
+/** Normalize a `?tvBase=` query parameter; returns null when absent or non-http(s). */
+function resolveTvBase(search) {
+	const qs = search ?? (typeof location !== "undefined" ? location.search : "");
+	const raw = new URLSearchParams(qs).get("tvBase");
+	if (!raw) return null;
+	try {
+		const u = new URL(raw);
+		if (u.protocol !== "http:" && u.protocol !== "https:") return null;
+		return u.origin + u.pathname.replace(/\/+$/, "");
+	} catch {
+		return null;
+	}
+}
+/** Build the canonical `ripple.artifact/v1` payload for `POST <tvBase>/api/voice-artifact`. */
+function buildVoiceArtifactPayload(input) {
+	const headingDeg = normalizeDeg(input.userPose?.headingDeg ?? 0);
+	const pitchDeg = Number.isFinite(input.userPose?.pitchDeg) ? input.userPose?.pitchDeg ?? 0 : 0;
+	return {
+		kind: "ripple.artifact/v1",
+		title: input.title,
+		summary: input.summary,
+		repo: input.repo,
+		prNumber: input.prNumber,
+		inkSvg: input.inkSvg,
+		annotations: input.annotations.map((a) => ({ ...a })),
+		transcript: input.transcript,
+		targetSurface: input.targetSurface ?? "tv",
+		userPose: {
+			headingDeg,
+			pitchDeg
+		},
+		timestamp: input.timestamp ?? (/* @__PURE__ */ new Date()).toISOString()
+	};
+}
+/**
+* Dispatch an annotated voice artifact to a live `z0live-tv` (`:8793`) server when `tvBase` is configured,
+* or resolve cleanly in standalone `"local-canvas"` mode without ever throwing.
+*/
+async function dispatchArtifactToTv(tvBase, payload, fetcher = fetch) {
+	if (!tvBase) return {
+		mode: "local-canvas",
+		ok: true,
+		latencyMs: 18,
+		endpoint: "local://z0live-tv:8793/api/voice-artifact"
+	};
+	const endpoint = `${tvBase.replace(/\/+$/, "")}/api/voice-artifact`;
+	const started = typeof performance !== "undefined" ? performance.now() : Date.now();
+	const elapsed = () => Math.max(1, Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - started));
+	try {
+		const res = await fetcher(endpoint, {
+			method: "POST",
+			headers: {
+				"content-type": "application/json",
+				accept: "application/json"
+			},
+			body: JSON.stringify(payload)
+		});
+		if (res.ok) return {
+			mode: "live",
+			ok: true,
+			latencyMs: elapsed(),
+			endpoint,
+			status: res.status
+		};
+		return {
+			mode: "local-canvas",
+			ok: false,
+			latencyMs: elapsed(),
+			endpoint,
+			status: res.status,
+			error: `HTTP ${res.status}`
+		};
+	} catch (err) {
+		return {
+			mode: "local-canvas",
+			ok: false,
+			latencyMs: elapsed(),
+			endpoint,
+			error: err instanceof Error ? err.message : "Network unavailable"
+		};
+	}
+}
+// src/desk/takuPhoneInfinity.tsx
+var DEFAULT_POSE_LAYOUT = computePoseLayout({
+	headingDeg: 0,
+	pitchDeg: 0
+});
+var INFINITY_ISLANDS = [{
+	id: "home",
+	label: "Home Feed",
+	shortLabel: "Feed",
+	x: 0,
+	y: 0,
+	w: 390,
+	h: 844,
+	defaultZoom: 1,
+	defaultMood: 0,
+	accent: "#ff5a1f"
+}, ...CONNECTED_SURFACES.map((surface) => {
+	const pos = DEFAULT_POSE_LAYOUT.positions[surface.id];
+	return {
+		id: surface.id,
+		label: surface.label,
+		shortLabel: surface.id === "tv" ? "85\" TV" : surface.id === "tablet" ? "Tab" : surface.shortLabel,
+		x: pos.x,
+		y: pos.y,
+		w: surface.w,
+		h: surface.h,
+		defaultZoom: surface.defaultZoom,
+		defaultMood: surface.defaultMood,
+		accent: surface.accent
+	};
+})];
 var INFINITY_ISLAND_MAP = Object.fromEntries(INFINITY_ISLANDS.map((i) => [i.id, i]));
-/** 12 atmospheric spatial context islands straddling all 4 perimeter edges at 0.20x–0.35x zoom. */
+/** 12 atmospheric spatial context islands straddling all 4 perimeter edges with zero overlap at headingDeg = 0. */
 var PERIPHERAL_ISLANDS = [
 	{
 		id: "sound-atlas",
 		title: "Sound Atlas",
 		kicker: "Ambient · Spatial",
-		x: 180,
-		y: -1460,
+		x: 0,
+		y: -1380,
 		w: 420,
-		h: 250,
+		h: 230,
 		motif: "bars",
 		accent: "#8ee4ff"
 	},
@@ -39455,10 +39692,10 @@ var PERIPHERAL_ISLANDS = [
 		id: "calendar-week",
 		title: "Calendar Week",
 		kicker: "SFO → NRT · Shifted",
-		x: -460,
-		y: -1420,
+		x: -680,
+		y: -1300,
 		w: 390,
-		h: 270,
+		h: 250,
 		motif: "lines",
 		accent: "#ff9e7a"
 	},
@@ -39466,10 +39703,10 @@ var PERIPHERAL_ISLANDS = [
 		id: "pr-diffs",
 		title: "PR #89 Diffs",
 		kicker: "+142 −18 · Guard",
-		x: 860,
-		y: -1400,
+		x: 680,
+		y: -1300,
 		w: 400,
-		h: 270,
+		h: 250,
 		motif: "lines",
 		accent: "#7fe8c8"
 	},
@@ -39477,10 +39714,10 @@ var PERIPHERAL_ISLANDS = [
 		id: "voice-notes",
 		title: "Voice Notes",
 		kicker: "Whisper · Local",
-		x: 1080,
-		y: -740,
+		x: 1140,
+		y: -680,
 		w: 370,
-		h: 290,
+		h: 280,
 		motif: "wave",
 		accent: "#a48bff"
 	},
@@ -39488,19 +39725,30 @@ var PERIPHERAL_ISLANDS = [
 		id: "design-board",
 		title: "Design Board",
 		kicker: "Liquid Glass · Tokens",
-		x: 1060,
-		y: -120,
+		x: 1140,
+		y: -60,
 		w: 360,
-		h: 320,
+		h: 300,
 		motif: "grid",
 		accent: "#ffcf6e"
+	},
+	{
+		id: "research-graph",
+		title: "Research Graph",
+		kicker: "48 Linked Claims",
+		x: 1200,
+		y: 660,
+		w: 400,
+		h: 280,
+		motif: "wave",
+		accent: "#ff9e7a"
 	},
 	{
 		id: "terminal",
 		title: "Terminal",
 		kicker: "z0live-bridge · 8797",
-		x: -1160,
-		y: -860,
+		x: -1240,
+		y: -680,
 		w: 380,
 		h: 270,
 		motif: "lines",
@@ -39510,21 +39758,32 @@ var PERIPHERAL_ISLANDS = [
 		id: "health-trend",
 		title: "Health Trend",
 		kicker: "Oura 4 · WHOOP 5.0",
-		x: -1180,
-		y: 180,
+		x: -1260,
+		y: -20,
 		w: 380,
 		h: 300,
 		motif: "bars",
 		accent: "#35c9c1"
 	},
 	{
+		id: "spatial-memory",
+		title: "Recall Memory",
+		kicker: "1,420 Threads",
+		x: -1220,
+		y: 680,
+		w: 390,
+		h: 270,
+		motif: "bars",
+		accent: "#a48bff"
+	},
+	{
 		id: "docs",
 		title: "Architecture Docs",
 		kicker: "AODL · Contract",
-		x: 160,
-		y: 1180,
-		w: 460,
-		h: 270,
+		x: 0,
+		y: 1380,
+		w: 440,
+		h: 240,
 		motif: "lines",
 		accent: "#8ee4ff"
 	},
@@ -39532,50 +39791,32 @@ var PERIPHERAL_ISLANDS = [
 		id: "receipts",
 		title: "Verified Receipts",
 		kicker: "ripple.review/v1",
-		x: -460,
-		y: 1260,
+		x: -640,
+		y: 1360,
 		w: 400,
-		h: 270,
+		h: 250,
 		motif: "grid",
 		accent: "#7fe8c8"
 	},
 	{
-		id: "research-graph",
-		title: "Research Graph",
-		kicker: "48 Linked Claims",
-		x: 860,
-		y: 1320,
+		id: "warp-audio",
+		title: "Denon AVR · Warp",
+		kicker: "Room Audio · Ad-Mute",
+		x: 680,
+		y: 1380,
 		w: 420,
-		h: 270,
-		motif: "wave",
-		accent: "#ff9e7a"
-	},
-	{
-		id: "spatial-memory",
-		title: "Recall Memory",
-		kicker: "1,420 Threads",
-		x: 180,
-		y: 1620,
-		w: 440,
 		h: 250,
-		motif: "bars",
-		accent: "#a48bff"
-	},
-	{
-		id: "tv-stage",
-		title: "85\" Radial Atlas",
-		kicker: "Living Room · Sync",
-		x: 200,
-		y: -1820,
-		w: 440,
-		h: 230,
 		motif: "wave",
 		accent: "#35c9c1"
 	}
 ];
+var LEGACY_ISLAND_ALIASES = {
+	tailnet: "tablet",
+	ink: "home"
+};
 function findInfinityIsland(id) {
 	if (!id) return null;
-	return INFINITY_ISLAND_MAP[id] ?? null;
+	return INFINITY_ISLAND_MAP[LEGACY_ISLAND_ALIASES[id] ?? id] ?? null;
 }
 /** Deterministic quadratic Bezier flight path connecting two spatial islands across infinity. */
 function computeBezierArc(from, to) {
@@ -39617,6 +39858,8 @@ function sampleBezierPartialPath(arc, p01, steps = 28) {
 	}
 	return pts.join(" ");
 }
+var ARTIFACT_STAGE_W = 320;
+var ARTIFACT_STAGE_H = 220;
 var STARS = Array.from({ length: 56 }, (_, i) => {
 	const s1 = Math.sin(i * 12.9898 + 4.1414) * 43758.5453;
 	const s2 = Math.sin(i * 78.233 + 1.9191) * 24634.6345;
@@ -39633,48 +39876,54 @@ var STARS = Array.from({ length: 56 }, (_, i) => {
 	];
 	return {
 		id: i,
-		x: (r1 - .5) * 2200,
+		x: (r1 - .5) * 2400,
 		y: (r2 - .5) * 2600,
 		size: 1.4 + r3 * 2.4,
 		alpha: .25 + r3 * .55,
 		color: colors[i % colors.length]
 	};
 });
-var SPEN_OVAL_PTS = Array.from({ length: 30 }, (_, i) => {
-	const a = i / 29 * Math.PI * 2 - .25;
+/** Hand-drawn S-Pen Vermilion oval encircling the broken 24px bottom inset (`y ≈ 186` in `320×220`) cleanly outside the text. */
+var ARTIFACT_OVAL_PTS = Array.from({ length: 36 }, (_, i) => {
+	const a = i / 35 * Math.PI * 2 - .28;
+	const wobbleX = Math.sin(i * .7) * .006;
+	const wobbleY = Math.cos(i * .9) * .005;
 	return [
-		.365 + Math.cos(a) * .275,
-		.648 + Math.sin(a) * .068,
-		.48 + .3 * Math.sin(i * .35)
+		.5 + Math.cos(a) * .452 + wobbleX,
+		.848 + Math.sin(a) * .132 + wobbleY,
+		.46 + .3 * Math.sin(i * .32)
 	];
 });
-var SPEN_UNDERLINE_PTS = [
+/** Hand-drawn Cyan callout leader sweeping cleanly from the coral oval right into the bottom border of the voice pin. */
+var ARTIFACT_CALLOUT_PTS = [
 	[
-		.685,
-		.692,
-		.42
+		.74,
+		.715,
+		.45
 	],
 	[
-		.735,
-		.688,
-		.65
+		.765,
+		.65,
+		.62
+	],
+	[
+		.78,
+		.59,
+		.72
 	],
 	[
 		.785,
-		.684,
-		.74
+		.535,
+		.66
 	],
 	[
-		.835,
-		.68,
-		.68
-	],
-	[
-		.88,
-		.668,
-		.5
+		.785,
+		.485,
+		.52
 	]
 ];
+var ARTIFACT_VOICE_PIN_COPY = "Fix 24px bottom inset · keep Display 0 clear";
+var ARTIFACT_TRANSCRIPT = "Circle that inset, ask 5 models if the bridge is safe, and fix it in the background.";
 var BYO_PILLS = [
 	{
 		name: "Claude",
@@ -39747,18 +39996,194 @@ var HERO_AODL_SPECS = [
 ];
 var ALL_AODL_METAS = ELEMENT_FAMILIES$1.flatMap((f) => f.ids).slice(0, 15).map((id) => elementMeta(id));
 var CONSTELLATION_LINKS = [
+	["home", "tv"],
 	["home", "orbitals"],
-	["orbitals", "ink"],
+	["home", "tablet"],
 	["home", "screens"],
+	["home", "elements"],
+	["tv", "orbitals"],
+	["tv", "tablet"],
 	["orbitals", "screens"],
-	["home", "tailnet"],
-	["tailnet", "elements"],
-	["home", "elements"]
+	["tablet", "elements"]
 ];
 var clamp01 = (v) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
 var easeInOutCubic = (t) => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+var easeOutCubic = (t) => 1 - (1 - t) ** 3;
+function bearingArrow(relDeg) {
+	const r = normalizeDeg(relDeg);
+	if (Math.abs(r) <= 38) return "↑";
+	if (r > 38 && r <= 125) return "→";
+	if (r < -38 && r >= -125) return "←";
+	return r > 0 ? "↘" : "↙";
+}
+/** Shared annotated PR #89 mobile layout preview (rendered on Phone Artifact Studio, Flying Card, AND 85" Samsung TV). */
+function AnnotatedPr89Preview({ ovalD, calloutD, userInk, activeStroke, annotationProgress, svgIdPrefix, compact = false, interactive = false, onInkDown, onInkMove, onInkUp }) {
+	const pinReveal = easeOutCubic(clamp01(annotationProgress));
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: `pi-art-stage${compact ? " is-compact" : ""}${interactive ? " is-interactive" : ""}`,
+		"data-ink-surface": interactive ? "1" : void 0,
+		"data-testid": interactive ? "artifact-ink-surface" : void 0,
+		onPointerDown: interactive ? onInkDown : void 0,
+		onPointerMove: interactive ? onInkMove : void 0,
+		onPointerUp: interactive ? onInkUp : void 0,
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "pi-art-mock",
+				"aria-hidden": true,
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "pi-art-mock-top",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "9:41 · Mobile Feed" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "pi-art-mock-dim",
+							children: "390×844"
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "pi-art-mock-card",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pi-art-mock-line is-short" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "pi-art-mock-row",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "pi-art-mock-iata",
+									children: "SFO"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { className: "pi-art-mock-bar" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "pi-art-mock-iata",
+									children: "NRT"
+								})
+							]
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "pi-art-mock-card is-mid",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pi-art-mock-line is-med" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "pi-art-mock-pills",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {})
+							]
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "pi-art-inset-zone",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pi-art-inset-hatch" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "pi-art-inset-meta",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "pi-art-inset-label",
+								children: "Safe-Area Inset · 390×844"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "pi-art-inset-badge",
+								children: "bottom padding +24px"
+							})]
+						})]
+					})
+				]
+			}),
+			pinReveal > .02 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "pi-voice-pin",
+				"data-testid": interactive ? "artifact-voice-pin" : void 0,
+				style: {
+					opacity: pinReveal.toFixed(3),
+					transform: `translate3d(0, ${((1 - pinReveal) * 8).toFixed(1)}px, 0) scale(${(.92 + .08 * pinReveal).toFixed(3)})`
+				},
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "pi-voice-pin-head",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						className: "pi-voice-wave",
+						"aria-hidden": true,
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: 6 } }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: 12 } }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: 9 } }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: 5 } })
+						]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "pi-voice-pin-tag",
+						children: "VOICE ANNOTATION"
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "pi-voice-pin-copy",
+					children: [
+						"“",
+						ARTIFACT_VOICE_PIN_COPY,
+						"”"
+					]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+				className: "pi-art-svg",
+				viewBox: `0 0 ${ARTIFACT_STAGE_W} ${ARTIFACT_STAGE_H}`,
+				preserveAspectRatio: "none",
+				"aria-label": "S-Pen annotation strokes",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("defs", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("filter", {
+						id: `${svgIdPrefix}-coral`,
+						x: "-30%",
+						y: "-30%",
+						width: "160%",
+						height: "160%",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("feDropShadow", {
+							dx: "0",
+							dy: "0",
+							stdDeviation: "4.5",
+							floodColor: "#ff5a1f",
+							floodOpacity: "0.92"
+						})
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("filter", {
+						id: `${svgIdPrefix}-cyan`,
+						x: "-30%",
+						y: "-30%",
+						width: "160%",
+						height: "160%",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("feDropShadow", {
+							dx: "0",
+							dy: "0",
+							stdDeviation: "3.6",
+							floodColor: "#38bdf8",
+							floodOpacity: "0.9"
+						})
+					})] }),
+					ovalD && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+						d: ovalD,
+						fill: "#ff5a1f",
+						fillOpacity: .96,
+						filter: `url(#${svgIdPrefix}-coral)`
+					}),
+					calloutD && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+						d: calloutD,
+						fill: "#38bdf8",
+						fillOpacity: .96,
+						filter: `url(#${svgIdPrefix}-cyan)`
+					}),
+					calloutD && pinReveal > .2 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+						cx: "251",
+						cy: "107",
+						r: "4.5",
+						fill: "#38bdf8",
+						filter: `url(#${svgIdPrefix}-cyan)`
+					}),
+					userInk.map((s) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+						d: strokePath(s.points, 5.6),
+						fill: "#ff5a1f",
+						fillOpacity: .94,
+						filter: `url(#${svgIdPrefix}-coral)`
+					}, s.id)),
+					activeStroke && activeStroke.length >= 2 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+						d: strokePath(activeStroke, 5.6),
+						fill: "#ff5a1f",
+						fillOpacity: .94,
+						filter: `url(#${svgIdPrefix}-coral)`
+					})
+				]
+			})
+		]
+	});
+}
 function TakuPhoneInfinity({ film = false }) {
 	const rendererKind = (0, import_react.useMemo)(() => registerJarvisWebGLOrb(), []);
+	const tvBase = (0, import_react.useMemo)(() => resolveTvBase(), []);
 	const [vp, setVp] = (0, import_react.useState)(() => ({
 		w: typeof window !== "undefined" ? window.innerWidth : 390,
 		h: typeof window !== "undefined" ? window.innerHeight : 844
@@ -39769,8 +40194,18 @@ function TakuPhoneInfinity({ film = false }) {
 		zoom: 1
 	});
 	const [mood, setMood] = (0, import_react.useState)(0);
+	const [pose, setPose] = (0, import_react.useState)({
+		headingDeg: 0,
+		pitchDeg: 0
+	});
+	const [imuEnabled, setImuEnabled] = (0, import_react.useState)(false);
 	const [orbitalsT, setOrbitalsT] = (0, import_react.useState)(TAKU_PHONE_ORBITALS_MOMENTS.changed);
-	const [inkProgress, setInkProgress] = (0, import_react.useState)(.88);
+	const [artifactFocus, setArtifactFocus] = (0, import_react.useState)(0);
+	const [inkProgress, setInkProgress] = (0, import_react.useState)(.92);
+	const [annotationProgress, setAnnotationProgress] = (0, import_react.useState)(.95);
+	const [flickTransfer, setFlickTransfer] = (0, import_react.useState)(0);
+	const [flickTarget, setFlickTarget] = (0, import_react.useState)("tv");
+	const [tvDispatch, setTvDispatch] = (0, import_react.useState)(null);
 	const [carryBack, setCarryBack] = (0, import_react.useState)(0);
 	const [navArc, setNavArc] = (0, import_react.useState)({
 		fromId: null,
@@ -39782,16 +40217,26 @@ function TakuPhoneInfinity({ film = false }) {
 	const [userInk, setUserInk] = (0, import_react.useState)([]);
 	const [activeStroke, setActiveStroke] = (0, import_react.useState)(null);
 	const [panelMounted, setPanelMounted] = (0, import_react.useState)(false);
+	const [orbCenterY, setOrbCenterY] = (0, import_react.useState)(130);
+	const [dragLiftPx, setDragLiftPx] = (0, import_react.useState)(0);
+	const poseLayout = (0, import_react.useMemo)(() => computePoseLayout(pose), [pose.headingDeg, pose.pitchDeg]);
+	const poseLayoutRef = (0, import_react.useRef)(poseLayout);
+	poseLayoutRef.current = poseLayout;
 	const camRef = (0, import_react.useRef)(cam);
 	camRef.current = cam;
 	const moodRef = (0, import_react.useRef)(mood);
 	moodRef.current = mood;
+	const poseRef = (0, import_react.useRef)(pose);
+	poseRef.current = pose;
 	const orbitalsHostRef = (0, import_react.useRef)(null);
+	const orbitalsIslandRef = (0, import_react.useRef)(null);
 	const panelRef = (0, import_react.useRef)(null);
 	const orbitalsTRef = (0, import_react.useRef)(orbitalsT);
 	orbitalsTRef.current = orbitalsT;
 	const filmPausedRef = (0, import_react.useRef)(film);
 	const flightRafRef = (0, import_react.useRef)(0);
+	const flickRafRef = (0, import_react.useRef)(0);
+	const imuBaselineRef = (0, import_react.useRef)(null);
 	(0, import_react.useEffect)(() => {
 		const onResize = () => setVp({
 			w: window.innerWidth,
@@ -39800,6 +40245,22 @@ function TakuPhoneInfinity({ film = false }) {
 		window.addEventListener("resize", onResize);
 		return () => window.removeEventListener("resize", onResize);
 	}, []);
+	(0, import_react.useEffect)(() => {
+		if (film || !imuEnabled || typeof window === "undefined") return;
+		imuBaselineRef.current = null;
+		const onOrientation = (ev) => {
+			if (typeof ev.alpha !== "number") return;
+			if (imuBaselineRef.current == null) imuBaselineRef.current = ev.alpha;
+			const next = {
+				headingDeg: normalizeDeg(imuBaselineRef.current - ev.alpha),
+				pitchDeg: typeof ev.beta === "number" ? Math.max(-35, Math.min(35, ev.beta - 45)) : 0
+			};
+			poseRef.current = next;
+			setPose(next);
+		};
+		window.addEventListener("deviceorientation", onOrientation);
+		return () => window.removeEventListener("deviceorientation", onOrientation);
+	}, [film, imuEnabled]);
 	(0, import_react.useEffect)(() => {
 		const el = orbitalsHostRef.current;
 		if (!el) return;
@@ -39825,6 +40286,20 @@ function TakuPhoneInfinity({ film = false }) {
 			setPanelMounted(false);
 		};
 	}, []);
+	(0, import_react.useLayoutEffect)(() => {
+		const host = orbitalsHostRef.current;
+		if (!host) return;
+		const orbitEl = host.querySelector(".lk-orbit-host");
+		if (!orbitEl) return;
+		const measure = () => {
+			const top = orbitEl.offsetTop + orbitEl.offsetHeight / 2;
+			if (Number.isFinite(top) && top > 40) setOrbCenterY(top);
+		};
+		measure();
+		const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+		ro?.observe(orbitEl);
+		return () => ro?.disconnect();
+	}, [panelMounted, orbitalsT]);
 	(0, import_react.useEffect)(() => {
 		if (film) return;
 		let raf = 0;
@@ -39842,15 +40317,121 @@ function TakuPhoneInfinity({ film = false }) {
 		raf = requestAnimationFrame(tick);
 		return () => cancelAnimationFrame(raf);
 	}, [film]);
+	const inkPaths = (0, import_react.useMemo)(() => {
+		const total = ARTIFACT_OVAL_PTS.length + ARTIFACT_CALLOUT_PTS.length;
+		const take = Math.round(total * inkProgress);
+		const ovalCount = Math.min(ARTIFACT_OVAL_PTS.length, take);
+		const calloutCount = Math.max(0, Math.min(ARTIFACT_CALLOUT_PTS.length, take - ARTIFACT_OVAL_PTS.length));
+		return {
+			ovalD: ovalCount >= 2 ? strokePath(ARTIFACT_OVAL_PTS.slice(0, ovalCount).map(([nx, ny, pr]) => [
+				nx * ARTIFACT_STAGE_W,
+				ny * ARTIFACT_STAGE_H,
+				pr
+			]), 5.6) : "",
+			calloutD: calloutCount >= 2 ? strokePath(ARTIFACT_CALLOUT_PTS.slice(0, calloutCount).map(([nx, ny, pr]) => [
+				nx * ARTIFACT_STAGE_W,
+				ny * ARTIFACT_STAGE_H,
+				pr
+			]), 4.2) : ""
+		};
+	}, [inkProgress]);
+	const serializedInkSvg = (0, import_react.useMemo)(() => {
+		const parts = [];
+		if (inkPaths.ovalD) parts.push(`<path d="${inkPaths.ovalD}" fill="#FF5A1F"/>`);
+		if (inkPaths.calloutD) parts.push(`<path d="${inkPaths.calloutD}" fill="#38BDF8"/>`);
+		for (const s of userInk) parts.push(`<path d="${strokePath(s.points, 5.6)}" fill="#FF5A1F"/>`);
+		return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ARTIFACT_STAGE_W} ${ARTIFACT_STAGE_H}">${parts.join("")}</svg>`;
+	}, [
+		inkPaths.ovalD,
+		inkPaths.calloutD,
+		userInk
+	]);
+	const triggerFlickTransfer = (0, import_react.useCallback)((targetId, zoomToWatch = false) => {
+		if (flickRafRef.current) cancelAnimationFrame(flickRafRef.current);
+		setFlickTarget(targetId);
+		setDragLiftPx(0);
+		const payload = buildVoiceArtifactPayload({
+			title: "PR #89 · Display-0 Bridge Guard + Feed Layout",
+			summary: "Safe-Area Inset · 390×844 bottom padding +24px",
+			repo: "kvnloo/ripple",
+			prNumber: 89,
+			inkSvg: serializedInkSvg,
+			annotations: [{
+				id: "inset-24px",
+				label: ARTIFACT_VOICE_PIN_COPY,
+				x: .5,
+				y: .825,
+				color: "#FF5A1F"
+			}],
+			transcript: ARTIFACT_TRANSCRIPT,
+			targetSurface: targetId,
+			userPose: poseRef.current
+		});
+		dispatchArtifactToTv(tvBase, payload).then((res) => {
+			setTvDispatch(res);
+		});
+		const targetPos = poseLayoutRef.current.positions[targetId];
+		const startCam = { ...camRef.current };
+		const startMood = moodRef.current;
+		const midCam = {
+			x: targetPos.x * .45,
+			y: targetPos.y * .48,
+			zoom: .42
+		};
+		const endCam = {
+			x: targetPos.x,
+			y: targetPos.y,
+			zoom: CONNECTED_SURFACE_MAP[targetId].defaultZoom
+		};
+		const t0 = performance.now();
+		const durationMs = 1150;
+		const step = (now) => {
+			const p = clamp01((now - t0) / durationMs);
+			setFlickTransfer(p);
+			if (zoomToWatch && !film) {
+				const m = Math.min(1, p * 1.4);
+				moodRef.current = startMood + (1 - startMood) * m;
+				setMood(moodRef.current);
+				if (p < .55) {
+					const k = easeInOutCubic(p / .55);
+					const nextCam = {
+						x: startCam.x + (midCam.x - startCam.x) * k,
+						y: startCam.y + (midCam.y - startCam.y) * k,
+						zoom: startCam.zoom + (midCam.zoom - startCam.zoom) * k
+					};
+					camRef.current = nextCam;
+					setCam(nextCam);
+				} else {
+					const k = easeInOutCubic((p - .55) / .45);
+					const nextCam = {
+						x: midCam.x + (endCam.x - midCam.x) * k,
+						y: midCam.y + (endCam.y - midCam.y) * k,
+						zoom: midCam.zoom + (endCam.zoom - midCam.zoom) * k
+					};
+					camRef.current = nextCam;
+					setCam(nextCam);
+				}
+			}
+			if (p < 1) flickRafRef.current = requestAnimationFrame(step);
+			else flickRafRef.current = 0;
+		};
+		flickRafRef.current = requestAnimationFrame(step);
+	}, [
+		film,
+		serializedInkSvg,
+		tvBase
+	]);
 	const flyToIsland = (0, import_react.useCallback)((targetId) => {
-		const target = INFINITY_ISLAND_MAP[targetId];
-		if (!target) return;
+		const targetSpec = INFINITY_ISLAND_MAP[targetId];
+		const targetPos = poseLayoutRef.current.positions[targetId];
+		if (!targetSpec || !targetPos) return;
 		if (flightRafRef.current) cancelAnimationFrame(flightRafRef.current);
 		const cur = camRef.current;
 		let fromId = "home";
 		let bestD = 1e400;
 		for (const isl of INFINITY_ISLANDS) {
-			const d = Math.hypot(isl.x - cur.x, isl.y - cur.y);
+			const p = poseLayoutRef.current.positions[isl.id];
+			const d = Math.hypot(p.x - cur.x, p.y - cur.y);
 			if (d < bestD) {
 				bestD = d;
 				fromId = isl.id;
@@ -39859,15 +40440,15 @@ function TakuPhoneInfinity({ film = false }) {
 		const startCam = { ...cur };
 		const startMood = moodRef.current;
 		const endCam = {
-			x: target.x,
-			y: target.y,
-			zoom: target.defaultZoom
+			x: targetPos.x,
+			y: targetPos.y,
+			zoom: targetSpec.defaultZoom
 		};
-		const endMood = target.defaultMood;
-		const arcLabel = `Jev Auto-Nav · 267ms → ${target.label}`;
+		const endMood = targetSpec.defaultMood;
+		const arcLabel = `Jev Auto-Nav · 267ms → ${targetSpec.label}`;
 		const durationMs = fromId === targetId ? 480 : 920;
 		const t0 = performance.now();
-		const midZoom = fromId === targetId ? Math.min(startCam.zoom, endCam.zoom) : Math.min(startCam.zoom, endCam.zoom, .36);
+		const midZoom = fromId === targetId ? Math.min(startCam.zoom, endCam.zoom) : Math.min(startCam.zoom, endCam.zoom, .34);
 		const step = (now) => {
 			const p = clamp01((now - t0) / durationMs);
 			const e = easeInOutCubic(p);
@@ -39903,6 +40484,7 @@ function TakuPhoneInfinity({ film = false }) {
 	(0, import_react.useEffect)(() => {
 		return () => {
 			if (flightRafRef.current) cancelAnimationFrame(flightRafRef.current);
+			if (flickRafRef.current) cancelAnimationFrame(flickRafRef.current);
 		};
 	}, []);
 	(0, import_react.useEffect)(() => {
@@ -39959,6 +40541,28 @@ function TakuPhoneInfinity({ film = false }) {
 			setEndCard(p01) {
 				setEndCard(clamp01(p01));
 			},
+			setUserPose(headingDeg, pitchDeg) {
+				const next = {
+					headingDeg: normalizeDeg(headingDeg),
+					pitchDeg: pitchDeg ?? 0
+				};
+				poseRef.current = next;
+				setPose(next);
+			},
+			setArtifactFocus(p01) {
+				setArtifactFocus(clamp01(p01));
+			},
+			setAnnotationProgress(p01) {
+				setAnnotationProgress(clamp01(p01));
+			},
+			setFlickTransfer(p01, targetId = "tv") {
+				if (flickRafRef.current) {
+					cancelAnimationFrame(flickRafRef.current);
+					flickRafRef.current = 0;
+				}
+				setFlickTarget(targetId);
+				setFlickTransfer(clamp01(p01));
+			},
 			renderer() {
 				return registerJarvisWebGLOrb();
 			},
@@ -39978,7 +40582,7 @@ function TakuPhoneInfinity({ film = false }) {
 		const pts = /* @__PURE__ */ new Map();
 		let pinchDist = 0;
 		const onDown = (e) => {
-			if (e.target.closest("button,[data-ink-surface]")) return;
+			if (e.target.closest("button,input,[data-ink-surface],[data-flick-handle],[data-pose-ui]")) return;
 			if (flightRafRef.current) {
 				cancelAnimationFrame(flightRafRef.current);
 				flightRafRef.current = 0;
@@ -40062,26 +40666,93 @@ function TakuPhoneInfinity({ film = false }) {
 			el.removeEventListener("wheel", onWheel);
 		};
 	}, [film]);
-	const inkPaths = (0, import_react.useMemo)(() => {
-		const W = 354;
-		const H = 368;
-		const total = SPEN_OVAL_PTS.length + SPEN_UNDERLINE_PTS.length;
-		const take = Math.round(total * inkProgress);
-		const ovalCount = Math.min(SPEN_OVAL_PTS.length, take);
-		const underCount = Math.max(0, Math.min(SPEN_UNDERLINE_PTS.length, take - SPEN_OVAL_PTS.length));
-		return {
-			ovalD: ovalCount >= 2 ? strokePath(SPEN_OVAL_PTS.slice(0, ovalCount).map(([nx, ny, pr]) => [
-				nx * W,
-				ny * H,
-				pr
-			]), 6.2) : "",
-			underD: underCount >= 2 ? strokePath(SPEN_UNDERLINE_PTS.slice(0, underCount).map(([nx, ny, pr]) => [
-				nx * W,
-				ny * H,
-				pr
-			]), 5.2) : ""
+	const flickGestureRef = (0, import_react.useRef)(null);
+	const onArtifactFlickDown = (e) => {
+		if (film) return;
+		if (e.target.closest("[data-ink-surface],button")) return;
+		e.stopPropagation();
+		e.currentTarget.setPointerCapture(e.pointerId);
+		const now = performance.now();
+		flickGestureRef.current = {
+			id: e.pointerId,
+			startX: e.clientX,
+			startY: e.clientY,
+			lastX: e.clientX,
+			lastY: e.clientY,
+			lastT: now,
+			vx: 0,
+			vy: 0
 		};
-	}, [inkProgress]);
+	};
+	const onArtifactFlickMove = (e) => {
+		const g = flickGestureRef.current;
+		if (!g || g.id !== e.pointerId) return;
+		e.stopPropagation();
+		const now = performance.now();
+		const dt = Math.max(8, now - g.lastT);
+		g.vx = (e.clientX - g.lastX) / dt;
+		g.vy = (e.clientY - g.lastY) / dt;
+		g.lastX = e.clientX;
+		g.lastY = e.clientY;
+		g.lastT = now;
+		const dy = e.clientY - g.startY;
+		if (dy < 0) {
+			setDragLiftPx(Math.min(110, -dy));
+			setFlickTransfer(clamp01(-dy / 220) * .21);
+		} else {
+			setDragLiftPx(0);
+			setFlickTransfer(0);
+		}
+	};
+	const onArtifactFlickUp = (e) => {
+		const g = flickGestureRef.current;
+		if (!g || g.id !== e.pointerId) return;
+		e.stopPropagation();
+		flickGestureRef.current = null;
+		const dx = e.clientX - g.startX;
+		const dy = e.clientY - g.startY;
+		if (dy < -48 || g.vy < -.35 && dy < -18) {
+			const resolved = resolveFlickTarget(Math.abs(g.vx) > .05 ? g.vx : dx / 180, Math.abs(g.vy) > .05 ? g.vy : dy / 180, poseRef.current) ?? poseLayoutRef.current.facingSurfaceId ?? "tv";
+			triggerFlickTransfer(resolved, true);
+		} else {
+			setDragLiftPx(0);
+			setFlickTransfer(0);
+		}
+	};
+	const onInkDown = (e) => {
+		if (film) return;
+		e.stopPropagation();
+		const r = e.currentTarget.getBoundingClientRect();
+		const sx = (e.clientX - r.left) / r.width * ARTIFACT_STAGE_W;
+		const sy = (e.clientY - r.top) / r.height * ARTIFACT_STAGE_H;
+		e.currentTarget.setPointerCapture(e.pointerId);
+		setActiveStroke([[
+			sx,
+			sy,
+			e.pressure > 0 ? e.pressure : .62
+		]]);
+	};
+	const onInkMove = (e) => {
+		if (!activeStroke) return;
+		e.stopPropagation();
+		const r = e.currentTarget.getBoundingClientRect();
+		const sx = (e.clientX - r.left) / r.width * ARTIFACT_STAGE_W;
+		const sy = (e.clientY - r.top) / r.height * ARTIFACT_STAGE_H;
+		setActiveStroke((cur) => cur ? [...cur, [
+			sx,
+			sy,
+			e.pressure > 0 ? e.pressure : .62
+		]] : null);
+	};
+	const onInkUp = (e) => {
+		if (!activeStroke) return;
+		e.stopPropagation();
+		if (activeStroke.length >= 2) setUserInk((prev) => [...prev, {
+			id: `u-${Date.now()}`,
+			points: activeStroke
+		}]);
+		setActiveStroke(null);
+	};
 	const heroAodlSvgs = (0, import_react.useMemo)(() => HERO_AODL_SPECS.map((spec) => ({
 		spec,
 		meta: elementMeta(spec.id),
@@ -40093,6 +40764,14 @@ function TakuPhoneInfinity({ film = false }) {
 			showStatusBadge: false
 		})
 	})), [orbitalsT]);
+	const orbitalsSummary = (0, import_react.useMemo)(() => describePhoneOrbitalsAt(orbitalsT), [orbitalsT]);
+	const orbitalsRingMode = orbitalsSummary.callState === "verified" ? "verified" : orbitalsSummary.callState === "conflict" || orbitalsSummary.callState === "council" || orbitalsSummary.hasChangedCard ? "dissent" : "speaking";
+	const posHome = poseLayout.positions.home;
+	const posTv = poseLayout.positions.tv;
+	const posOrbitals = poseLayout.positions.orbitals;
+	const posScreens = poseLayout.positions.screens;
+	const posElements = poseLayout.positions.elements;
+	const posTablet = poseLayout.positions.tablet;
 	const tx = vp.w / 2 - cam.x * cam.zoom;
 	const ty = vp.h / 2 - cam.y * cam.zoom;
 	const worldTransform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${cam.zoom.toFixed(5)})`;
@@ -40102,14 +40781,18 @@ function TakuPhoneInfinity({ film = false }) {
 	const gridStep = Math.max(22, Math.min(84, 48 * (.45 + cam.zoom * .55)));
 	const gridPosX = vp.w / 2 - cam.x * .85 * cam.zoom;
 	const gridPosY = vp.h / 2 - cam.y * .85 * cam.zoom;
-	const isHomeFullbleed = cam.zoom >= .96 && Math.hypot(cam.x - 0, cam.y - 0) < 22;
-	const isOrbitalsFullbleed = cam.zoom >= .96 && Math.hypot(cam.x - 540, cam.y - 0) < 22;
+	const isHomeFullbleed = cam.zoom >= .96 && Math.hypot(cam.x - posHome.x, cam.y - posHome.y) < 22;
+	const isOrbitalsFullbleed = cam.zoom >= .96 && Math.hypot(cam.x - posOrbitals.x, cam.y - posOrbitals.y) < 22;
 	const showIslandTags = cam.zoom < .78;
-	const tagScale = Math.max(1, Math.min(1.75, .44 / Math.max(.18, cam.zoom)));
+	const showPoseCompassArc = cam.zoom < .48;
+	const constellationOpacity = clamp01((.86 - cam.zoom) / .24);
+	const tagScale = Math.max(1, Math.min(1.65, .44 / Math.max(.18, cam.zoom)));
 	const activeArc = (0, import_react.useMemo)(() => {
-		const from = findInfinityIsland(navArc.fromId);
-		const to = findInfinityIsland(navArc.toId);
-		if (!from || !to || navArc.p01 <= .005) return null;
+		const fromSpec = findInfinityIsland(navArc.fromId);
+		const toSpec = findInfinityIsland(navArc.toId);
+		if (!fromSpec || !toSpec || navArc.p01 <= .005) return null;
+		const from = poseLayout.positions[fromSpec.id];
+		const to = poseLayout.positions[toSpec.id];
 		const geom = computeBezierArc(from, to);
 		return {
 			from,
@@ -40121,7 +40804,8 @@ function TakuPhoneInfinity({ film = false }) {
 	}, [
 		navArc.fromId,
 		navArc.toId,
-		navArc.p01
+		navArc.p01,
+		poseLayout
 	]);
 	const compassDots = (0, import_react.useMemo)(() => {
 		if (cam.zoom < .72) return [];
@@ -40130,8 +40814,9 @@ function TakuPhoneInfinity({ film = false }) {
 		const hh = vp.h / 2 - margin;
 		const dots = [];
 		for (const isl of INFINITY_ISLANDS) {
-			const dx = (isl.x - cam.x) * cam.zoom;
-			const dy = (isl.y - cam.y) * cam.zoom;
+			const p = poseLayout.positions[isl.id];
+			const dx = (p.x - cam.x) * cam.zoom;
+			const dy = (p.y - cam.y) * cam.zoom;
 			if (Math.abs(dx) < vp.w * .45 && Math.abs(dy) < vp.h * .45) continue;
 			const scaleX = hw / Math.max(1, Math.abs(dx));
 			const scaleY = hh / Math.max(1, Math.abs(dy));
@@ -40151,43 +40836,50 @@ function TakuPhoneInfinity({ film = false }) {
 		cam.y,
 		cam.zoom,
 		vp.w,
-		vp.h
+		vp.h,
+		poseLayout
 	]);
 	const carryReveal = easeInOutCubic(clamp01((carryBack - .14) / .72));
 	const carryMoteOpacity = carryBack > .01 && carryBack < .62 ? Math.sin(clamp01(carryBack / .62) * Math.PI) : 0;
 	const carryMoteY = -28 + clamp01(carryBack / .58) * 62;
-	const onInkDown = (e) => {
-		e.stopPropagation();
-		const r = e.currentTarget.getBoundingClientRect();
-		const sx = (e.clientX - r.left) / r.width * 354;
-		const sy = (e.clientY - r.top) / r.height * 368;
-		e.currentTarget.setPointerCapture(e.pointerId);
-		setActiveStroke([[
-			sx,
-			sy,
-			e.pressure > 0 ? e.pressure : .6
-		]]);
+	const focusReveal = easeInOutCubic(clamp01(artifactFocus));
+	const flickLift = easeOutCubic(clamp01(flickTransfer / .22));
+	const flickFlight = easeInOutCubic(clamp01((flickTransfer - .22) / .43));
+	const flickArrive = easeOutCubic(clamp01((flickTransfer - .65) / .35));
+	const tvReceived = flickTarget === "tv" && flickTransfer >= .65;
+	const tvReveal = flickTarget === "tv" ? easeOutCubic(clamp01((flickTransfer - .62) / .3)) : 0;
+	const tabletReceived = flickTarget === "tablet" && flickTransfer >= .65;
+	const flickTargetSpec = CONNECTED_SURFACE_MAP[flickTarget];
+	const flickTargetPos = poseLayout.positions[flickTarget];
+	const facingSurfaceSpec = poseLayout.facingSurfaceId ? CONNECTED_SURFACE_MAP[poseLayout.facingSurfaceId] : CONNECTED_SURFACE_MAP.tv;
+	const facingBearingText = poseLayout.facingSurfaceId ? formatBearingDeg(poseLayout.positions[poseLayout.facingSurfaceId].relDeg) : "0°";
+	const flightStart = {
+		x: 0,
+		y: -230
 	};
-	const onInkMove = (e) => {
-		if (!activeStroke) return;
-		e.stopPropagation();
-		const r = e.currentTarget.getBoundingClientRect();
-		const sx = (e.clientX - r.left) / r.width * 354;
-		const sy = (e.clientY - r.top) / r.height * 368;
-		setActiveStroke((cur) => cur ? [...cur, [
-			sx,
-			sy,
-			e.pressure > 0 ? e.pressure : .6
-		]] : null);
+	const flightEnd = {
+		x: flickTargetPos.x,
+		y: flickTargetPos.y
 	};
-	const onInkUp = (e) => {
-		if (!activeStroke) return;
-		e.stopPropagation();
-		if (activeStroke.length >= 2) setUserInk((prev) => [...prev, {
-			id: `u-${Date.now()}`,
-			points: activeStroke
-		}]);
-		setActiveStroke(null);
+	const flyingX = flightStart.x + (flightEnd.x - flightStart.x) * flickFlight;
+	const flyingY = flightStart.y + (flightEnd.y - flightStart.y) * flickFlight;
+	const showFlyingCard = flickTransfer > .2 && flickTransfer < .74;
+	const flyingCardOpacity = flickTransfer < .25 ? clamp01((flickTransfer - .2) / .05) : flickTransfer > .66 ? clamp01((.74 - flickTransfer) / .08) : 1;
+	const flyingScale = 1.06 - .22 * flickFlight;
+	const tvSyncLatencyMs = tvDispatch?.latencyMs ?? 18;
+	const tvIsLive = tvDispatch?.mode === "live" && tvDispatch.ok;
+	const toggleImu = async () => {
+		if (imuEnabled) {
+			setImuEnabled(false);
+			return;
+		}
+		const devOri = window.DeviceOrientationEvent;
+		if (typeof devOri?.requestPermission === "function") try {
+			if (await devOri.requestPermission() !== "granted") return;
+		} catch {
+			return;
+		}
+		setImuEnabled(true);
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		ref: rootRef,
@@ -40195,6 +40887,7 @@ function TakuPhoneInfinity({ film = false }) {
 		"data-testid": "phone-infinity",
 		"data-renderer": rendererKind,
 		"data-ready": panelMounted ? "1" : "0",
+		"data-facing": poseLayout.facingSurfaceId ?? "none",
 		style: { ["--pi-mood"]: mood.toFixed(4) },
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -40270,44 +40963,140 @@ function TakuPhoneInfinity({ film = false }) {
 				"data-testid": "phone-infinity-world",
 				style: { transform: worldTransform },
 				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+					constellationOpacity > .01 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
 						className: "pi-world-svg is-back",
 						viewBox: "-2400 -2200 4800 4400",
+						style: { opacity: constellationOpacity.toFixed(3) },
 						"aria-hidden": true,
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("defs", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
-							id: "pi-constellation-grad",
-							x1: "0%",
-							y1: "0%",
-							x2: "100%",
-							y2: "100%",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-									offset: "0%",
-									stopColor: "#8ee4ff",
-									stopOpacity: "0.34"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-									offset: "50%",
-									stopColor: "#a48bff",
-									stopOpacity: "0.22"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-									offset: "100%",
-									stopColor: "#ff9e7a",
-									stopOpacity: "0.32"
-								})
-							]
-						}) }), CONSTELLATION_LINKS.map(([aId, bId]) => {
-							const g = computeBezierArc(INFINITY_ISLAND_MAP[aId], INFINITY_ISLAND_MAP[bId]);
-							return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-								d: g.pathD,
-								fill: "none",
-								stroke: "url(#pi-constellation-grad)",
-								strokeWidth: "2.4",
-								strokeDasharray: "6 10",
-								opacity: .58
-							}, `${aId}-${bId}`);
-						})]
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("defs", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
+								id: "pi-constellation-grad",
+								x1: "0%",
+								y1: "0%",
+								x2: "100%",
+								y2: "100%",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+										offset: "0%",
+										stopColor: "#8ee4ff",
+										stopOpacity: "0.34"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+										offset: "50%",
+										stopColor: "#a48bff",
+										stopOpacity: "0.22"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+										offset: "100%",
+										stopColor: "#ff9e7a",
+										stopOpacity: "0.34"
+									})
+								]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
+								id: "pi-gaze-cone",
+								x1: "50%",
+								y1: "100%",
+								x2: "50%",
+								y2: "0%",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+										offset: "0%",
+										stopColor: "#ff5a1f",
+										stopOpacity: "0.28"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+										offset: "45%",
+										stopColor: "#38bdf8",
+										stopOpacity: "0.16"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+										offset: "100%",
+										stopColor: "#8ee4ff",
+										stopOpacity: "0.02"
+									})
+								]
+							})] }),
+							CONSTELLATION_LINKS.map(([aId, bId]) => {
+								const g = computeBezierArc(poseLayout.positions[aId], poseLayout.positions[bId]);
+								const isHeroNorth = aId === "home" && bId === poseLayout.facingSurfaceId || bId === "home" && aId === poseLayout.facingSurfaceId;
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+									d: g.pathD,
+									fill: "none",
+									stroke: isHeroNorth ? "#8ee4ff" : "url(#pi-constellation-grad)",
+									strokeWidth: isHeroNorth ? "3.2" : "2.2",
+									strokeDasharray: isHeroNorth ? "8 8" : "6 10",
+									opacity: isHeroNorth ? .68 : .48
+								}, `${aId}-${bId}`);
+							}),
+							showPoseCompassArc && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("g", {
+								className: "pi-compass-arc-svg",
+								"data-testid": "pose-compass-arc",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+										d: "M 0 0 L -468 -600 A 760 760 0 0 1 468 -600 Z",
+										fill: "url(#pi-gaze-cone)"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+										cx: "0",
+										cy: "0",
+										r: "492",
+										fill: "none",
+										stroke: "rgba(142, 228, 255, 0.34)",
+										strokeWidth: "2.4",
+										strokeDasharray: "10 10"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+										cx: "0",
+										cy: "0",
+										r: "780",
+										fill: "none",
+										stroke: "rgba(142, 228, 255, 0.14)",
+										strokeWidth: "2",
+										strokeDasharray: "4 14"
+									}),
+									Array.from({ length: 24 }, (_, idx) => {
+										const deg = idx * 15;
+										const rad = deg * Math.PI / 180;
+										const major = deg % 90 === 0;
+										const r1 = major ? 470 : 482;
+										const r2 = major ? 514 : 502;
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
+											x1: (Math.sin(rad) * r1).toFixed(1),
+											y1: (-Math.cos(rad) * r1).toFixed(1),
+											x2: (Math.sin(rad) * r2).toFixed(1),
+											y2: (-Math.cos(rad) * r2).toFixed(1),
+											stroke: deg === 0 ? "#ff5a1f" : major ? "rgba(142, 228, 255, 0.72)" : "rgba(142, 228, 255, 0.28)",
+											strokeWidth: deg === 0 ? "5" : major ? "3" : "1.8",
+											strokeLinecap: "round"
+										}, deg);
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
+										x1: "0",
+										y1: "-422",
+										x2: "0",
+										y2: "-574",
+										stroke: "#ff5a1f",
+										strokeWidth: "3.5",
+										strokeDasharray: "8 6",
+										opacity: "0.85"
+									})
+								]
+							})
+						]
+					}),
+					showPoseCompassArc && !showFlyingCard && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "pi-compass-north-pill",
+						"data-testid": "pose-compass-north-pill",
+						style: {
+							left: 0,
+							top: -498
+						},
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { className: "pi-compass-north-dot" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+							facingBearingText,
+							" ↑ ",
+							facingSurfaceSpec.shortLabel,
+							facingSurfaceSpec.distanceM != null ? ` · ${facingSurfaceSpec.distanceM.toFixed(1)}m` : ""
+						] })]
 					}),
 					PERIPHERAL_ISLANDS.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "pi-peripheral",
@@ -40412,18 +41201,18 @@ function TakuPhoneInfinity({ film = false }) {
 							if (!film && cam.zoom < .85) flyToIsland("home");
 						},
 						style: {
-							left: -195,
-							top: -422,
+							left: posHome.x - 195,
+							top: posHome.y - 422,
 							width: 390,
 							height: 844
 						},
-						children: [showIslandTags && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						children: [showIslandTags && !showPoseCompassArc && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "pi-island-tag",
 							style: { transform: `scale(${tagScale.toFixed(2)})` },
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: {
-								background: "#ff9e7a",
-								boxShadow: "0 0 10px #ff9e7a"
-							} }), "Home Feed"]
+								background: "#ff5a1f",
+								boxShadow: "0 0 10px #ff5a1f"
+							} }), "S25 Ultra · Origin (0,0)"]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: `pi-home${isHomeFullbleed ? " is-fullbleed" : ""}`,
 							children: [
@@ -40435,477 +41224,923 @@ function TakuPhoneInfinity({ film = false }) {
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { className: "pi-status-dot" }), "Display 0 · Protected"]
 									})]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "pi-home-head",
+								focusReveal < .99 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "pi-home-brief-layer",
+									style: {
+										opacity: (1 - focusReveal).toFixed(3),
+										transform: `scale(${(1 - .04 * focusReveal).toFixed(3)})`,
+										pointerEvents: focusReveal > .35 ? "none" : "auto"
+									},
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "pi-home-brand-row",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RippleTakuLockup, { variant: "compact" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "pi-concept-tag",
-												"data-testid": "home-concept-pill",
-												children: "Concept"
-											})]
+											className: "pi-home-head",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "pi-home-brand-row",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RippleTakuLockup, { variant: "compact" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "pi-concept-tag",
+														"data-testid": "home-concept-pill",
+														children: "Concept"
+													})]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "pi-home-date",
+													children: "Monday · San Francisco · 62°"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+													className: "pi-home-title",
+													children: "Morning Brief"
+												})
+											]
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "pi-home-date",
-											children: "Monday · San Francisco · 62°"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-											className: "pi-home-title",
-											children: "Morning Brief"
-										})
-									]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "pi-home-stack",
-									children: [
-										carryBack > .005 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "pi-carry-wrap",
-											"data-testid": "home-carryback-card",
-											style: {
-												maxHeight: `${Math.round(carryReveal * 224)}px`,
-												overflow: carryBack >= .96 ? "visible" : "hidden",
-												opacity: carryReveal,
-												transform: `translateY(${((1 - carryReveal) * -14).toFixed(1)}px) scale(${(.95 + .05 * carryReveal).toFixed(3)})`
-											},
-											children: [carryMoteOpacity > .01 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "pi-carry-mote",
-												style: {
-													opacity: carryMoteOpacity.toFixed(3),
-													transform: `translate3d(0, ${carryMoteY.toFixed(1)}px, 0)`
-												}
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-												className: "pi-carry-card",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "pi-carry-top",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-															className: "pi-carry-badge",
-															children: "✓ VERIFIED"
-														}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-															className: "pi-carry-origin",
-															children: "✦ Returned from Infinite Canvas"
-														})]
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-														className: "pi-carry-title",
-														children: "Display-0 Guard Fail-Closed"
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-														className: "pi-carry-sub",
-														children: "Proof: 14/14 checks green · Display 2 padding verified · Display 0 untouched."
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "pi-carry-needs",
-														"data-testid": "home-carryback-needs",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-															className: "pi-carry-needs-copy",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "pi-carry-needs-kicker",
-																children: "NEEDS YOU"
-															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "pi-carry-needs-q",
-																children: "Merge PR #89?"
-															})]
-														}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-															className: "pi-carry-actions",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "pi-carry-btn is-primary",
-																children: "Merge"
-															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "pi-carry-btn",
-																children: "Later"
-															})]
-														})]
-													})
-												]
-											})]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-											className: "pi-pearl-card",
-											"data-testid": "home-card-flight",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "pi-pearl-row",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "pi-tag-pill is-blue",
-													children: "UA 1842 · Gate B14"
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "pi-tag-pill is-green",
-													children: "On Time"
-												})]
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "pi-flight-grid",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-														className: "pi-iata",
-														children: "SFO"
-													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-														className: "pi-iata-sub",
-														children: "10:45 PDT"
-													})] }),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "pi-flight-arc",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "pi-home-stack",
+											children: [
+												carryBack > .005 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "pi-carry-wrap",
+													"data-testid": "home-carryback-card",
+													style: {
+														maxHeight: `${Math.round(carryReveal * 224)}px`,
+														overflow: carryBack >= .96 ? "visible" : "hidden",
+														opacity: carryReveal,
+														transform: `translateY(${((1 - carryReveal) * -14).toFixed(1)}px) scale(${(.95 + .05 * carryReveal).toFixed(3)})`
+													},
+													children: [carryMoteOpacity > .01 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														className: "pi-carry-mote",
+														style: {
+															opacity: carryMoteOpacity.toFixed(3),
+															transform: `translate3d(0, ${carryMoteY.toFixed(1)}px, 0)`
+														}
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+														className: "pi-carry-card",
 														children: [
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "pi-flight-meta",
-																children: "Boarding 10:15"
+															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+																className: "pi-carry-top",
+																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																	className: "pi-carry-badge",
+																	children: "✓ VERIFIED"
+																}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																	className: "pi-carry-origin",
+																	children: "✦ Returned from Infinite Canvas"
+																})]
 															}),
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pi-flight-line" }),
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																className: "pi-flight-meta",
-																children: "TSA 9 min"
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+																className: "pi-carry-title",
+																children: "Display-0 Guard Fail-Closed"
+															}),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+																className: "pi-carry-sub",
+																children: "Proof: 14/14 checks green · Display 2 padding verified · Display 0 untouched."
+															}),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+																className: "pi-carry-needs",
+																"data-testid": "home-carryback-needs",
+																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+																	className: "pi-carry-needs-copy",
+																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																		className: "pi-carry-needs-kicker",
+																		children: "NEEDS YOU"
+																	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																		className: "pi-carry-needs-q",
+																		children: "Merge PR #89?"
+																	})]
+																}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+																	className: "pi-carry-actions",
+																	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																		className: "pi-carry-btn is-primary",
+																		children: "Merge"
+																	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																		className: "pi-carry-btn",
+																		children: "Later"
+																	})]
+																})]
 															})
 														]
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														style: { textAlign: "right" },
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-															className: "pi-iata",
-															children: "NRT"
-														}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-															className: "pi-iata-sub",
-															children: "+1 14:20"
-														})]
-													})
-												]
-											})]
-										}),
-										carryReveal < .98 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											style: {
-												maxHeight: `${Math.round((1 - carryReveal) * 140)}px`,
-												opacity: (1 - carryReveal).toFixed(3),
-												overflow: "hidden",
-												marginBottom: carryReveal > .05 ? `${Math.round(-10 * carryReveal)}px` : void 0
-											},
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-												className: "pi-pearl-card",
-												"data-testid": "home-card-pr89",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													})]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+													className: "pi-pearl-card",
+													"data-testid": "home-card-flight",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 														className: "pi-pearl-row",
 														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-															className: "pi-tag-pill is-coral",
-															children: "PR #89 · Open"
+															className: "pi-tag-pill is-blue",
+															children: "UA 1842 · Gate B14"
 														}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-															className: "pi-tag-pill",
-															children: "Awaiting Review"
+															className: "pi-tag-pill is-green",
+															children: "On Time"
 														})]
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "pi-flight-grid",
+														children: [
+															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+																className: "pi-iata",
+																children: "SFO"
+															}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+																className: "pi-iata-sub",
+																children: "10:45 PDT"
+															})] }),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+																className: "pi-flight-arc",
+																children: [
+																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																		className: "pi-flight-meta",
+																		children: "Boarding 10:15"
+																	}),
+																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pi-flight-line" }),
+																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																		className: "pi-flight-meta",
+																		children: "TSA 9 min"
+																	})
+																]
+															}),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+																style: { textAlign: "right" },
+																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+																	className: "pi-iata",
+																	children: "NRT"
+																}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+																	className: "pi-iata-sub",
+																	children: "+1 14:20"
+																})]
+															})
+														]
+													})]
+												}),
+												carryReveal < .98 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													style: {
+														maxHeight: `${Math.round((1 - carryReveal) * 144)}px`,
+														opacity: (1 - carryReveal).toFixed(3),
+														overflow: "hidden",
+														marginBottom: carryReveal > .05 ? `${Math.round(-10 * carryReveal)}px` : void 0
+													},
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+														className: `pi-pearl-card${!film ? " is-tappable" : ""}`,
+														"data-testid": "home-card-pr89",
+														onClick: (e) => {
+															if (film || cam.zoom < .85) return;
+															e.stopPropagation();
+															setArtifactFocus(1);
+															setFlickTransfer(0);
+														},
+														children: [
+															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+																className: "pi-pearl-row",
+																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																	className: "pi-tag-pill is-coral",
+																	children: "PR #89 · Open"
+																}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																	className: "pi-tag-pill",
+																	children: "Awaiting Review"
+																})]
+															}),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+																className: "pi-card-h",
+																children: "Display-0 Bridge Guard + Feed Layout"
+															}),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+																className: "pi-card-p",
+																children: "kvnloo/ripple · Queued for multi-model check before merge."
+															})
+														]
+													})
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+													className: "pi-pearl-card",
+													"data-testid": "home-card-recovery",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "pi-pearl-row",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: "pi-tag-pill",
+															children: "Oura 4 · WHOOP 5.0 MG"
+														}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															className: "pi-tag-pill is-green",
+															children: "Recovery 88"
+														})]
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "pi-bio-row",
+														children: [
+															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+																className: "pi-bio-cell",
+																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "88" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Readiness" })]
+															}),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+																className: "pi-bio-cell",
+																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+																	style: { color: "#136d40" },
+																	children: "84%"
+																}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Recovery" })]
+															}),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+																className: "pi-bio-cell",
+																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "71 ms" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "HRV · Deep" })]
+															})
+														]
+													})]
+												})
+											]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "pi-sparkle-dock",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+												type: "button",
+												className: "pi-sparkle-pill",
+												"data-testid": "home-sparkle-pill",
+												onClick: (e) => {
+													e.stopPropagation();
+													if (!film) flyToIsland("orbitals");
+												},
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "pi-sparkle-orb",
+														"aria-hidden": true,
+														children: "✦"
 													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-														className: "pi-card-h",
-														children: "Display-0 Bridge Guard + Feed Layout"
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "pi-sparkle-copy",
+														children: carryBack > .5 ? "PR #89 ready — tap Merge or ask…" : "Ask Taku Orbitals anything…"
 													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-														className: "pi-card-p",
-														children: "kvnloo/ripple · Queued for multi-model check before merge."
+													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+														className: "pi-sparkle-wave",
+														"aria-hidden": true,
+														children: [
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: 10 } }),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: 18 } }),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: 13 } }),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: 8 } })
+														]
 													})
 												]
 											})
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-											className: "pi-pearl-card",
-											"data-testid": "home-card-recovery",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "pi-pearl-row",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "pi-tag-pill",
-													children: "Oura 4 · WHOOP 5.0 MG"
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "pi-tag-pill is-green",
-													children: "Recovery 88"
-												})]
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "pi-bio-row",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "pi-bio-cell",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "88" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Readiness" })]
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "pi-bio-cell",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-															style: { color: "#136d40" },
-															children: "84%"
-														}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Recovery" })]
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-														className: "pi-bio-cell",
-														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "71 ms" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "HRV · Deep" })]
-													})
-												]
-											})]
 										})
 									]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "pi-sparkle-dock",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
-										className: "pi-sparkle-pill",
-										"data-testid": "home-sparkle-pill",
-										onClick: (e) => {
-											e.stopPropagation();
-											if (!film) flyToIsland("orbitals");
-										},
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "pi-sparkle-orb",
+								focusReveal > .005 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "pi-artifact-layer",
+									"data-testid": "home-artifact-studio",
+									style: {
+										opacity: focusReveal.toFixed(3),
+										transform: `translate3d(0, ${((1 - focusReveal) * 20).toFixed(1)}px, 0) scale(${(.94 + .06 * focusReveal).toFixed(3)})`,
+										pointerEvents: focusReveal > .35 ? "auto" : "none"
+									},
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "pi-art-brand-row",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RippleTakuLockup, { variant: "compact" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "pi-art-brand-right",
+												children: [!film && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													type: "button",
+													className: "pi-art-back-btn",
+													onClick: (e) => {
+														e.stopPropagation();
+														setArtifactFocus(0);
+														setFlickTransfer(0);
+													},
+													children: "← Brief"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "pi-art-spen-pill",
+													children: "S-Pen · Live"
+												})]
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: `pi-throw-bar${flickTransfer > .01 ? " is-throwing" : ""}`,
+											"data-testid": "artifact-throw-bar",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "pi-throw-chevron",
 												"aria-hidden": true,
-												children: "✦"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "pi-sparkle-copy",
-												children: carryBack > .5 ? "PR #89 ready for your tap — ask anything…" : "Ask Taku Orbitals anything…"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "pi-sparkle-wave",
-												"aria-hidden": true,
+												children: "↑"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "pi-throw-copy",
+												children: flickTransfer > .01 && flickTransfer < .72 ? `Throwing to ${flickTargetSpec.shortLabel}…` : flickTransfer >= .72 ? `Appeared on ${flickTargetSpec.shortLabel} · ${tvSyncLatencyMs} ms` : `Grab & flick up → ${facingSurfaceSpec.shortLabel} (${facingBearingText})`
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+											className: `pi-art-card${flickTransfer > .01 && flickTransfer < .28 ? " is-lifting" : ""}`,
+											"data-flick-handle": "1",
+											"data-testid": "artifact-pr89-card",
+											onPointerDown: onArtifactFlickDown,
+											onPointerMove: onArtifactFlickMove,
+											onPointerUp: onArtifactFlickUp,
+											onPointerCancel: onArtifactFlickUp,
+											style: {
+												opacity: flickTransfer > .22 ? Math.max(.14, 1 - (flickTransfer - .22) * 3.8).toFixed(3) : "1",
+												transform: flickTransfer > .005 ? `perspective(900px) translate3d(0, ${(-18 * flickLift - dragLiftPx * .25).toFixed(1)}px, 0) scale(${(1 - .08 * flickLift).toFixed(3)}) rotateX(${(6.5 * flickLift).toFixed(2)}deg)` : void 0
+											},
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "pi-art-grip",
+													"aria-hidden": true
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "pi-pearl-row",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "pi-tag-pill is-coral",
+														children: "PR #89 · kvnloo/ripple"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "pi-tag-pill is-blue",
+														children: "Display 2 · UIA2"
+													})]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+													className: "pi-art-title",
+													children: "Safe-Area Inset · 390×844"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnnotatedPr89Preview, {
+													ovalD: inkPaths.ovalD,
+													calloutD: inkPaths.calloutD,
+													userInk,
+													activeStroke,
+													annotationProgress,
+													svgIdPrefix: "pi-phone-art",
+													interactive: !film,
+													onInkDown,
+													onInkMove,
+													onInkUp
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "pi-art-diff",
+													"data-testid": "artifact-code-diff",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+															className: "pi-art-diff-head",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "canvas/src/desk/feed.css" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																className: "pi-art-diff-stat",
+																children: "+2 −1"
+															})]
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+															className: "pi-art-diff-line is-del",
+															children: "− paddingBottom: 0px;"
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+															className: "pi-art-diff-line is-add",
+															children: "+ paddingBottom: env(safe-area-inset-bottom);"
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+															className: "pi-art-diff-line is-add",
+															children: "+ minHeight: calc(54px + 24px);"
+														})
+													]
+												})
+											]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "pi-art-dock",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "pi-sparkle-pill is-artifact-dock",
 												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: 10 } }),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: 18 } }),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: 13 } }),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: 8 } })
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "pi-sparkle-orb",
+														"aria-hidden": true,
+														children: "✦"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "pi-sparkle-copy",
+														children: flickTransfer >= .65 ? `Synced to ${flickTargetSpec.shortLabel} · WireGuard ${tvSyncLatencyMs} ms` : "S-Pen circled · Voice note pinned"
+													}),
+													!film ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														className: "pi-flick-now-btn",
+														"data-testid": "artifact-flick-btn",
+														onClick: (e) => {
+															e.stopPropagation();
+															triggerFlickTransfer(poseLayout.facingSurfaceId ?? "tv", true);
+														},
+														children: "Flick ↑"
+													}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+														className: "pi-sparkle-wave",
+														"aria-hidden": true,
+														children: [
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: 9 } }),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: 17 } }),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: 12 } }),
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: 7 } })
+														]
+													})
 												]
 											})
-										]
-									})
+										})
+									]
 								})
 							]
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-						className: `pi-island${!film && cam.zoom < .85 ? " is-clickable" : ""}`,
+						className: `pi-island pi-pose-island${!film && cam.zoom < .85 ? " is-clickable" : ""}${posTv.facing ? " is-facing" : ""}`,
+						"data-island": "tv",
+						"data-testid": "island-tv",
+						"data-received": tvReceived ? "1" : "0",
+						onClick: () => {
+							if (!film && cam.zoom < .85) flyToIsland("tv");
+						},
+						style: {
+							left: posTv.x - posTv.w / 2,
+							top: posTv.y - posTv.h / 2,
+							width: posTv.w,
+							height: posTv.h
+						},
+						children: [
+							showIslandTags && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: `pi-island-tag${posTv.facing ? " is-facing" : ""}`,
+								style: { transform: `scale(${tagScale.toFixed(2)})` },
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: {
+									background: "#38bdf8",
+									boxShadow: "0 0 10px #38bdf8"
+								} }), showPoseCompassArc && posTv.facing ? "z0live-tv :8793 · Radial Atlas" : `${formatBearingDeg(posTv.relDeg)} ${bearingArrow(posTv.relDeg)} 85" Samsung TV · 2.4m`]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "pi-tv-backlight",
+								"aria-hidden": true,
+								style: { opacity: (.48 + .52 * tvReveal).toFixed(3) }
+							}),
+							flickTarget === "tv" && flickTransfer >= .64 && flickTransfer < .99 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "pi-tv-shockwave",
+								"aria-hidden": true,
+								style: {
+									opacity: ((1 - flickArrive) * .95).toFixed(3),
+									transform: `scale(${(.55 + flickArrive * .72).toFixed(3)})`
+								}
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: `pi-tv-frame${tvReceived ? " is-received" : ""}`,
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+									className: "pi-tv-topbar",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "pi-tv-brand",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {
+												className: `pi-tv-led${tvReceived ? " is-synced" : ""}`,
+												"aria-hidden": true
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "pi-tv-kicker",
+												children: "z0live-tv · radial-atlas"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "pi-tv-sep",
+												children: "·"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "pi-tv-meta",
+												children: [
+													"85\" TV · ",
+													formatBearingDeg(posTv.relDeg),
+													" · 2.4 m"
+												]
+											})
+										]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "pi-tv-badges",
+										children: [tvReceived && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "pi-tv-sync-pill",
+											"data-testid": "tv-synced-pill",
+											children: [
+												"Synced from S25 Ultra · ",
+												tvSyncLatencyMs,
+												" ms"
+											]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "pi-tv-mode-pill",
+											"data-testid": "tv-standin-pill",
+											children: tvIsLive ? "Live :8793" : "Stand-in"
+										})]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "pi-tv-screen",
+									children: [tvReveal < .98 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "pi-tv-ambient",
+										style: {
+											opacity: (1 - tvReveal).toFixed(3),
+											transform: `scale(${(1 - .04 * tvReveal).toFixed(3)})`
+										},
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+											className: "pi-tv-radar-svg",
+											viewBox: "0 0 640 330",
+											"aria-hidden": true,
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("defs", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("radialGradient", {
+													id: "pi-tv-core",
+													cx: "50%",
+													cy: "50%",
+													r: "50%",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+															offset: "0%",
+															stopColor: "#38bdf8",
+															stopOpacity: "0.28"
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+															offset: "55%",
+															stopColor: "#9b60ff",
+															stopOpacity: "0.10"
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+															offset: "100%",
+															stopColor: "#070a14",
+															stopOpacity: "0"
+														})
+													]
+												}) }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+													cx: "320",
+													cy: "165",
+													r: "145",
+													fill: "url(#pi-tv-core)"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+													cx: "320",
+													cy: "165",
+													r: "56",
+													fill: "none",
+													stroke: "rgba(142,228,255,0.28)",
+													strokeWidth: "1.2"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+													cx: "320",
+													cy: "165",
+													r: "102",
+													fill: "none",
+													stroke: "rgba(142,228,255,0.2)",
+													strokeWidth: "1.2",
+													strokeDasharray: "6 8"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+													cx: "320",
+													cy: "165",
+													r: "144",
+													fill: "none",
+													stroke: "rgba(164,139,255,0.16)",
+													strokeWidth: "1",
+													strokeDasharray: "3 10"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+													cx: "320",
+													cy: "165",
+													r: "9",
+													fill: "#8ee4ff"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+													cx: "422",
+													cy: "165",
+													r: "5",
+													fill: "#ff9e7a"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+													cx: "238",
+													cy: "112",
+													r: "5",
+													fill: "#7fe8c8"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+													cx: "256",
+													cy: "236",
+													r: "4.5",
+													fill: "#a48bff"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+													cx: "384",
+													cy: "96",
+													r: "4.5",
+													fill: "#38bdf8"
+												})
+											]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "pi-tv-ambient-copy",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "pi-tv-ambient-kicker",
+													children: "RADIAL ATLAS · PORT :8793"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "pi-tv-ambient-title",
+													children: "Connected Spatial Wall Surface"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "pi-tv-ambient-sub",
+													children: "Listening for flick handoff from Galaxy S25 Ultra · WireGuard Loro CRDT"
+												})
+											]
+										})]
+									}), tvReveal > .02 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "pi-tv-artifact",
+										"data-testid": "tv-received-artifact",
+										style: {
+											opacity: tvReveal.toFixed(3),
+											transform: `scale(${(.92 + .08 * tvReveal).toFixed(3)})`
+										},
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "pi-tv-art-left",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnnotatedPr89Preview, {
+												ovalD: inkPaths.ovalD,
+												calloutD: inkPaths.calloutD,
+												userInk,
+												activeStroke,
+												annotationProgress,
+												svgIdPrefix: "pi-tv-art",
+												compact: true
+											})
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "pi-tv-art-right",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "pi-tv-art-tags",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "pi-glass-pill is-coral",
+														children: "PR #89 · Annotated"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "pi-glass-pill",
+														children: "ripple.artifact/v1"
+													})]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+													className: "pi-tv-art-title",
+													children: "Safe-Area Inset + Display-0 Guard"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "pi-tv-diff",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+															className: "pi-tv-diff-head",
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "canvas/src/desk/feed.css" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "kvnloo/ripple" })]
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+															className: "pi-art-diff-line is-del",
+															children: "− paddingBottom: 0px;"
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+															className: "pi-art-diff-line is-add",
+															children: "+ paddingBottom: env(safe-area-inset-bottom);"
+														}),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+															className: "pi-art-diff-line is-add",
+															children: "+ minHeight: calc(54px + 24px);"
+														})
+													]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "pi-tv-verify-box",
+													"data-testid": "tv-display2-verified",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {
+														className: "pi-tv-verify-dot",
+														"aria-hidden": true
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														className: "pi-tv-verify-title",
+														children: "Display 2 · UIAutomator2 Verified"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														className: "pi-tv-verify-sub",
+														children: "0px overflow · Display 0 untouched · 14/14 checks green"
+													})] })]
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "pi-tv-transcript",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "pi-tv-tr-tag",
+														children: "VOICE"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+														"“",
+														ARTIFACT_VOICE_PIN_COPY,
+														"”"
+													] })]
+												})
+											]
+										})]
+									})]
+								})]
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+						className: `pi-island pi-pose-island${!film && cam.zoom < .85 ? " is-clickable" : ""}${posOrbitals.facing ? " is-facing" : ""}`,
 						"data-island": "orbitals",
 						"data-testid": "island-orbitals",
 						onClick: () => {
 							if (!film && cam.zoom < .85) flyToIsland("orbitals");
 						},
 						style: {
-							left: 345,
-							top: -422,
-							width: 390,
-							height: 844
+							left: posOrbitals.x - posOrbitals.w / 2,
+							top: posOrbitals.y - posOrbitals.h / 2,
+							width: posOrbitals.w,
+							height: posOrbitals.h
 						},
 						children: [showIslandTags && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "pi-island-tag",
+							className: `pi-island-tag${posOrbitals.facing ? " is-facing" : ""}`,
 							style: { transform: `scale(${tagScale.toFixed(2)})` },
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: {
-								background: "#8ee4ff",
-								boxShadow: "0 0 10px #8ee4ff"
-							} }), "Orbitals · WebGL"]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: {
+									background: "#8ee4ff",
+									boxShadow: "0 0 10px #8ee4ff"
+								} }),
+								formatBearingDeg(posOrbitals.relDeg),
+								" ",
+								bearingArrow(posOrbitals.relDeg),
+								" Orbitals"
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							ref: orbitalsIslandRef,
 							className: `pi-orbitals-island${isOrbitalsFullbleed ? " is-fullbleed" : ""}`,
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							"data-orbitals-mode": orbitalsRingMode,
+							"data-orbitals-state": orbitalsSummary.callState,
+							"data-orbitals-dissent": orbitalsSummary.dissentLaneId ?? "",
+							"data-orbitals-settled": orbitalsSummary.hasChangedCard ? "1" : "0",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+								className: "pi-orb-halo-svg",
+								viewBox: "-140 -140 280 280",
+								style: { top: `${orbCenterY.toFixed(1)}px` },
+								"aria-hidden": true,
+								"data-testid": "orbitals-halo-svg",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("defs", { children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
+											id: "pi-orb-cyan-arc",
+											x1: "0%",
+											y1: "0%",
+											x2: "100%",
+											y2: "100%",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+													offset: "0%",
+													stopColor: "#8ee4ff",
+													stopOpacity: "0.92"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+													offset: "55%",
+													stopColor: "#9b60ff",
+													stopOpacity: "0.52"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+													offset: "100%",
+													stopColor: "#5bb8d4",
+													stopOpacity: "0"
+												})
+											]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
+											id: "pi-orb-rose-arc",
+											x1: "0%",
+											y1: "0%",
+											x2: "100%",
+											y2: "100%",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+													offset: "0%",
+													stopColor: "#ff6b8f",
+													stopOpacity: "0.95"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+													offset: "60%",
+													stopColor: "#cc4466",
+													stopOpacity: "0.55"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+													offset: "100%",
+													stopColor: "#cc4466",
+													stopOpacity: "0"
+												})
+											]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
+											id: "pi-orb-emerald-arc",
+											x1: "0%",
+											y1: "0%",
+											x2: "100%",
+											y2: "100%",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+													offset: "0%",
+													stopColor: "#4ade80",
+													stopOpacity: "0.95"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+													offset: "60%",
+													stopColor: "#22c55e",
+													stopOpacity: "0.5"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+													offset: "100%",
+													stopColor: "#22c55e",
+													stopOpacity: "0"
+												})
+											]
+										})
+									] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+										cx: "0",
+										cy: "0",
+										r: "102",
+										fill: "none",
+										stroke: orbitalsRingMode === "verified" ? "rgba(34, 197, 94, 0.34)" : orbitalsRingMode === "dissent" ? "rgba(204, 68, 102, 0.34)" : "rgba(91, 184, 212, 0.28)",
+										strokeWidth: "1.2",
+										strokeDasharray: "3 7"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+										cx: "0",
+										cy: "0",
+										r: "82",
+										fill: "none",
+										stroke: orbitalsRingMode === "verified" ? "rgba(74, 222, 128, 0.5)" : orbitalsRingMode === "dissent" ? "rgba(255, 107, 143, 0.45)" : "rgba(155, 96, 255, 0.36)",
+										strokeWidth: "1.4"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+										d: "M -76 -48 A 90 90 0 0 1 82 -36",
+										fill: "none",
+										stroke: orbitalsRingMode === "verified" ? "url(#pi-orb-emerald-arc)" : orbitalsRingMode === "dissent" ? "url(#pi-orb-rose-arc)" : "url(#pi-orb-cyan-arc)",
+										strokeWidth: "2.6",
+										strokeLinecap: "round"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+										d: "M 80 42 A 90 90 0 0 1 -78 46",
+										fill: "none",
+										stroke: orbitalsSummary.hasChangedCard ? "url(#pi-orb-emerald-arc)" : "url(#pi-orb-cyan-arc)",
+										strokeWidth: "2.2",
+										strokeLinecap: "round",
+										opacity: "0.85"
+									}),
+									orbitalsRingMode === "dissent" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("g", {
+										className: "pi-orb-council-lattice",
+										"data-testid": "orbitals-dissent-ring",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("polygon", {
+												points: "0,-96 83,48 -83,48",
+												fill: "rgba(204, 68, 102, 0.06)",
+												stroke: "rgba(255, 138, 166, 0.46)",
+												strokeWidth: "1.35",
+												strokeDasharray: "5 5"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+												cx: "0",
+												cy: "0",
+												r: "93",
+												fill: "none",
+												stroke: "#cc4466",
+												strokeWidth: "2",
+												strokeOpacity: "0.65"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+												cx: "0",
+												cy: "-96",
+												r: "4.2",
+												fill: "#ff8aa6"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+												cx: "83",
+												cy: "48",
+												r: "3.6",
+												fill: "#8ee4ff"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+												cx: "-83",
+												cy: "48",
+												r: "3.6",
+												fill: "#a48bff"
+											})
+										]
+									}),
+									(orbitalsRingMode === "verified" || orbitalsSummary.hasChangedCard) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+										cx: "0",
+										cy: "0",
+										r: "112",
+										fill: "none",
+										stroke: "#22c55e",
+										strokeWidth: orbitalsRingMode === "verified" ? "2.4" : "1.7",
+										strokeDasharray: orbitalsRingMode === "verified" ? void 0 : "16 10",
+										strokeOpacity: orbitalsRingMode === "verified" ? "0.78" : "0.62",
+										"data-testid": "orbitals-confirm-ring"
+									})
+								]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 								ref: orbitalsHostRef,
 								className: "pi-orbitals-host",
 								"data-testid": "infinity-orbitals-host"
-							})
+							})]
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-						className: `pi-island${!film && cam.zoom < .85 ? " is-clickable" : ""}`,
-						"data-island": "ink",
-						"data-testid": "island-ink",
-						onClick: () => {
-							if (!film && cam.zoom < .85) flyToIsland("ink");
-						},
-						style: {
-							left: 865,
-							top: 330,
-							width: 390,
-							height: 700
-						},
-						children: [showIslandTags && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "pi-island-tag",
-							style: { transform: `scale(${tagScale.toFixed(2)})` },
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: {
-								background: "#ff713e",
-								boxShadow: "0 0 10px #ff713e"
-							} }), "S-Pen Ink"]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "pi-glass-panel pi-ink-studio",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "pi-ink-head",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "pi-glass-kicker",
-										children: "S-Pen · perfect-freehand"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-										className: "pi-glass-title",
-										children: "Circle & Route Intent"
-									})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "pi-glass-pill is-coral",
-										children: "Display 2"
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "pi-ink-canvas-wrap",
-									"data-ink-surface": true,
-									"data-testid": "infinity-ink-surface",
-									onPointerDown: onInkDown,
-									onPointerMove: onInkMove,
-									onPointerUp: onInkUp,
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-										className: "pi-ink-taku-card",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "pi-pearl-row",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "pi-tag-pill is-coral",
-													children: "PR #89 · Mobile Feed"
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "pi-tag-pill is-green",
-													children: "14/14 Green"
-												})]
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-												className: "pi-card-h",
-												children: "Safe-Area Padding & Display-0 Guard"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "pi-card-p",
-												children: "Circle any element with S-Pen to dispatch an isolated UIAutomator2 verification run without touching Display 0."
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "pi-ink-card-spec",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													style: { whiteSpace: "nowrap" },
-													children: "390×844 bottom inset"
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "pi-tag-pill is-blue",
-													style: {
-														whiteSpace: "nowrap",
-														flex: "none"
-													},
-													children: "Display 2"
-												})]
-											})
-										]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-										className: "pi-ink-overlay",
-										viewBox: "0 0 354 368",
-										preserveAspectRatio: "none",
-										"aria-label": "S-Pen strokes",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("defs", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("filter", {
-												id: "pi-coral-glow",
-												x: "-30%",
-												y: "-30%",
-												width: "160%",
-												height: "160%",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("feDropShadow", {
-													dx: "0",
-													dy: "0",
-													stdDeviation: "4.5",
-													floodColor: "#ff713e",
-													floodOpacity: "0.85"
-												})
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("filter", {
-												id: "pi-blue-glow",
-												x: "-30%",
-												y: "-30%",
-												width: "160%",
-												height: "160%",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("feDropShadow", {
-													dx: "0",
-													dy: "0",
-													stdDeviation: "3.8",
-													floodColor: "#38bdf8",
-													floodOpacity: "0.85"
-												})
-											})] }),
-											inkPaths.ovalD && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-												d: inkPaths.ovalD,
-												fill: "#ff713e",
-												fillOpacity: .94,
-												filter: "url(#pi-coral-glow)"
-											}),
-											inkPaths.underD && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-												d: inkPaths.underD,
-												fill: "#38bdf8",
-												fillOpacity: .95,
-												filter: "url(#pi-blue-glow)"
-											}),
-											userInk.map((s) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-												d: strokePath(s.points, 6),
-												fill: "#ff713e",
-												fillOpacity: .92,
-												filter: "url(#pi-coral-glow)"
-											}, s.id)),
-											activeStroke && activeStroke.length >= 2 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-												d: strokePath(activeStroke, 6),
-												fill: "#ff713e",
-												fillOpacity: .92,
-												filter: "url(#pi-coral-glow)"
-											})
-										]
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "pi-ink-receipts",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "pi-receipt-pill",
-										style: {
-											opacity: clamp01((inkProgress - .15) / .35),
-											transform: `translateY(${((1 - clamp01((inkProgress - .15) / .35)) * 10).toFixed(1)}px)`
-										},
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "pi-receipt-left",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "pi-receipt-idx",
-												children: "#1"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "pi-receipt-text",
-												children: "S-Pen coral lasso · 30 pts"
-											})]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "pi-receipt-schema",
-											children: "ripple.review/v1"
-										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "pi-receipt-pill",
-										style: {
-											opacity: clamp01((inkProgress - .55) / .35),
-											transform: `translateY(${((1 - clamp01((inkProgress - .55) / .35)) * 10).toFixed(1)}px)`
-										},
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "pi-receipt-left",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "pi-receipt-idx is-cyan",
-												children: "#2"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "pi-receipt-text",
-												children: "route → Display 2 · UIA2"
-											})]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "pi-receipt-schema",
-											children: "ripple.review/v1"
-										})]
-									})]
-								})
-							]
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-						className: `pi-island${!film && cam.zoom < .85 ? " is-clickable" : ""}`,
+						className: `pi-island pi-pose-island${!film && cam.zoom < .85 ? " is-clickable" : ""}${posScreens.facing ? " is-facing" : ""}`,
 						"data-island": "screens",
 						"data-testid": "island-screens",
 						onClick: () => {
 							if (!film && cam.zoom < .85) flyToIsland("screens");
 						},
 						style: {
-							left: -60,
-							top: -1160,
-							width: 640,
-							height: 680
+							left: posScreens.x - posScreens.w / 2,
+							top: posScreens.y - posScreens.h / 2,
+							width: posScreens.w,
+							height: posScreens.h
 						},
 						children: [showIslandTags && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "pi-island-tag",
+							className: `pi-island-tag${posScreens.facing ? " is-facing" : ""}`,
 							style: { transform: `scale(${tagScale.toFixed(2)})` },
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: {
-								background: "#7fe8c8",
-								boxShadow: "0 0 10px #7fe8c8"
-							} }), "6× Virtual Phone Screens"]
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: {
+									background: "#7fe8c8",
+									boxShadow: "0 0 10px #7fe8c8"
+								} }),
+								formatBearingDeg(posScreens.relDeg),
+								" ",
+								bearingArrow(posScreens.relDeg),
+								" 6× Screens"
+							]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "pi-glass-panel pi-screens-panel",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -40967,25 +42202,31 @@ function TakuPhoneInfinity({ film = false }) {
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-						className: `pi-island${!film && cam.zoom < .85 ? " is-clickable" : ""}`,
+						className: `pi-island pi-pose-island${!film && cam.zoom < .85 ? " is-clickable" : ""}${posElements.facing ? " is-facing" : ""}`,
 						"data-island": "elements",
 						"data-testid": "island-elements",
 						onClick: () => {
 							if (!film && cam.zoom < .85) flyToIsland("elements");
 						},
 						style: {
-							left: -900,
-							top: 280,
-							width: 560,
-							height: 640
+							left: posElements.x - posElements.w / 2,
+							top: posElements.y - posElements.h / 2,
+							width: posElements.w,
+							height: posElements.h
 						},
 						children: [showIslandTags && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "pi-island-tag",
+							className: `pi-island-tag is-align-right${posElements.facing ? " is-facing" : ""}`,
 							style: { transform: `scale(${tagScale.toFixed(2)})` },
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: {
-								background: "#a48bff",
-								boxShadow: "0 0 10px #a48bff"
-							} }), "Elements · 15 AODL"]
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: {
+									background: "#a48bff",
+									boxShadow: "0 0 10px #a48bff"
+								} }),
+								formatBearingDeg(posElements.relDeg),
+								" ",
+								bearingArrow(posElements.relDeg),
+								" Elements"
+							]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "pi-glass-panel pi-elements-panel",
 							children: [
@@ -41050,38 +42291,48 @@ function TakuPhoneInfinity({ film = false }) {
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-						className: `pi-island${!film && cam.zoom < .85 ? " is-clickable" : ""}`,
-						"data-island": "tailnet",
-						"data-testid": "island-tailnet",
+						className: `pi-island pi-pose-island${!film && cam.zoom < .85 ? " is-clickable" : ""}${posTablet.facing ? " is-facing" : ""}`,
+						"data-island": "tablet",
+						"data-testid": "island-tablet",
 						onClick: () => {
-							if (!film && cam.zoom < .85) flyToIsland("tailnet");
+							if (!film && cam.zoom < .85) flyToIsland("tablet");
 						},
 						style: {
-							left: -910,
-							top: -550,
-							width: 540,
-							height: 620
+							left: posTablet.x - posTablet.w / 2,
+							top: posTablet.y - posTablet.h / 2,
+							width: posTablet.w,
+							height: posTablet.h
 						},
 						children: [showIslandTags && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "pi-island-tag",
+							className: `pi-island-tag is-align-right${posTablet.facing ? " is-facing" : ""}`,
 							style: { transform: `scale(${tagScale.toFixed(2)})` },
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: {
-								background: "#35c9c1",
-								boxShadow: "0 0 10px #35c9c1"
-							} }), "Tailnet Mesh"]
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: {
+									background: "#35c9c1",
+									boxShadow: "0 0 10px #35c9c1"
+								} }),
+								formatBearingDeg(posTablet.relDeg),
+								" ",
+								bearingArrow(posTablet.relDeg),
+								" Lenovo Tab"
+							]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "pi-glass-panel pi-tailnet-panel",
+							className: `pi-glass-panel pi-tailnet-panel${tabletReceived ? " is-received-panel" : ""}`,
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "pi-pearl-row",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "pi-glass-kicker",
-									children: "Encrypted WireGuard · Loro CRDT"
+									children: [
+										"Lenovo Tab TB350FU · ",
+										formatBearingDeg(posTablet.relDeg),
+										" · 0.7 m"
+									]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 									className: "pi-glass-title",
-									children: "One Surface Across Every Screen"
+									children: "Desk Surface & Tailnet Mesh"
 								})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 									className: "pi-glass-pill is-emerald",
-									children: "P2P Mesh"
+									children: tabletReceived ? "Synced · 18 ms" : "WireGuard"
 								})]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "pi-mesh-stage",
@@ -41158,19 +42409,39 @@ function TakuPhoneInfinity({ film = false }) {
 													className: "pi-pearl-row",
 													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 														className: "pi-device-name",
-														children: "Galaxy S25 Ultra"
+														children: "Lenovo Tab TB350FU"
 													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 														className: "pi-glass-pill is-emerald",
-														children: "Active Hub"
+														children: "Ripple Desk + S-Pen"
 													})]
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 													className: "pi-device-role",
-													children: "Taku OS · Display 0 + Virtual 2..7 · LFM3 NPU"
+													children: "Desk Surface · −18° Elevation · Loro CRDT"
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 													className: "pi-device-note",
-													children: "Primary handset running TypeSafe Jev and isolated virtual monitors."
+													children: "Tabletop tiling review surface for PR #89 triage & freehand S-Pen ink."
+												})
+											]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+											className: "pi-device-tile",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "pi-pearl-row",
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "pi-device-name",
+														children: "Galaxy S25 Ultra"
+													})
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "pi-device-role",
+													children: "Active Hub · Display 0 + 2..7"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "pi-device-note",
+													children: "Primary handset running TypeSafe Jev & IMU pose tracking."
 												})
 											]
 										}),
@@ -41186,7 +42457,7 @@ function TakuPhoneInfinity({ film = false }) {
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 													className: "pi-device-role",
-													children: "z0live-tv + radial-atlas"
+													children: "z0live-tv · :8793"
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 													className: "pi-device-note",
@@ -41201,27 +42472,7 @@ function TakuPhoneInfinity({ film = false }) {
 													className: "pi-pearl-row",
 													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 														className: "pi-device-name",
-														children: "Lenovo Tab TB350FU"
-													})
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "pi-device-role",
-													children: "Ripple Desk + S-Pen"
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "pi-device-note",
-													children: "Tabletop tiling review surface for PR triage & freehand ink."
-												})
-											]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-											className: "pi-device-tile",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "pi-pearl-row",
-													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-														className: "pi-device-name",
-														children: "Oura 4 / WHOOP 5.0 MG"
+														children: "Oura 4 / WHOOP 5.0"
 													})
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -41230,7 +42481,7 @@ function TakuPhoneInfinity({ film = false }) {
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 													className: "pi-device-note",
-													children: "Streams recovery & HRV straight into Morning Brief pacing."
+													children: "Streams recovery & HRV into Morning Brief pacing."
 												})
 											]
 										}),
@@ -41246,11 +42497,11 @@ function TakuPhoneInfinity({ film = false }) {
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 													className: "pi-device-role",
-													children: "groot JEPA · Zero Cloud Hop"
+													children: "groot JEPA · Zero Hop"
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 													className: "pi-device-note",
-													children: "Deterministic encrypted peer sync — zero private IPs exposed."
+													children: "Deterministic encrypted peer sync — zero private IPs."
 												})
 											]
 										}),
@@ -41282,6 +42533,136 @@ function TakuPhoneInfinity({ film = false }) {
 							})]
 						})]
 					}),
+					showFlyingCard && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+						className: "pi-world-svg is-front",
+						viewBox: "-2400 -2200 4800 4400",
+						"aria-hidden": true,
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("defs", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
+								id: "pi-flick-beam-grad",
+								gradientUnits: "userSpaceOnUse",
+								x1: flightStart.x,
+								y1: flightStart.y,
+								x2: flyingX,
+								y2: flyingY,
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+										offset: "0%",
+										stopColor: "#ff5a1f",
+										stopOpacity: "0.1"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+										offset: "50%",
+										stopColor: "#ff5a1f",
+										stopOpacity: "0.88"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+										offset: "100%",
+										stopColor: "#8ee4ff",
+										stopOpacity: "1"
+									})
+								]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("filter", {
+								id: "pi-flick-glow",
+								x: "-60%",
+								y: "-60%",
+								width: "220%",
+								height: "220%",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("feGaussianBlur", {
+									stdDeviation: "14",
+									result: "blur"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("feMerge", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("feMergeNode", { in: "blur" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("feMergeNode", { in: "SourceGraphic" })] })]
+							})] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
+								x1: flightStart.x,
+								y1: flightStart.y,
+								x2: flightEnd.x,
+								y2: flightEnd.y,
+								stroke: "rgba(142, 228, 255, 0.34)",
+								strokeWidth: "4",
+								strokeDasharray: "10 12"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
+								x1: flightStart.x,
+								y1: flightStart.y,
+								x2: flyingX,
+								y2: flyingY,
+								stroke: "url(#pi-flick-beam-grad)",
+								strokeWidth: "16",
+								strokeLinecap: "round",
+								filter: "url(#pi-flick-glow)",
+								opacity: flyingCardOpacity.toFixed(3)
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
+								x1: flightStart.x,
+								y1: flightStart.y,
+								x2: flyingX,
+								y2: flyingY,
+								stroke: "#ffffff",
+								strokeWidth: "4",
+								strokeLinecap: "round",
+								opacity: (flyingCardOpacity * .85).toFixed(3)
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+								cx: flightStart.x,
+								cy: flightStart.y,
+								r: "14",
+								fill: "#ff5a1f",
+								opacity: "0.85"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+								cx: flightStart.x,
+								cy: flightStart.y,
+								r: 20 + flickFlight * 34,
+								fill: "none",
+								stroke: "#ff5a1f",
+								strokeWidth: "3",
+								opacity: ((1 - flickFlight) * .7).toFixed(2)
+							})
+						]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "pi-flying-card",
+						"data-testid": "flick-flying-card",
+						style: {
+							left: flyingX,
+							top: flyingY,
+							opacity: flyingCardOpacity.toFixed(3),
+							transform: `translate(-50%, -50%) scale(${flyingScale.toFixed(3)})`
+						},
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "pi-flying-card-head",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "pi-flying-badge",
+									children: "PR #89 · S-PEN + VOICE"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "pi-flying-arrow",
+									children: ["↑ ", flickTarget === "tv" ? "85\" TV" : flickTargetSpec.shortLabel]
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "pi-flying-preview",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnnotatedPr89Preview, {
+									ovalD: inkPaths.ovalD,
+									calloutD: inkPaths.calloutD,
+									userInk,
+									activeStroke,
+									annotationProgress,
+									svgIdPrefix: "pi-fly-art",
+									compact: true
+								})
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "pi-flying-crdt-pill",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {}),
+									"WireGuard Loro CRDT · ",
+									tvSyncLatencyMs,
+									" ms"
+								]
+							})
+						]
+					})] }),
 					activeArc && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
 						className: "pi-world-svg is-front",
 						viewBox: "-2400 -2200 4800 4400",
@@ -41394,11 +42775,73 @@ function TakuPhoneInfinity({ film = false }) {
 					"aria-hidden": true
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: navArc.label })]
 			}),
+			!film && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "pi-pose-pill",
+				"data-pose-ui": "1",
+				"data-testid": "pose-compass-pill",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "pi-pose-pill-top",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						className: "pi-pose-facing",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { className: "pi-pose-dot" }), poseLayout.facingLabel]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: `pi-pose-imu-btn${imuEnabled ? " is-on" : ""}`,
+						onClick: () => void toggleImu(),
+						children: imuEnabled ? "IMU On" : "IMU"
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "pi-pose-controls",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							className: `pi-pose-snap${Math.abs(pose.headingDeg + 78) < 12 ? " is-active" : ""}`,
+							onClick: () => setPose((p) => ({
+								...p,
+								headingDeg: -78
+							})),
+							children: "Tab −78°"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "range",
+							min: -90,
+							max: 90,
+							step: 1,
+							value: Math.round(pose.headingDeg),
+							"aria-label": "User compass heading",
+							className: "pi-pose-slider",
+							onChange: (e) => setPose((p) => ({
+								...p,
+								headingDeg: Number(e.target.value)
+							}))
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							className: `pi-pose-snap${Math.abs(pose.headingDeg) < 12 ? " is-active" : ""}`,
+							onClick: () => setPose((p) => ({
+								...p,
+								headingDeg: 0
+							})),
+							children: "TV 0°"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							className: `pi-pose-snap${Math.abs(pose.headingDeg - 78) < 12 ? " is-active" : ""}`,
+							onClick: () => setPose((p) => ({
+								...p,
+								headingDeg: 78
+							})),
+							children: "Orb +78°"
+						})
+					]
+				})]
+			}),
 			!film && !activeArc && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
 				className: "pi-quickbar",
 				"aria-label": "Infinite phone islands",
 				children: [INFINITY_ISLANDS.map((isl) => {
-					const active = Math.hypot(cam.x - isl.x, cam.y - isl.y) < 160 && cam.zoom > .45;
+					const p = poseLayout.positions[isl.id];
+					const active = Math.hypot(cam.x - p.x, cam.y - p.y) < 160 && cam.zoom > .45;
 					return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						className: `pi-quickbtn${active ? " is-active" : ""}`,
@@ -41411,9 +42854,9 @@ function TakuPhoneInfinity({ film = false }) {
 					onClick: () => {
 						if (flightRafRef.current) cancelAnimationFrame(flightRafRef.current);
 						const next = {
-							x: 180,
-							y: -40,
-							zoom: .25
+							x: 0,
+							y: -120,
+							zoom: .3
 						};
 						camRef.current = next;
 						setCam(next);
@@ -41423,11 +42866,15 @@ function TakuPhoneInfinity({ film = false }) {
 					children: "∞"
 				})]
 			}),
-			cam.zoom < .45 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "pi-infinity-brand",
+			cam.zoom < .48 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: `pi-infinity-brand${!film ? " is-below-pose" : ""}`,
 				"data-testid": "infinity-brand-pill",
 				"aria-hidden": true,
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RippleTakuLockup, { variant: "glass" })
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RippleTakuLockup, { variant: "glass" }), film && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "pi-infinity-pose-sub",
+					"data-testid": "infinity-facing-label",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {}), poseLayout.facingLabel]
+				})]
 			}),
 			endCard > .005 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "pi-endcard",
@@ -41455,7 +42902,7 @@ function TakuPhoneInfinity({ film = false }) {
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 							className: "pi-endcard-sub",
-							children: "Five BYO models orbiting. Six virtual phone screens. One calm card back in your Feed."
+							children: "One connected spatial surface. Circle, talk, flick straight to your 85\" TV — one calm card back in your Feed."
 						})
 					]
 				})

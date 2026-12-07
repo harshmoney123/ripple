@@ -29,6 +29,15 @@ import {
   PERIPHERAL_ISLANDS,
 } from "./takuPhoneInfinity";
 import {
+  buildVoiceArtifactPayload,
+  computePoseLayout,
+  CONNECTED_SURFACES,
+  dispatchArtifactToTv,
+  normalizeDeg,
+  resolveFlickTarget,
+  resolveTvBase,
+} from "./takuSpatialSurface";
+import {
   fetchMirrorSlot,
   MIRROR_SLOTS,
   mirrorStatusUrl,
@@ -282,13 +291,23 @@ describe("TakuPhoneInfinity 5-model Orbitals & spatial world geometry", () => {
     expect(sFive.activeModelCount).toBe(5);
     expect(sFive.hasCouncil).toBe(false);
 
-    // At changed beat, Council has joined alongside the 5 models and bridge card is CHANGED
+    // At changed beat, Council has joined alongside the 5 models, Opus is flagged as dissent lane, and bridge card is CHANGED
     const sChanged = describePhoneOrbitalsAt(TAKU_PHONE_ORBITALS_MOMENTS.changed);
     expect(sChanged.activeModelCount).toBe(5);
     expect(sChanged.hasCouncil).toBe(true);
+    expect(sChanged.dissentLaneId).toBe("large-opus");
+    expect(sChanged.hasChangedCard).toBe(true);
     const bridge = sChanged.cards.find((c) => c.id === "bridge");
     expect(bridge?.kind).toBe("changed");
-    expect(bridge?.text).toContain("DISPLAY_0_GUARDED");
+    expect(bridge?.text).toBe("Council settled · DISPLAY_0_GUARDED");
+
+    const viewChanged = takuPhoneOrbitalsScenario.viewAt(TAKU_PHONE_ORBITALS_MOMENTS.changed);
+    expect(viewChanged.call.heard).toBe(
+      "Circle that inset, ask 5 models if the bridge is safe, and fix it in the background.",
+    );
+    expect(viewChanged.call.said).toBe(
+      "Five models are orbiting now. Hold on — Opus caught a Display 0 edge case. Council settled it fail-closed.",
+    );
 
     // At needsYou beat, NEEDS YOU card is pinned on top alongside rose CHANGED card and capped at 3 cards (zero overlap with Helper Lanes)
     const sNeeds = describePhoneOrbitalsAt(TAKU_PHONE_ORBITALS_MOMENTS.needsYou);
@@ -309,20 +328,22 @@ describe("TakuPhoneInfinity 5-model Orbitals & spatial world geometry", () => {
     expect(html).toContain("DISPLAY_0_GUARDED");
   });
 
-  it("places all 6 hero islands and 12 peripheral overscan islands cleanly without overlap", () => {
+  it("places all 6 pose-aware hero islands (including 85\" TV) and 12 peripheral islands cleanly without overlap", () => {
     expect(INFINITY_ISLANDS.map((i) => [i.id, i.x, i.y, i.w, i.h])).toEqual([
       ["home", 0, 0, 390, 844],
-      ["orbitals", 540, 0, 390, 844],
-      ["ink", 1060, 680, 390, 700],
-      ["screens", 260, -820, 640, 680],
-      ["elements", -620, 600, 560, 640],
-      ["tailnet", -640, -240, 540, 620],
+      ["tv", 0, -780, 680, 410],
+      ["orbitals", 528, -112, 390, 844],
+      ["screens", 528, 754, 640, 680],
+      ["elements", -566, 725, 560, 640],
+      ["tablet", -646, -137, 520, 600],
     ]);
     expect(PERIPHERAL_ISLANDS.length).toBeGreaterThanOrEqual(10);
-    expect(findInfinityIsland("orbitals")?.x).toBe(540);
+    expect(findInfinityIsland("tv")).toMatchObject({ id: "tv", x: 0, y: -780 });
+    expect(findInfinityIsland("orbitals")?.x).toBe(528);
+    expect(findInfinityIsland("tailnet")?.id).toBe("tablet");
     expect(findInfinityIsland("nonexistent")).toBeNull();
 
-    // Verify pairwise non-overlap across every hero & peripheral island
+    // Verify pairwise non-overlap across every hero & peripheral island at headingDeg = 0
     const boxes = [
       ...INFINITY_ISLANDS.map((i) => ({ id: i.id, l: i.x - i.w / 2, r: i.x + i.w / 2, t: i.y - i.h / 2, b: i.y + i.h / 2 })),
       ...PERIPHERAL_ISLANDS.map((p) => ({ id: p.id, l: p.x - p.w / 2, r: p.x + p.w / 2, t: p.y - p.h / 2, b: p.y + p.h / 2 })),
@@ -338,10 +359,109 @@ describe("TakuPhoneInfinity 5-model Orbitals & spatial world geometry", () => {
     }
 
     // Verify Bezier auto-nav trajectory endpoints
-    const arc = computeBezierArc(findInfinityIsland("home")!, findInfinityIsland("screens")!);
+    const arc = computeBezierArc(findInfinityIsland("home")!, findInfinityIsland("tv")!);
     expect(arc.pointAt(0)).toEqual({ x: 0, y: 0 });
-    expect(arc.pointAt(1)).toEqual({ x: 260, y: -820 });
+    expect(arc.pointAt(1)).toEqual({ x: 0, y: -780 });
     expect(arc.pathD.startsWith("M 0.0 0.0 Q ")).toBe(true);
+  });
+
+  it("computes pose-aware room surface topology, flick sector resolution, and z0live-tv handoff cleanly", async () => {
+    expect(CONNECTED_SURFACES.map((s) => s.id)).toEqual(["tv", "orbitals", "screens", "elements", "tablet"]);
+    expect(normalizeDeg(360)).toBe(0);
+    expect(normalizeDeg(-270)).toBe(90);
+
+    // Default heading = 0°: 85" Samsung TV directly at 12 o'clock UP (0, -780)
+    const north = computePoseLayout({ headingDeg: 0 });
+    expect(north.facingSurfaceId).toBe("tv");
+    expect(north.facingLabel).toBe('Facing 85" Samsung TV · 0° · 2.4 m');
+    expect(north.positions.tv).toMatchObject({ x: 0, y: -780, relDeg: 0, facing: true });
+    expect(north.positions.tablet).toMatchObject({ relDeg: -78, facing: false });
+    expect(north.positions.orbitals).toMatchObject({ relDeg: 78, facing: false });
+
+    // Rotating West (-78°) swings Lenovo Tab directly to 12 o'clock UP above the phone!
+    const west = computePoseLayout({ headingDeg: -78 });
+    expect(west.facingSurfaceId).toBe("tablet");
+    expect(west.facingLabel).toBe("Facing Lenovo Tab · 0° · 0.7 m");
+    expect(west.positions.tablet).toMatchObject({ x: 0, y: -660, relDeg: 0, facing: true });
+    expect(west.positions.tv.relDeg).toBe(78);
+
+    // Rotating East (+78°) swings Orbitals directly to 12 o'clock UP
+    const east = computePoseLayout({ headingDeg: 78 });
+    expect(east.facingSurfaceId).toBe("orbitals");
+    expect(east.positions.orbitals).toMatchObject({ x: 0, y: -540, relDeg: 0, facing: true });
+
+    // Free space heading outside ±38° facing cone of any surface
+    const free = computePoseLayout({ headingDeg: 39 });
+    expect(free.facingSurfaceId).toBeNull();
+    expect(free.facingLabel).toContain("Free Space");
+
+    // Flick target resolution relative to user heading
+    expect(resolveFlickTarget(0, -120, { headingDeg: 0 })).toBe("tv");
+    expect(resolveFlickTarget(-100, -20, { headingDeg: 0 })).toBe("tablet");
+    expect(resolveFlickTarget(100, -20, { headingDeg: 0 })).toBe("orbitals");
+    expect(resolveFlickTarget(60, 85, { headingDeg: 0 })).toBe("screens");
+    expect(resolveFlickTarget(-65, 85, { headingDeg: 0 })).toBe("elements");
+    expect(resolveFlickTarget(0, 0, { headingDeg: 0 })).toBeNull();
+
+    // When facing Lenovo Tab (-78°), flicking straight UP targets tablet, flicking RIGHT targets TV!
+    expect(resolveFlickTarget(0, -120, { headingDeg: -78 })).toBe("tablet");
+    expect(resolveFlickTarget(100, -20, { headingDeg: -78 })).toBe("tv");
+
+    // Real z0live-tv :8793 handoff client
+    expect(resolveTvBase("?mode=desk&board=taku&tvBase=http://127.0.0.1:8793/")).toBe("http://127.0.0.1:8793");
+    expect(resolveTvBase("?tvBase=javascript:alert(1)")).toBeNull();
+    expect(resolveTvBase("?board=taku")).toBeNull();
+
+    const payload = buildVoiceArtifactPayload({
+      title: "PR #89 · Display-0 Bridge Guard",
+      summary: "Safe-Area Inset +24px",
+      repo: "kvnloo/ripple",
+      prNumber: 89,
+      inkSvg: '<svg viewBox="0 0 320 220"><path d="M0 0" fill="#FF5A1F"/></svg>',
+      annotations: [{ id: "a1", label: "Fix 24px bottom inset · keep Display 0 clear", x: 0.5, y: 0.82 }],
+      transcript: "Circle that inset, ask 5 models if the bridge is safe, and fix it in the background.",
+      targetSurface: "tv",
+      userPose: { headingDeg: 0, pitchDeg: 0 },
+      timestamp: "2026-12-07T15:45:00.000Z",
+    });
+    expect(payload).toMatchObject({
+      kind: "ripple.artifact/v1",
+      prNumber: 89,
+      repo: "kvnloo/ripple",
+      targetSurface: "tv",
+      userPose: { headingDeg: 0, pitchDeg: 0 },
+      timestamp: "2026-12-07T15:45:00.000Z",
+    });
+
+    // Standalone local-canvas dispatch never throws
+    const offline = await dispatchArtifactToTv(null, payload);
+    expect(offline.mode).toBe("local-canvas");
+    expect(offline.ok).toBe(true);
+    expect(offline.latencyMs).toBeGreaterThan(0);
+
+    // Live dispatch POSTs to <tvBase>/api/voice-artifact
+    let postedUrl = "";
+    let postedBody = "";
+    const okFetcher = (async (url: string | URL | Request, init?: RequestInit) => {
+      postedUrl = String(url);
+      postedBody = String(init?.body ?? "");
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    }) as unknown as typeof fetch;
+    const live = await dispatchArtifactToTv("http://127.0.0.1:8793/", payload, okFetcher);
+    expect(live.mode).toBe("live");
+    expect(live.ok).toBe(true);
+    expect(live.endpoint).toBe("http://127.0.0.1:8793/api/voice-artifact");
+    expect(postedUrl).toBe("http://127.0.0.1:8793/api/voice-artifact");
+    expect(JSON.parse(postedBody)).toMatchObject({ kind: "ripple.artifact/v1", prNumber: 89 });
+
+    // Network failure degrades cleanly to local-canvas without throwing
+    const failFetcher = (async () => {
+      throw new Error("ECONNREFUSED");
+    }) as unknown as typeof fetch;
+    const fallback = await dispatchArtifactToTv("http://127.0.0.1:8793", payload, failFetcher);
+    expect(fallback.mode).toBe("local-canvas");
+    expect(fallback.ok).toBe(false);
+    expect(fallback.error).toContain("ECONNREFUSED");
   });
 
   it("renders authentic Ripple × Taku OS co-brand marks and favicon", () => {
