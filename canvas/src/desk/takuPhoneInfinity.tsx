@@ -1462,7 +1462,11 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
                   >
                     <span className="pi-sparkle-dot" aria-hidden />
                     <span className="pi-sparkle-copy">
-                      {carryBack > 0.5 ? "All checks folded · hold above to merge" : "Tap card to mark up or speak…"}
+                      {holdReveal >= 0.96
+                        ? "Queued cleanly · receipts stay attached"
+                        : carryBack > 0.5
+                          ? "All checks folded · hold above to merge"
+                          : "Tap card to mark up or speak…"}
                     </span>
                     <span className="pi-sparkle-wave" aria-hidden>
                       <i style={{ height: 8 }} />

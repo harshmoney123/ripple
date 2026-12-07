@@ -1,6 +1,6 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-BjbXq08v.js","assets/protocol-CxI9IX4R.js","assets/index-BAzgN1WI.js","assets/index-BR4qiAL9.css"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-BO7zhMBE.js","assets/protocol-CxI9IX4R.js","assets/index-DvN23s8H.js","assets/index-BR4qiAL9.css"])))=>i.map(i=>d[i]);
 import { d as __toESM, l as require_react, o as require_jsx_runtime, s as require_client } from "./protocol-CxI9IX4R.js";
-import { a as parseEnvelope, i as Sequencer, n as initToken, o as strokePath, r as withT, t as __vitePreload } from "./index-BAzgN1WI.js";
+import { a as parseEnvelope, i as Sequencer, n as initToken, o as strokePath, r as withT, t as __vitePreload } from "./index-DvN23s8H.js";
 // node_modules/@kvnloo/canvas-wm/src/types.ts
 /** What a window shows. The renderer owns the mapping from kind to component. */
 var WINDOW_KINDS = [
@@ -37280,7 +37280,7 @@ function TakuWindowBody({ view, slotKey, compact = false }) {
 	}
 }
 // src/desk/windows.tsx
-var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-BjbXq08v.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3])));
+var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-BO7zhMBE.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3])));
 /**
 * What a window shows, by kind. `dzi` draws nothing here: its pixels come from the desk's one tile canvas,
 * which sits under the window chrome. Everything heavy is lazy or attribute-driven: `<video>` is played and
@@ -41003,7 +41003,7 @@ function TakuPhoneInfinity({ film = false }) {
 													}),
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 														className: "pi-sparkle-copy",
-														children: carryBack > .5 ? "All checks folded · hold above to merge" : "Tap card to mark up or speak…"
+														children: holdReveal >= .96 ? "Queued cleanly · receipts stay attached" : carryBack > .5 ? "All checks folded · hold above to merge" : "Tap card to mark up or speak…"
 													}),
 													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 														className: "pi-sparkle-wave",

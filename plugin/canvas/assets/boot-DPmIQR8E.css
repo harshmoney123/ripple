@@ -4317,7 +4317,8 @@ html, body, #root { height: 100%; margin: 0; }
   box-shadow: none !important;
 }
 
-.pi-root .pi-orbitals-host .lk-epoch {
+.pi-root .pi-orbitals-host .lk-epoch,
+.pi-root .pi-orbitals-host .lk-council-chip {
   display: none !important;
 }
 
@@ -4407,10 +4408,24 @@ html, body, #root { height: 100%; margin: 0; }
   padding-top: 6px !important;
 }
 
-/* Never leak vendored collapsed HISTORY sheet or scrim behind film captions */
+/* Never leak vendored collapsed HISTORY sheet or scrim behind film captions; reserve crisp bottom caption lane */
 .pi-root.is-film .pi-orbitals-host .lk-sheet,
 .pi-root.is-film .pi-orbitals-host .lk-scrim {
   display: none !important;
+}
+
+.pi-root.is-film .pi-orbitals-host .lk-phone {
+  gap: 6px !important;
+  padding-top: 8px !important;
+  padding-bottom: 72px !important;
+}
+
+.pi-root.is-film .pi-orbitals-host .lk-cb-card {
+  padding: 6px 10px !important;
+}
+
+.pi-root.is-film .pi-orbitals-host .lk-chip {
+  height: 30px !important;
 }
 
 /* Ephemeral Folded Receipt Rail (`receiptCollapse: 0 -> 1`) */
