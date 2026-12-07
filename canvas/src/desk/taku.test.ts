@@ -283,8 +283,9 @@ describe("TakuPhoneInfinity 5-model Orbitals & spatial world geometry", () => {
     expect(bridge?.kind).toBe("changed");
     expect(bridge?.text).toContain("DISPLAY_0_GUARDED");
 
-    // At needsYou beat, NEEDS YOU card is pinned on top alongside rose CHANGED card
+    // At needsYou beat, NEEDS YOU card is pinned on top alongside rose CHANGED card and capped at 3 cards (zero overlap with Helper Lanes)
     const sNeeds = describePhoneOrbitalsAt(TAKU_PHONE_ORBITALS_MOMENTS.needsYou);
+    expect(sNeeds.cards.length).toBeLessThanOrEqual(3);
     expect(sNeeds.cards[0]?.id).toBe("pad-fix");
     expect(sNeeds.cards[0]?.kind).toBe("needs");
 

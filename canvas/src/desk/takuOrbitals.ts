@@ -723,7 +723,7 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
     moments: { ...TAKU_PHONE_ORBITALS_MOMENTS },
   });
 
-  const timeline = contextTimeline(events, { cap: 4, fadeAfter: 20 });
+  const timeline = contextTimeline(events, { cap: 3, fadeAfter: 20 });
 
   return {
     ...base,
@@ -741,7 +741,7 @@ export const takuPhoneOrbitalsScenario = buildTakuPhoneOrbitalsScenario();
 export function describePhoneOrbitalsAt(t: number) {
   const view = takuPhoneOrbitalsScenario.viewAt(t);
   const ctxState = takuPhoneOrbitalsScenario.timeline.at(t);
-  const board = contextBoard(ctxState, t, { cap: 4 });
+  const board = contextBoard(ctxState, t, { cap: 3 });
   const modelLanes = view.lanes.filter((l) => l.role !== "council");
   return {
     t,
