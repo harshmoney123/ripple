@@ -284,7 +284,7 @@ describe("TakuPhoneInfinity V5 contextual checks & pose-aware spatial geometry",
       "Second opinion",
     ]);
     expect(councilLanes).toHaveLength(1);
-    expect(councilLanes[0]?.label).toBe("Panel");
+    expect(councilLanes[0]?.label).toBe("Cross-check");
 
     // During fan-out, strictly 5 plain-English helpers orbit with zero unrelated cards
     const sFive = describePhoneOrbitalsAt(TAKU_PHONE_ORBITALS_MOMENTS.fiveModels);
@@ -339,17 +339,17 @@ describe("TakuPhoneInfinity V5 contextual checks & pose-aware spatial geometry",
     expect(html).not.toContain("UA 1842");
   });
 
-  it("places all 6 pose-aware surfaces (including sharp 520x420 85\" TV) cleanly with zero peripheral dummy boxes", () => {
+  it("places all 6 pose-aware surfaces (including sharp 440x560 85\" TV) cleanly with zero peripheral dummy boxes", () => {
     expect(INFINITY_ISLANDS.map((i) => [i.id, i.x, i.y, i.w, i.h])).toEqual([
       ["home", 0, 0, 390, 844],
-      ["tv", 0, -760, 520, 420],
+      ["tv", 0, -790, 440, 560],
       ["orbitals", 528, -112, 390, 844],
       ["screens", 528, 754, 580, 560],
       ["elements", -566, 725, 520, 540],
       ["tablet", -636, -135, 440, 480],
     ]);
     expect(PERIPHERAL_ISLANDS).toHaveLength(0);
-    expect(findInfinityIsland("tv")).toMatchObject({ id: "tv", x: 0, y: -760, defaultZoom: 0.72 });
+    expect(findInfinityIsland("tv")).toMatchObject({ id: "tv", x: 0, y: -790, defaultZoom: 0.85 });
     expect(findInfinityIsland("orbitals")?.x).toBe(528);
     expect(findInfinityIsland("tailnet")?.id).toBe("tablet");
     expect(findInfinityIsland("nonexistent")).toBeNull();
@@ -375,7 +375,7 @@ describe("TakuPhoneInfinity V5 contextual checks & pose-aware spatial geometry",
     // Verify Bezier auto-nav trajectory endpoints
     const arc = computeBezierArc(findInfinityIsland("home")!, findInfinityIsland("tv")!);
     expect(arc.pointAt(0)).toEqual({ x: 0, y: 0 });
-    expect(arc.pointAt(1)).toEqual({ x: 0, y: -760 });
+    expect(arc.pointAt(1)).toEqual({ x: 0, y: -790 });
     expect(arc.pathD.startsWith("M 0.0 0.0 Q ")).toBe(true);
   });
 
@@ -384,11 +384,11 @@ describe("TakuPhoneInfinity V5 contextual checks & pose-aware spatial geometry",
     expect(normalizeDeg(360)).toBe(0);
     expect(normalizeDeg(-270)).toBe(90);
 
-    // Default heading = 0°: 85" Living Room TV directly at 12 o'clock UP (0, -760)
+    // Default heading = 0°: 85" Living Room TV directly at 12 o'clock UP (0, -790)
     const north = computePoseLayout({ headingDeg: 0 });
     expect(north.facingSurfaceId).toBe("tv");
     expect(north.facingLabel).toBe('Facing 85" TV · 0° · 2.4 m');
-    expect(north.positions.tv).toMatchObject({ x: 0, y: -760, relDeg: 0, facing: true });
+    expect(north.positions.tv).toMatchObject({ x: 0, y: -790, relDeg: 0, facing: true });
     expect(north.positions.tablet).toMatchObject({ relDeg: -78, facing: false });
     expect(north.positions.orbitals).toMatchObject({ relDeg: 78, facing: false });
 

@@ -1,6 +1,6 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-BO7zhMBE.js","assets/protocol-CxI9IX4R.js","assets/index-DvN23s8H.js","assets/index-BR4qiAL9.css"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-p7RRIL7g.js","assets/protocol-CxI9IX4R.js","assets/index-DUv_bnRi.js","assets/index-BR4qiAL9.css"])))=>i.map(i=>d[i]);
 import { d as __toESM, l as require_react, o as require_jsx_runtime, s as require_client } from "./protocol-CxI9IX4R.js";
-import { a as parseEnvelope, i as Sequencer, n as initToken, o as strokePath, r as withT, t as __vitePreload } from "./index-DvN23s8H.js";
+import { a as parseEnvelope, i as Sequencer, n as initToken, o as strokePath, r as withT, t as __vitePreload } from "./index-DUv_bnRi.js";
 // node_modules/@kvnloo/canvas-wm/src/types.ts
 /** What a window shows. The renderer owns the mapping from kind to component. */
 var WINDOW_KINDS = [
@@ -35180,8 +35180,8 @@ var TAKU_PHONE_ORBITALS_LANES = [
 	{
 		id: "council-panel",
 		role: "council",
-		model: "panel",
-		label: "Panel",
+		model: "review",
+		label: "Cross-check",
 		provider: "multi",
 		billing: "subscription",
 		effort: "max",
@@ -37280,7 +37280,7 @@ function TakuWindowBody({ view, slotKey, compact = false }) {
 	}
 }
 // src/desk/windows.tsx
-var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-BO7zhMBE.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3])));
+var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-p7RRIL7g.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3])));
 /**
 * What a window shows, by kind. `dzi` draws nothing here: its pixels come from the desk's one tile canvas,
 * which sits under the window chrome. Everything heavy is lazy or attribute-driven: `<video>` is played and
@@ -39392,10 +39392,10 @@ var CONNECTED_SURFACES = [
 		roomAzimuthDeg: 0,
 		distanceM: 2.4,
 		elevationDeg: 14,
-		worldRadius: 760,
-		w: 520,
-		h: 420,
-		defaultZoom: .72,
+		worldRadius: 790,
+		w: 440,
+		h: 560,
+		defaultZoom: .85,
 		defaultMood: 1,
 		accent: "#d94f24",
 		port: 8793
@@ -39681,7 +39681,6 @@ function findInfinityIsland(id) {
 	if (!id) return null;
 	return INFINITY_ISLAND_MAP[LEGACY_ISLAND_ALIASES[id] ?? id] ?? null;
 }
-/** Deterministic quadratic Bezier flight path connecting two spatial surfaces. */
 function computeBezierArc(from, to) {
 	const dx = to.x - from.x;
 	const dy = to.y - from.y;
@@ -39723,7 +39722,6 @@ function sampleBezierPartialPath(arc, p01, steps = 28) {
 }
 var ARTIFACT_STAGE_W = 320;
 var ARTIFACT_STAGE_H = 236;
-/** Hand-drawn Taku Vermilion S-Pen oval encircling the clipped 24px bottom bar (`y ≈ 198` in `320×236`). */
 var ARTIFACT_OVAL_PTS = Array.from({ length: 36 }, (_, i) => {
 	const a = i / 35 * Math.PI * 2 - .25;
 	const wobbleX = Math.sin(i * .65) * .005;
@@ -39734,29 +39732,26 @@ var ARTIFACT_OVAL_PTS = Array.from({ length: 36 }, (_, i) => {
 		.45 + .28 * Math.sin(i * .34)
 	];
 });
+/** Single source of truth for EXACT WORDS — identical verbatim on Phone AND 85" Living Room TV! */
 var ARTIFACT_VOICE_PIN_COPY = "Bottom bar clips into the feed on tall phones.";
 var ARTIFACT_TRANSCRIPT = "Look right here — the bottom bar clips into the feed on tall phones. Check if fixing the padding breaks our screen lock, and test it off-screen.";
-var EPHEMERAL_RECEIPTS = [
+var CARRY_BACK_RECEIPTS = [
 	{
 		id: "floor",
-		label: "+24 px inset floor",
-		detail: "Clears tall-screen bar"
+		label: "✓ +24 px floor"
 	},
 	{
 		id: "lock",
-		label: "Main screen untouched",
-		detail: "Locked out during test"
+		label: "✓ Screen untouched"
 	},
 	{
 		id: "cold",
-		label: "0 px cold-launch flash",
-		detail: "Fallback floor verified"
+		label: "✓ 0 px cold flash"
+	},
+	{
+		id: "tv",
+		label: "✓ Checked on 85\" TV"
 	}
-];
-var ROOM_DRAFTING_LINKS = [
-	["home", "tv"],
-	["home", "tablet"],
-	["home", "orbitals"]
 ];
 var clamp01 = (v) => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
 var easeInOutCubic = (t) => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
@@ -39768,12 +39763,27 @@ function bearingArrow(relDeg) {
 	if (r < -38 && r >= -125) return "←";
 	return r > 0 ? "↘" : "↙";
 }
+/** Animated subtle architectural voice-bar wave driven deterministically by `sceneTime`. */
+function VoiceWave({ timeSec, active = true }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+		className: "pi-sparkle-wave",
+		"aria-hidden": true,
+		children: [
+			7,
+			13,
+			10,
+			6
+		].map((b, i) => {
+			const amp = active ? Math.sin(timeSec * 4.2 + i * 1.45) * 3.4 : 0;
+			return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: `${Math.max(4, b + amp).toFixed(1)}px` } }, i);
+		})
+	});
+}
 /**
-* Shared real, rich architectural mobile Feed preview (rendered on Phone Inspector, Flying Card, AND 85" TV).
-* Zero grey skeleton boxes or unrelated flights — renders the actual clipping bottom action bar + 24px dimension ruler,
-* real `perfect-freehand` vermilion S-Pen circle, and an ephemeral `EXACT WORDS` wired callout.
+* Shared real, rich architectural mobile Feed preview (uniformly scaled `320×236` artboard
+* so the vermilion S-Pen circle hits the exact pixel on Phone, Flying Sheet, and 85" Living Room TV).
 */
-function AnnotatedFeedPreview({ ovalD, userInk, activeStroke, annotationProgress, compact = false, hideCallout = false, interactive = false, onInkDown, onInkMove, onInkUp }) {
+function AnnotatedFeedPreview({ ovalD, userInk, activeStroke, annotationProgress, sceneTime = 0, compact = false, hideCallout = false, interactive = false, onInkDown, onInkMove, onInkUp }) {
 	const pinReveal = easeOutCubic(clamp01(annotationProgress));
 	const showPin = !hideCallout && pinReveal > .02;
 	const stageRef = (0, import_react.useRef)(null);
@@ -39790,6 +39800,7 @@ function AnnotatedFeedPreview({ ovalD, userInk, activeStroke, annotationProgress
 		ro?.observe(el);
 		return () => ro?.disconnect();
 	}, []);
+	const hatchShift = (sceneTime * 14 % 18).toFixed(2);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 		ref: stageRef,
 		className: `pi-art-stage${compact ? " is-compact" : ""}${interactive ? " is-interactive" : ""}`,
@@ -39855,7 +39866,10 @@ function AnnotatedFeedPreview({ ovalD, userInk, activeStroke, annotationProgress
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "pi-art-clip-zone",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "pi-art-clip-hatch" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "pi-art-clip-hatch",
+										style: { backgroundPosition: `${hatchShift}px 0px` }
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "pi-art-clip-ruler",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 											className: "pi-art-clip-tag",
@@ -39876,15 +39890,15 @@ function AnnotatedFeedPreview({ ovalD, userInk, activeStroke, annotationProgress
 					},
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "pi-exact-head",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "pi-exact-wave",
 							"aria-hidden": true,
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: 5 } }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: 10 } }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: 7 } }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: 4 } })
-							]
+								5,
+								10,
+								7,
+								4
+							].map((h, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: `${Math.max(3, h + Math.sin(sceneTime * 5 + i * 1.4) * 2.2).toFixed(1)}px` } }, i))
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "EXACT WORDS" })]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "pi-exact-quote",
@@ -39947,6 +39961,325 @@ function AnnotatedFeedPreview({ ovalD, userInk, activeStroke, annotationProgress
 		})
 	});
 }
+/**
+* Bespoke Architectural Ephemeral Canvas (Slate-Pine Obsidian × Warm Alabaster × Single Taku Vermilion × Sage).
+* Zero rainbow/purple blobs, zero "lanes" / "council" / "panel" jargon, zero unlabelled percentages,
+* zero duplicate transcript text, and 100% clean in-place physical card collapse into 1-line receipts!
+*/
+function EphemeralCanvasSurface({ orbitalsT, sceneTime, receiptCollapse, isFullbleed }) {
+	const phase = receiptCollapse >= .55 ? "folded" : orbitalsT >= 25 ? "settled" : orbitalsT >= 18.2 ? "caught" : "checking";
+	const collapseP = easeInOutCubic(clamp01(receiptCollapse));
+	const detailKeep = 1 - clamp01(collapseP / .62);
+	const detailOpacity = Math.max(0, 1 - collapseP / .48);
+	const summaryReveal = easeOutCubic(clamp01((collapseP - .68) / .32));
+	const ringDeg = sceneTime * 18 % 360;
+	const counterDeg = -sceneTime * 11 % 360;
+	const breathe = 1 + Math.sin(sceneTime * 2.2) * .045;
+	const moteColor = (idx) => {
+		if (phase === "folded" || phase === "settled") return "#49a67d";
+		if (phase === "caught" && idx === 2) return "#d94f24";
+		return idx === 0 ? "#f3f1eb" : "#89a4b2";
+	};
+	const motes = [
+		{
+			r: 44,
+			angle: sceneTime * .72 + .4,
+			size: 4.4
+		},
+		{
+			r: 58,
+			angle: -sceneTime * .54 + 2.3,
+			size: 3.8
+		},
+		{
+			r: 70,
+			angle: sceneTime * .44 + 4.4,
+			size: phase === "caught" ? 5.2 : 4
+		}
+	];
+	const headerPill = phase === "folded" ? "Folded to 3 receipts" : phase === "settled" ? "0 px flash · verified" : phase === "caught" ? "Cold-launch edge caught" : "Only cards for this ask";
+	const orbSubline = phase === "folded" ? "TEMPORARY DETAILS FOLDED AWAY" : phase === "settled" ? "OFF-SCREEN TEST CLEAN" : phase === "caught" ? "SECOND OPINION · COLD-LAUNCH CHECK" : "CHECKING SCREEN LOCK & OFF-SCREEN";
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: `pi-ephemeral-canvas${isFullbleed ? " is-fullbleed" : ""}`,
+		"data-orbitals-mode": phase === "caught" ? "dissent" : phase === "settled" || phase === "folded" ? "verified" : "active",
+		"data-testid": "ephemeral-canvas-surface",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "pi-canvas-head",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "pi-canvas-kicker",
+					children: "EPHEMERAL CANVAS"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: `pi-canvas-pill${phase === "caught" ? " is-alert" : phase === "settled" || phase === "folded" ? " is-ok" : ""}`,
+					children: headerPill
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "pi-star-stage",
+				"aria-hidden": true,
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+					className: "pi-star-svg",
+					viewBox: "-96 -96 192 192",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("defs", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("radialGradient", {
+							id: "pi-alabaster-core",
+							cx: "50%",
+							cy: "50%",
+							r: "50%",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+									offset: "0%",
+									stopColor: "#faf8f3",
+									stopOpacity: "0.98"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+									offset: "28%",
+									stopColor: "#e6e2d8",
+									stopOpacity: "0.42"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+									offset: "62%",
+									stopColor: phase === "caught" ? "#d94f24" : "#4e7a8c",
+									stopOpacity: "0.12"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+									offset: "100%",
+									stopColor: "#0d151b",
+									stopOpacity: "0"
+								})
+							]
+						}) }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+							cx: "0",
+							cy: "0",
+							r: (42 * breathe).toFixed(2),
+							fill: "url(#pi-alabaster-core)"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("g", {
+							transform: `rotate(${counterDeg.toFixed(2)})`,
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+								cx: "0",
+								cy: "0",
+								r: "70",
+								fill: "none",
+								stroke: phase === "caught" ? "rgba(217, 79, 36, 0.42)" : phase === "settled" || phase === "folded" ? "rgba(73, 166, 125, 0.36)" : "rgba(243, 241, 235, 0.14)",
+								strokeWidth: "1",
+								strokeDasharray: "3 7"
+							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("g", {
+							transform: `rotate(${ringDeg.toFixed(2)})`,
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+									cx: "0",
+									cy: "0",
+									r: "58",
+									fill: "none",
+									stroke: phase === "caught" ? "rgba(217, 79, 36, 0.65)" : phase === "settled" || phase === "folded" ? "rgba(73, 166, 125, 0.56)" : "rgba(137, 164, 178, 0.34)",
+									strokeWidth: "1.25"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
+									x1: "0",
+									y1: "-63",
+									x2: "0",
+									y2: "-53",
+									stroke: phase === "caught" ? "#d94f24" : "#f3f1eb",
+									strokeWidth: "1.5"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
+									x1: "0",
+									y1: "53",
+									x2: "0",
+									y2: "63",
+									stroke: "rgba(243, 241, 235, 0.32)",
+									strokeWidth: "1.2"
+								})
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+							cx: "0",
+							cy: "0",
+							r: "44",
+							fill: "none",
+							stroke: "rgba(243, 241, 235, 0.12)",
+							strokeWidth: "1"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("g", {
+							transform: `scale(${breathe.toFixed(3)})`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+								d: "M 0 -17 C 1.8 -4.5, 4.5 -1.8, 17 0 C 4.5 1.8, 1.8 4.5, 0 17 C -1.8 4.5, -4.5 1.8, -17 0 C -4.5 -1.8, -1.8 -4.5, 0 -17 Z",
+								fill: "#faf8f3"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+								cx: "0",
+								cy: "0",
+								r: "3.2",
+								fill: phase === "caught" ? "#d94f24" : "#ffffff"
+							})]
+						}),
+						motes.map((m, idx) => {
+							const mx = Math.cos(m.angle) * m.r;
+							const my = Math.sin(m.angle) * m.r;
+							const col = moteColor(idx);
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("g", { children: [phase === "caught" && idx === 2 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+								cx: mx.toFixed(2),
+								cy: my.toFixed(2),
+								r: "10",
+								fill: "none",
+								stroke: "#d94f24",
+								strokeWidth: "1.2",
+								opacity: "0.65"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+								cx: mx.toFixed(2),
+								cy: my.toFixed(2),
+								r: m.size,
+								fill: col
+							})] }, idx);
+						})
+					]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "pi-star-status",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { className: `pi-star-dot${phase === "caught" ? " is-alert" : phase === "settled" || phase === "folded" ? " is-ok" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: orbSubline })]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "pi-ctx-stack",
+				"data-testid": "ephemeral-ctx-stack",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+						className: `pi-ctx-card${phase === "caught" ? " is-alert" : phase === "settled" || phase === "folded" ? " is-verified" : ""}${collapseP > .5 ? " is-collapsed" : ""}`,
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "pi-ctx-top",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "pi-ctx-lead",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {
+									className: `pi-ctx-mark${phase === "caught" ? " is-alert" : phase === "settled" || phase === "folded" ? " is-ok" : ""}`,
+									children: phase === "caught" ? "!" : phase === "settled" || phase === "folded" ? "✓" : "·"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+									className: "pi-ctx-title",
+									children: phase === "folded" ? "0 px cold-launch flash" : phase === "settled" ? "Added 24 px fallback floor · 0 px flash" : phase === "caught" ? "8 px flash caught on cold launch" : "Off-screen render · 0 px clip"
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: `pi-ctx-role${phase === "caught" ? " is-alert" : phase === "settled" ? " is-updated" : ""}`,
+								children: phase === "folded" ? "Receipt" : phase === "caught" ? "Edge case" : phase === "settled" ? "Updated" : "Off-screen"
+							})]
+						}), detailKeep > .01 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "pi-ctx-body",
+							style: {
+								maxHeight: `${Math.round(detailKeep * 108)}px`,
+								opacity: detailOpacity.toFixed(3)
+							},
+							children: [
+								phase === "settled" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "pi-ctx-was",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "WAS" }),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("s", { children: "Warm scroll only · 8 px flash before insets settle" })
+									]
+								}),
+								phase === "caught" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "pi-ctx-detail",
+									children: "First frame paints 8 px short before system insets resolve. Adding a 24 px minimum floor fixes cold launch."
+								}),
+								phase === "checking" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "pi-ctx-detail",
+									children: "Testing full tall-screen scroll & cold launch on an off-screen display."
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "pi-ctx-why",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Why it's here:" }),
+										" ",
+										phase === "caught" || phase === "settled" ? "Second opinion caught a cold-launch edge case" : "You asked to test it off-screen"
+									]
+								})
+							]
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+						className: `pi-ctx-card is-verified${collapseP > .5 ? " is-collapsed" : ""}`,
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "pi-ctx-top",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "pi-ctx-lead",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {
+									className: "pi-ctx-mark is-ok",
+									children: "✓"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+									className: "pi-ctx-title",
+									children: "Main screen stays untouched"
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "pi-ctx-role",
+								children: phase === "folded" ? "Receipt" : "Screen lock"
+							})]
+						}), detailKeep > .01 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "pi-ctx-body",
+							style: {
+								maxHeight: `${Math.round(detailKeep * 84)}px`,
+								opacity: detailOpacity.toFixed(3)
+							},
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "pi-ctx-detail",
+								children: "Padding change never requests focus or alters your active display."
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "pi-ctx-why",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Why it's here:" }), " You asked if padding breaks the screen lock"]
+							})]
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+						className: `pi-ctx-card is-verified${collapseP > .5 ? " is-collapsed" : ""}`,
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "pi-ctx-top",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "pi-ctx-lead",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {
+									className: "pi-ctx-mark is-ok",
+									children: "✓"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+									className: "pi-ctx-title",
+									children: "+24 px inset floor clears bar"
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "pi-ctx-role",
+								children: phase === "folded" ? "Receipt" : "Circled clip"
+							})]
+						}), detailKeep > .01 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "pi-ctx-body",
+							style: {
+								maxHeight: `${Math.round(detailKeep * 84)}px`,
+								opacity: detailOpacity.toFixed(3)
+							},
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "pi-ctx-detail",
+								children: "Matches gesture bar height on tall phones with zero layout shift."
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "pi-ctx-why",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Why it's here:" }), " You circled the bottom-bar overlap"]
+							})]
+						})]
+					}),
+					summaryReveal > .01 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "pi-fold-summary",
+						"data-testid": "orbitals-receipt-fold",
+						style: {
+							opacity: summaryReveal.toFixed(3),
+							transform: `translate3d(0, ${((1 - summaryReveal) * 10).toFixed(1)}px, 0)`
+						},
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "pi-fold-summary-kicker",
+							children: "3 VERIFIED RECEIPTS · READY"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "pi-fold-summary-note",
+							children: "Temporary working cards fold away when you leave — only your answer, proof, and these receipts return to Feed."
+						})]
+					})
+				]
+			})
+		]
+	});
+}
 function TakuPhoneInfinity({ film = false }) {
 	const rendererKind = (0, import_react.useMemo)(() => registerJarvisWebGLOrb(), []);
 	const tvBase = (0, import_react.useMemo)(() => resolveTvBase(), []);
@@ -39966,6 +40299,7 @@ function TakuPhoneInfinity({ film = false }) {
 	});
 	const [imuEnabled, setImuEnabled] = (0, import_react.useState)(false);
 	const [orbitalsT, setOrbitalsT] = (0, import_react.useState)(TAKU_PHONE_ORBITALS_MOMENTS.changed);
+	const [sceneTime, setSceneTime] = (0, import_react.useState)(0);
 	const [artifactFocus, setArtifactFocus] = (0, import_react.useState)(0);
 	const [inkProgress, setInkProgress] = (0, import_react.useState)(.92);
 	const [annotationProgress, setAnnotationProgress] = (0, import_react.useState)(.95);
@@ -39973,6 +40307,7 @@ function TakuPhoneInfinity({ film = false }) {
 	const [flickTarget, setFlickTarget] = (0, import_react.useState)("tv");
 	const [tvDispatch, setTvDispatch] = (0, import_react.useState)(null);
 	const [carryBack, setCarryBack] = (0, import_react.useState)(0);
+	const [receiptStagger, setReceiptStagger] = (0, import_react.useState)(1);
 	const [receiptCollapse, setReceiptCollapse] = (0, import_react.useState)(0);
 	const [mergeHold, setMergeHold] = (0, import_react.useState)(0);
 	const [navArc, setNavArc] = (0, import_react.useState)({
@@ -39985,8 +40320,6 @@ function TakuPhoneInfinity({ film = false }) {
 	const [sparkleDockOpacity, setSparkleDockOpacity] = (0, import_react.useState)(1);
 	const [userInk, setUserInk] = (0, import_react.useState)([]);
 	const [activeStroke, setActiveStroke] = (0, import_react.useState)(null);
-	const [panelMounted, setPanelMounted] = (0, import_react.useState)(false);
-	const [orbCenterY, setOrbCenterY] = (0, import_react.useState)(130);
 	const [dragLiftPx, setDragLiftPx] = (0, import_react.useState)(0);
 	const poseLayout = (0, import_react.useMemo)(() => computePoseLayout(pose), [pose.headingDeg, pose.pitchDeg]);
 	const poseLayoutRef = (0, import_react.useRef)(poseLayout);
@@ -39997,12 +40330,6 @@ function TakuPhoneInfinity({ film = false }) {
 	moodRef.current = mood;
 	const poseRef = (0, import_react.useRef)(pose);
 	poseRef.current = pose;
-	const orbitalsHostRef = (0, import_react.useRef)(null);
-	const orbitalsIslandRef = (0, import_react.useRef)(null);
-	const panelRef = (0, import_react.useRef)(null);
-	const orbitalsTRef = (0, import_react.useRef)(orbitalsT);
-	orbitalsTRef.current = orbitalsT;
-	const filmPausedRef = (0, import_react.useRef)(film);
 	const flightRafRef = (0, import_react.useRef)(0);
 	const flickRafRef = (0, import_react.useRef)(0);
 	const holdRafRef = (0, import_react.useRef)(0);
@@ -40015,6 +40342,17 @@ function TakuPhoneInfinity({ film = false }) {
 		window.addEventListener("resize", onResize);
 		return () => window.removeEventListener("resize", onResize);
 	}, []);
+	(0, import_react.useEffect)(() => {
+		if (film) return;
+		let raf = 0;
+		const t0 = performance.now();
+		const tick = (now) => {
+			raf = requestAnimationFrame(tick);
+			setSceneTime((now - t0) / 1e3);
+		};
+		raf = requestAnimationFrame(tick);
+		return () => cancelAnimationFrame(raf);
+	}, [film]);
 	(0, import_react.useEffect)(() => {
 		if (film || !imuEnabled || typeof window === "undefined") return;
 		imuBaselineRef.current = null;
@@ -40031,68 +40369,6 @@ function TakuPhoneInfinity({ film = false }) {
 		window.addEventListener("deviceorientation", onOrientation);
 		return () => window.removeEventListener("deviceorientation", onOrientation);
 	}, [film, imuEnabled]);
-	(0, import_react.useEffect)(() => {
-		const el = orbitalsHostRef.current;
-		if (!el) return;
-		registerJarvisWebGLOrb();
-		el.innerHTML = "";
-		const panel = mountLanesPanel(el, {
-			theme: "jarvis",
-			orb: "jarvis-orb",
-			layout: "phone",
-			board: "v2",
-			max: 5,
-			phoneSize: 146,
-			fps: 30,
-			dev: false
-		});
-		panelRef.current = panel;
-		const t0 = orbitalsTRef.current;
-		panel.render(takuPhoneOrbitalsScenario.viewAt(t0), t0);
-		setPanelMounted(true);
-		return () => {
-			panel.destroy();
-			panelRef.current = null;
-			setPanelMounted(false);
-		};
-	}, []);
-	(0, import_react.useLayoutEffect)(() => {
-		const host = orbitalsHostRef.current;
-		const island = orbitalsIslandRef.current;
-		if (!host || !island) return;
-		const orbitEl = host.querySelector(".lk-orbit-host");
-		if (!orbitEl) return;
-		const measure = () => {
-			let y = orbitEl.offsetHeight / 2;
-			let cur = orbitEl;
-			while (cur && cur !== island) {
-				y += cur.offsetTop;
-				cur = cur.offsetParent;
-			}
-			if (Number.isFinite(y) && y > 60) setOrbCenterY(y);
-		};
-		measure();
-		const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
-		ro?.observe(orbitEl);
-		return () => ro?.disconnect();
-	}, [panelMounted, orbitalsT]);
-	(0, import_react.useEffect)(() => {
-		if (film) return;
-		let raf = 0;
-		let last = performance.now();
-		const dur = takuPhoneOrbitalsScenario.duration;
-		const tick = (now) => {
-			raf = requestAnimationFrame(tick);
-			if (filmPausedRef.current) return;
-			const dt = Math.min(.1, (now - last) / 1e3);
-			last = now;
-			const next = (orbitalsTRef.current + dt) % dur;
-			orbitalsTRef.current = next;
-			panelRef.current?.render(takuPhoneOrbitalsScenario.viewAt(next), next);
-		};
-		raf = requestAnimationFrame(tick);
-		return () => cancelAnimationFrame(raf);
-	}, [film]);
 	const inkPaths = (0, import_react.useMemo)(() => {
 		const count = Math.round(ARTIFACT_OVAL_PTS.length * inkProgress);
 		return { ovalD: count >= 2 ? strokePath(ARTIFACT_OVAL_PTS.slice(0, count).map(([nx, ny, pr]) => [
@@ -40137,7 +40413,7 @@ function TakuPhoneInfinity({ film = false }) {
 		const midCam = {
 			x: targetPos.x * .44,
 			y: targetPos.y * .46,
-			zoom: .44
+			zoom: .5
 		};
 		const endCam = {
 			x: targetPos.x,
@@ -40206,37 +40482,24 @@ function TakuPhoneInfinity({ film = false }) {
 			zoom: targetSpec.defaultZoom
 		};
 		const endMood = targetSpec.defaultMood;
-		const arcLabel = `Moving to ${targetSpec.label}`;
 		const durationMs = fromId === targetId ? 460 : 880;
 		const t0 = performance.now();
-		const midZoom = fromId === targetId ? Math.min(startCam.zoom, endCam.zoom) : Math.min(startCam.zoom, endCam.zoom, .36);
+		const midZoom = fromId === targetId ? Math.min(startCam.zoom, endCam.zoom) : Math.min(startCam.zoom, endCam.zoom, .44);
 		const step = (now) => {
 			const p = clamp01((now - t0) / durationMs);
 			const e = easeInOutCubic(p);
 			const zoomDip = Math.sin(Math.PI * p);
-			const zoom = (startCam.zoom + (endCam.zoom - startCam.zoom) * e) * (1 - .6 * zoomDip) + midZoom * (.6 * zoomDip);
+			const zoom = (startCam.zoom + (endCam.zoom - startCam.zoom) * e) * (1 - .55 * zoomDip) + midZoom * (.55 * zoomDip);
 			const nextCam = {
 				x: startCam.x + (endCam.x - startCam.x) * e,
 				y: startCam.y + (endCam.y - startCam.y) * e,
-				zoom: Math.max(.18, Math.min(2.2, zoom))
+				zoom: Math.max(.22, Math.min(2.2, zoom))
 			};
 			camRef.current = nextCam;
 			setCam(nextCam);
 			const nextMood = startMood + (endMood - startMood) * e;
 			moodRef.current = nextMood;
 			setMood(nextMood);
-			if (fromId !== targetId && p < .98) setNavArc({
-				fromId,
-				toId: targetId,
-				p01: e,
-				label: arcLabel
-			});
-			else setNavArc({
-				fromId: null,
-				toId: null,
-				p01: 0,
-				label: ""
-			});
 			if (p < 1) flightRafRef.current = requestAnimationFrame(step);
 			else flightRafRef.current = 0;
 		};
@@ -40290,17 +40553,19 @@ function TakuPhoneInfinity({ film = false }) {
 				setMood(m);
 			},
 			seekOrbitals(sec) {
-				filmPausedRef.current = true;
-				const clamped = Math.max(0, Math.min(takuPhoneOrbitalsScenario.duration, Number.isFinite(sec) ? sec : 0));
-				orbitalsTRef.current = clamped;
-				setOrbitalsT(clamped);
-				panelRef.current?.render(takuPhoneOrbitalsScenario.viewAt(clamped), clamped);
+				setOrbitalsT(Math.max(0, Math.min(40, Number.isFinite(sec) ? sec : 0)));
+			},
+			setSceneTime(sec) {
+				setSceneTime(Number.isFinite(sec) ? sec : 0);
 			},
 			setInkProgress(p01) {
 				setInkProgress(clamp01(p01));
 			},
 			setCarryBack(p01) {
 				setCarryBack(clamp01(p01));
+			},
+			setReceiptStagger(p01) {
+				setReceiptStagger(clamp01(p01));
 			},
 			setNavArc(fromId, toId, p01, label) {
 				if (!fromId || !toId) {
@@ -40358,7 +40623,7 @@ function TakuPhoneInfinity({ film = false }) {
 				return registerJarvisWebGLOrb();
 			},
 			ready() {
-				return panelRef.current != null;
+				return true;
 			}
 		};
 		window.__phoneInfinity = api;
@@ -40415,7 +40680,7 @@ function TakuPhoneInfinity({ film = false }) {
 					const c = camRef.current;
 					const updated = {
 						...c,
-						zoom: Math.max(.18, Math.min(2.2, c.zoom * factor))
+						zoom: Math.max(.22, Math.min(2.2, c.zoom * factor))
 					};
 					camRef.current = updated;
 					setCam(updated);
@@ -40439,7 +40704,7 @@ function TakuPhoneInfinity({ film = false }) {
 			const factor = Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .002));
 			const updated = {
 				...c,
-				zoom: Math.max(.18, Math.min(2.2, c.zoom * factor))
+				zoom: Math.max(.22, Math.min(2.2, c.zoom * factor))
 			};
 			camRef.current = updated;
 			setCam(updated);
@@ -40535,7 +40800,6 @@ function TakuPhoneInfinity({ film = false }) {
 	const posElements = poseLayout.positions.elements;
 	const posTablet = poseLayout.positions.tablet;
 	const orbitalsSummary = (0, import_react.useMemo)(() => describePhoneOrbitalsAt(orbitalsT), [orbitalsT]);
-	const orbitalsRingMode = orbitalsSummary.callState === "conflict" || orbitalsSummary.callState === "council" ? "dissent" : orbitalsSummary.callState === "verified" || orbitalsSummary.hasChangedCard ? "verified" : "active";
 	const activeArc = (0, import_react.useMemo)(() => {
 		if (!navArc.fromId || !navArc.toId || navArc.p01 <= .001) return null;
 		const fromSpec = findInfinityIsland(navArc.fromId);
@@ -40552,45 +40816,13 @@ function TakuPhoneInfinity({ film = false }) {
 			comet: geom.pointAt(navArc.p01)
 		};
 	}, [navArc, poseLayout]);
-	const compassDots = (0, import_react.useMemo)(() => {
-		if (cam.zoom < .65) return [];
-		const pad = 12;
-		return INFINITY_ISLANDS.filter((isl) => !film || isl.id === "home" || isl.id === "tv" || isl.id === "tablet" || isl.id === "orbitals").map((isl) => {
-			const pos = poseLayout.positions[isl.id];
-			const sx = vp.w / 2 + (pos.x - cam.x) * cam.zoom;
-			const sy = vp.h / 2 + (pos.y - cam.y) * cam.zoom;
-			if (sx > -20 && sx < vp.w + 20 && sy > -20 && sy < vp.h + 20) return null;
-			const dx = sx - vp.w / 2;
-			const dy = sy - vp.h / 2;
-			const scaleX = Math.abs(dx) > 1 ? (vp.w / 2 - pad) / Math.abs(dx) : 1e400;
-			const scaleY = Math.abs(dy) > 1 ? (vp.h / 2 - pad) / Math.abs(dy) : 1e400;
-			const s = Math.min(scaleX, scaleY);
-			const cx = vp.w / 2 + dx * s;
-			const cy = vp.h / 2 + dy * s;
-			const horizontal = scaleY < scaleX;
-			return {
-				id: isl.id,
-				sx: Math.max(pad, Math.min(vp.w - pad, cx)),
-				sy: Math.max(pad, Math.min(vp.h - pad, cy)),
-				horizontal,
-				opacity: pos.facing ? .62 : .24
-			};
-		}).filter((d) => d != null);
-	}, [
-		cam,
-		film,
-		poseLayout,
-		vp
-	]);
-	const showIslandTags = cam.zoom < .72;
-	const tagScale = Math.min(2.1, Math.max(1, .72 / Math.max(cam.zoom, .26)));
+	const showIslandTags = !film && cam.zoom < .72;
+	const tagScale = Math.min(2, Math.max(1, .72 / Math.max(cam.zoom, .3)));
 	const isHomeFullbleed = Math.hypot(cam.x - posHome.x, cam.y - posHome.y) < 12 && cam.zoom > .94;
 	const isOrbitalsFullbleed = Math.hypot(cam.x - posOrbitals.x, cam.y - posOrbitals.y) < 12 && cam.zoom > .94;
-	const constellationOpacity = Math.max(0, Math.min(1, (.94 - cam.zoom) / .28));
-	const showPoseCompassArc = cam.zoom < .54;
+	const roomLineOpacity = Math.max(0, Math.min(1, (.94 - cam.zoom) / .25));
 	const focusReveal = easeInOutCubic(artifactFocus);
 	const carryReveal = easeOutCubic(carryBack);
-	const collapseReveal = easeInOutCubic(receiptCollapse);
 	const holdReveal = clamp01(mergeHold);
 	const flickLift = clamp01(flickTransfer / .24);
 	const flickFlight = clamp01((flickTransfer - .18) / .54);
@@ -40609,17 +40841,19 @@ function TakuPhoneInfinity({ film = false }) {
 	const flightEased = easeInOutCubic(flickFlight);
 	const flyingX = flightStart.x + (flightEnd.x - flightStart.x) * flightEased;
 	const flyingY = flightStart.y + (flightEnd.y - flightStart.y) * flightEased;
-	const flyingScale = .88 + Math.sin(Math.PI * flickFlight) * .18;
+	const flyingScale = .86 + Math.sin(Math.PI * flickFlight) * .16;
 	const flyingCardOpacity = flickFlight < .12 ? flickFlight / .12 : flickFlight > .86 ? Math.max(0, (1 - flickFlight) / .14) : 1;
 	const tvReceived = flickTarget === "tv" && flickTransfer >= .68;
 	const tvReveal = flickTarget === "tv" ? easeOutCubic(flickArrive) : 0;
 	const tabletReceived = flickTarget === "tablet" && flickTransfer >= .68;
 	const tvSyncLatencyMs = tvDispatch?.latencyMs ?? 18;
 	const tvIsLive = tvDispatch?.mode === "live" && tvDispatch.ok;
-	const facingSurfaceId = poseLayout.facingSurfaceId ?? "tv";
-	const facingSurfaceSpec = CONNECTED_SURFACE_MAP[facingSurfaceId];
-	const facingBearingText = formatBearingDeg(poseLayout.positions[facingSurfaceId].relDeg);
+	const facingSurfaceSpec = CONNECTED_SURFACE_MAP[poseLayout.facingSurfaceId ?? "tv"];
+	const filmOrientationText = Math.abs(pose.headingDeg) < 2.5 ? "Facing 85\" Living Room TV · Straight ahead" : "Aligning with 85\" Living Room TV…";
 	const showNonStorySurfaces = !film;
+	const hideOrbitalsInVerticalCorridor = film && Math.abs(cam.x) < 40 && cam.y < -150;
+	const thumbHatchShift = (sceneTime * 16 % 18).toFixed(2);
+	const holdBreathe = carryBack > .8 && holdReveal < .02 ? .5 + .5 * Math.sin(sceneTime * 3.4) : 0;
 	const toggleImu = async () => {
 		if (imuEnabled) {
 			setImuEnabled(false);
@@ -40638,8 +40872,9 @@ function TakuPhoneInfinity({ film = false }) {
 		className: `pi-root${film ? " is-film" : ""}`,
 		"data-testid": "phone-infinity",
 		"data-renderer": rendererKind,
-		"data-ready": panelMounted ? "1" : "0",
+		"data-ready": "1",
 		"data-facing": poseLayout.facingSurfaceId ?? "none",
+		"data-orbitals-state": orbitalsSummary.callState,
 		style: { ["--pi-mood"]: mood.toFixed(4) },
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -40675,120 +40910,30 @@ function TakuPhoneInfinity({ film = false }) {
 				"data-testid": "phone-infinity-world",
 				style: { transform: worldTransform },
 				children: [
-					constellationOpacity > .01 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+					roomLineOpacity > .01 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
 						className: "pi-world-svg is-back",
 						viewBox: "-2200 -2000 4400 4000",
-						style: { opacity: constellationOpacity.toFixed(3) },
+						style: { opacity: roomLineOpacity.toFixed(3) },
 						"aria-hidden": true,
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("defs", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
-								id: "pi-gaze-wedge",
-								x1: "50%",
-								y1: "100%",
-								x2: "50%",
-								y2: "0%",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-										offset: "0%",
-										stopColor: "#d94f24",
-										stopOpacity: "0.16"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-										offset: "60%",
-										stopColor: "#e8eef0",
-										stopOpacity: "0.05"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-										offset: "100%",
-										stopColor: "#e8eef0",
-										stopOpacity: "0"
-									})
-								]
-							}) }),
-							ROOM_DRAFTING_LINKS.map(([aId, bId]) => {
-								const a = poseLayout.positions[aId];
-								const b = poseLayout.positions[bId];
-								const isFaced = aId === "home" && bId === poseLayout.facingSurfaceId || bId === "home" && aId === poseLayout.facingSurfaceId;
-								return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
-									x1: a.x,
-									y1: a.y,
-									x2: b.x,
-									y2: b.y,
-									stroke: isFaced ? "rgba(217, 79, 36, 0.48)" : "rgba(232, 238, 240, 0.14)",
-									strokeWidth: isFaced ? "2.0" : "1.2",
-									strokeDasharray: isFaced ? "6 6" : "4 8"
-								}, `${aId}-${bId}`);
-							}),
-							showPoseCompassArc && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("g", {
-								className: "pi-compass-arc-svg",
-								"data-testid": "pose-compass-arc",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-										d: "M 0 0 L -456 -585 A 740 740 0 0 1 456 -585 Z",
-										fill: "url(#pi-gaze-wedge)"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-										cx: "0",
-										cy: "0",
-										r: "486",
-										fill: "none",
-										stroke: "rgba(232, 238, 240, 0.18)",
-										strokeWidth: "1.5"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-										cx: "0",
-										cy: "0",
-										r: "760",
-										fill: "none",
-										stroke: "rgba(232, 238, 240, 0.08)",
-										strokeWidth: "1.2",
-										strokeDasharray: "4 10"
-									}),
-									Array.from({ length: 24 }, (_, idx) => {
-										const deg = idx * 15;
-										const rad = deg * Math.PI / 180;
-										const major = deg % 90 === 0;
-										const r1 = major ? 468 : 478;
-										const r2 = major ? 504 : 494;
-										return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
-											x1: (Math.sin(rad) * r1).toFixed(1),
-											y1: (-Math.cos(rad) * r1).toFixed(1),
-											x2: (Math.sin(rad) * r2).toFixed(1),
-											y2: (-Math.cos(rad) * r2).toFixed(1),
-											stroke: deg === 0 ? "#d94f24" : major ? "rgba(232, 238, 240, 0.45)" : "rgba(232, 238, 240, 0.16)",
-											strokeWidth: deg === 0 ? "3.5" : major ? "2" : "1.2",
-											strokeLinecap: "round"
-										}, deg);
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
-										x1: "0",
-										y1: "-426",
-										x2: "0",
-										y2: "-548",
-										stroke: "#d94f24",
-										strokeWidth: "2.4",
-										strokeDasharray: "6 6",
-										opacity: "0.82"
-									})
-								]
-							})
-						]
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
+							x1: posHome.x,
+							y1: posHome.y - 422,
+							x2: posTv.x,
+							y2: posTv.y + posTv.h / 2,
+							stroke: "rgba(217, 79, 36, 0.56)",
+							strokeWidth: "2.2",
+							strokeDasharray: "6 6"
+						}), !hideOrbitalsInVerticalCorridor && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("line", {
+							x1: posHome.x + 195,
+							y1: posHome.y,
+							x2: posOrbitals.x - 195,
+							y2: posOrbitals.y,
+							stroke: "rgba(232, 238, 240, 0.16)",
+							strokeWidth: "1.4",
+							strokeDasharray: "4 8"
+						})]
 					}),
-					showPoseCompassArc && !showFlyingCard && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "pi-compass-north-pill",
-						"data-testid": "pose-compass-north-pill",
-						style: {
-							left: 0,
-							top: -486
-						},
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { className: "pi-compass-north-dot" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-							facingBearingText,
-							" ↑ ",
-							facingSurfaceSpec.shortLabel,
-							facingSurfaceSpec.distanceM != null ? ` · ${facingSurfaceSpec.distanceM.toFixed(1)} m` : ""
-						] })]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
 						className: `pi-island${!film && cam.zoom < .85 ? " is-clickable" : ""}`,
 						"data-island": "home",
 						"data-testid": "island-home",
@@ -40801,11 +40946,7 @@ function TakuPhoneInfinity({ film = false }) {
 							width: 390,
 							height: 844
 						},
-						children: [showIslandTags && !showPoseCompassArc && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "pi-island-tag",
-							style: { transform: `scale(${tagScale.toFixed(2)})` },
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { background: "#d94f24" } }), "Phone · Origin"]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: `pi-home${isHomeFullbleed ? " is-fullbleed" : ""}`,
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -40813,7 +40954,10 @@ function TakuPhoneInfinity({ film = false }) {
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "9:41" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 										className: "pi-status-pill",
 										"data-testid": "home-d0-pill",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { className: "pi-status-dot" }), "Main screen · protected"]
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {
+											className: "pi-status-dot",
+											style: { opacity: (.72 + .28 * Math.sin(sceneTime * 2.8)).toFixed(3) }
+										}), "Main screen · protected"]
 									})]
 								}),
 								focusReveal < .99 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -40875,27 +41019,20 @@ function TakuPhoneInfinity({ film = false }) {
 															className: "pi-carry-sub",
 															children: "Added a 24 px cold-launch fallback floor. Verified off-screen with zero flash while your main screen stayed untouched."
 														}),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 															className: "pi-receipt-chips",
 															"data-testid": "home-carryback-receipts",
-															children: [
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+															children: CARRY_BACK_RECEIPTS.map((chip, idx) => {
+																const localP = easeOutCubic(clamp01((receiptStagger - idx * .22) / .34));
+																return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 																	className: "pi-receipt-chip",
-																	children: "✓ +24 px floor"
-																}),
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																	className: "pi-receipt-chip",
-																	children: "✓ Screen untouched"
-																}),
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																	className: "pi-receipt-chip",
-																	children: "✓ 0 px cold flash"
-																}),
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																	className: "pi-receipt-chip",
-																	children: "✓ Reviewed on 85\" TV"
-																})
-															]
+																	style: {
+																		opacity: localP.toFixed(3),
+																		transform: `translate3d(0, ${((1 - localP) * 7).toFixed(1)}px, 0) scale(${(.95 + .05 * localP).toFixed(3)})`
+																	},
+																	children: chip.label
+																}, chip.id);
+															})
 														}),
 														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 															className: "pi-hold-block",
@@ -40903,6 +41040,7 @@ function TakuPhoneInfinity({ film = false }) {
 															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 																type: "button",
 																className: `pi-hold-btn${holdReveal >= .96 ? " is-done" : ""}`,
+																style: { boxShadow: holdBreathe > .01 ? `0 0 0 ${(2 + holdBreathe * 3.5).toFixed(1)}px rgba(217, 79, 36, ${(.12 + holdBreathe * .22).toFixed(3)})` : void 0 },
 																onPointerDown: startMergeHold,
 																onPointerUp: cancelMergeHold,
 																onPointerLeave: cancelMergeHold,
@@ -40968,6 +41106,7 @@ function TakuPhoneInfinity({ film = false }) {
 																})]
 															}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 																className: "pi-card-thumb-clip",
+																style: { backgroundPosition: `${thumbHatchShift}px 0px` },
 																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "24 px overlap" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {})]
 															})]
 														}),
@@ -41005,15 +41144,9 @@ function TakuPhoneInfinity({ film = false }) {
 														className: "pi-sparkle-copy",
 														children: holdReveal >= .96 ? "Queued cleanly · receipts stay attached" : carryBack > .5 ? "All checks folded · hold above to merge" : "Tap card to mark up or speak…"
 													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-														className: "pi-sparkle-wave",
-														"aria-hidden": true,
-														children: [
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: 8 } }),
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: 14 } }),
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: 10 } }),
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: 6 } })
-														]
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)(VoiceWave, {
+														timeSec: sceneTime,
+														active: sparkleDockOpacity > .1
 													})
 												]
 											})
@@ -41057,7 +41190,7 @@ function TakuPhoneInfinity({ film = false }) {
 												children: inkProgress < .85 || annotationProgress < .85 ? "✎" : "↑"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: "pi-throw-copy",
-												children: flickTransfer > .01 && flickTransfer < .72 ? `Sending to ${flickTargetSpec.label}…` : flickTransfer >= .72 ? `On ${flickTargetSpec.label} · ${tvSyncLatencyMs} ms` : inkProgress < .85 || annotationProgress < .85 ? "Circle the clipping zone & speak" : `Flick up → ${facingSurfaceSpec.label} (${facingBearingText})`
+												children: flickTransfer > .01 && flickTransfer < .72 ? `Sending to ${flickTargetSpec.label}…` : flickTransfer >= .72 ? `On ${flickTargetSpec.label} · ${tvSyncLatencyMs} ms` : inkProgress < .85 || annotationProgress < .85 ? "Circle the clipping zone & speak" : `Flick up → ${facingSurfaceSpec.label}`
 											})]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
@@ -41096,6 +41229,7 @@ function TakuPhoneInfinity({ film = false }) {
 													userInk,
 													activeStroke,
 													annotationProgress,
+													sceneTime,
 													interactive: !film,
 													onInkDown,
 													onInkMove,
@@ -41154,15 +41288,9 @@ function TakuPhoneInfinity({ film = false }) {
 															triggerFlickTransfer(poseLayout.facingSurfaceId ?? "tv", true);
 														},
 														children: "Flick ↑"
-													}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-														className: "pi-sparkle-wave",
-														"aria-hidden": true,
-														children: [
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: 8 } }),
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: 15 } }),
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: 11 } }),
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { height: 6 } })
-														]
+													}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(VoiceWave, {
+														timeSec: sceneTime,
+														active: true
 													})
 												]
 											})
@@ -41170,7 +41298,7 @@ function TakuPhoneInfinity({ film = false }) {
 									]
 								})
 							]
-						})]
+						})
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 						className: `pi-island pi-pose-island${!film && cam.zoom < .85 ? " is-clickable" : ""}${posTv.facing ? " is-facing" : ""}`,
@@ -41195,7 +41323,7 @@ function TakuPhoneInfinity({ film = false }) {
 									formatBearingDeg(posTv.relDeg),
 									" ",
 									bearingArrow(posTv.relDeg),
-									" 85\" Living Room TV · 2.4 m"
+									" 85\" Living Room TV"
 								]
 							}),
 							flickTarget === "tv" && flickTransfer >= .66 && flickTransfer < .99 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -41203,7 +41331,7 @@ function TakuPhoneInfinity({ film = false }) {
 								"aria-hidden": true,
 								style: {
 									opacity: ((1 - flickArrive) * .72).toFixed(3),
-									transform: `scale(${(.92 + flickArrive * .14).toFixed(3)})`
+									transform: `scale(${(.94 + flickArrive * .1).toFixed(3)})`
 								}
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -41212,24 +41340,13 @@ function TakuPhoneInfinity({ film = false }) {
 									className: "pi-tv-topbar",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "pi-tv-brand",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {
-												className: `pi-tv-led${tvReceived ? " is-synced" : ""}`,
-												"aria-hidden": true
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "pi-tv-kicker",
-												children: "85\" LIVING ROOM TV"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "pi-tv-sep",
-												children: "·"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "pi-tv-meta",
-												children: [formatBearingDeg(posTv.relDeg), " · 2.4 m"]
-											})
-										]
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {
+											className: `pi-tv-led${tvReceived ? " is-synced" : ""}`,
+											"aria-hidden": true
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "pi-tv-kicker",
+											children: "85\" LIVING ROOM TV"
+										})]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "pi-tv-badges",
 										children: [tvReceived && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
@@ -41253,37 +41370,29 @@ function TakuPhoneInfinity({ film = false }) {
 										style: { opacity: (1 - tvReveal).toFixed(3) },
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
 											className: "pi-tv-radar-svg",
-											viewBox: "0 0 480 300",
+											viewBox: "0 0 400 400",
 											"aria-hidden": true,
 											children: [
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-													cx: "240",
-													cy: "150",
-													r: "54",
+													cx: "200",
+													cy: "200",
+													r: "64",
 													fill: "none",
 													stroke: "rgba(232,238,240,0.16)",
 													strokeWidth: "1"
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-													cx: "240",
-													cy: "150",
-													r: "100",
+													cx: "200",
+													cy: "200",
+													r: "118",
 													fill: "none",
 													stroke: "rgba(232,238,240,0.10)",
 													strokeWidth: "1",
 													strokeDasharray: "4 8"
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-													cx: "240",
-													cy: "150",
-													r: "144",
-													fill: "none",
-													stroke: "rgba(232,238,240,0.06)",
-													strokeWidth: "1"
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-													cx: "240",
-													cy: "150",
+													cx: "200",
+													cy: "200",
 													r: "5",
 													fill: "#d94f24"
 												})
@@ -41301,51 +41410,48 @@ function TakuPhoneInfinity({ film = false }) {
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 													className: "pi-tv-ambient-sub",
-													children: "Flick any annotated card up from your phone to inspect full-size."
+													children: "Flick the marked-up layout up from your phone to inspect full-size."
 												})
 											]
 										})]
 									}), tvReveal > .02 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "pi-tv-artifact",
+										className: "pi-tv-artifact-stacked",
 										"data-testid": "tv-received-artifact",
 										style: {
 											opacity: tvReveal.toFixed(3),
-											transform: `scale(${(.96 + .04 * tvReveal).toFixed(3)})`
+											transform: `scale(${(.97 + .03 * tvReveal).toFixed(3)})`
 										},
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "pi-tv-art-left",
+											className: "pi-tv-hero-preview",
 											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnnotatedFeedPreview, {
 												ovalD: inkPaths.ovalD,
 												userInk,
 												activeStroke,
 												annotationProgress,
+												sceneTime,
 												compact: true,
 												hideCallout: true
 											})
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "pi-tv-art-right",
+											className: "pi-tv-details",
 											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "pi-tv-art-kicker",
-													children: "FEED LAYOUT · MARKED UP"
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-													className: "pi-tv-art-title",
-													children: "Safe-area inset fix"
-												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 													className: "pi-tv-quote",
 													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 														className: "pi-tv-quote-tag",
 														children: "EXACT WORDS"
-													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "“Bottom bar clips on tall phones.”" })]
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
+														"“",
+														ARTIFACT_VOICE_PIN_COPY,
+														"”"
+													] })]
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 													className: "pi-tv-diff",
 													children: [
 														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 															className: "pi-tv-diff-head",
-															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "feed.css" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "+24 px floor" })]
+															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "feed.css" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "+24 px cold-launch floor" })]
 														}),
 														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 															className: "pi-tv-diff-line is-del",
@@ -41353,27 +41459,17 @@ function TakuPhoneInfinity({ film = false }) {
 														}),
 														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 															className: "pi-tv-diff-line is-add",
-															children: "+ padding-bottom: max(24px,"
-														}),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-															className: "pi-tv-diff-line is-add",
-															children: "    env(safe-area-inset-bottom));"
+															children: "+ padding-bottom: max(24px, env(safe-area-inset-bottom));"
 														})
 													]
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "pi-tv-verify-box",
+													className: "pi-tv-verify-bar",
 													"data-testid": "tv-display2-verified",
 													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {
 														className: "pi-tv-verify-dot",
 														"aria-hidden": true
-													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-														className: "pi-tv-verify-title",
-														children: "24 px clip → 0 px clean"
-													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-														className: "pi-tv-verify-sub",
-														children: "Off-screen verified · 0 px cold flash · main screen untouched"
-													})] })]
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "24 px clip → 0 px clean" }), " · Off-screen verified · 0 px cold flash"] })]
 												})
 											]
 										})]
@@ -41382,7 +41478,7 @@ function TakuPhoneInfinity({ film = false }) {
 							})
 						]
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+					!hideOrbitalsInVerticalCorridor && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 						className: `pi-island pi-pose-island${!film && cam.zoom < .85 ? " is-clickable" : ""}${posOrbitals.facing ? " is-facing" : ""}`,
 						"data-island": "orbitals",
 						"data-testid": "island-orbitals",
@@ -41398,224 +41494,130 @@ function TakuPhoneInfinity({ film = false }) {
 						children: [showIslandTags && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: `pi-island-tag${posOrbitals.facing ? " is-facing" : ""}`,
 							style: { transform: `scale(${tagScale.toFixed(2)})` },
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { background: "#4e7a8c" } }),
-								formatBearingDeg(posOrbitals.relDeg),
-								" ",
-								bearingArrow(posOrbitals.relDeg),
-								" Ephemeral Canvas"
-							]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							ref: orbitalsIslandRef,
-							className: `pi-orbitals-island${isOrbitalsFullbleed ? " is-fullbleed" : ""}`,
-							"data-orbitals-mode": orbitalsRingMode,
-							"data-orbitals-state": orbitalsSummary.callState,
-							"data-orbitals-dissent": orbitalsSummary.dissentLaneId ?? "",
-							"data-orbitals-settled": orbitalsSummary.hasChangedCard ? "1" : "0",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "pi-canvas-head",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "pi-canvas-kicker",
-										children: "EPHEMERAL CANVAS"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: `pi-canvas-pill${orbitalsRingMode === "dissent" ? " is-alert" : orbitalsRingMode === "verified" ? " is-ok" : ""}`,
-										children: collapseReveal > .55 ? "Folded to receipts" : orbitalsRingMode === "dissent" ? "Cold-launch edge caught" : orbitalsRingMode === "verified" ? "Settled · 0 px flash" : "Only cards for this ask"
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-									className: "pi-orb-halo-svg",
-									viewBox: "-140 -140 280 280",
-									style: { top: `${orbCenterY.toFixed(1)}px` },
-									"aria-hidden": true,
-									"data-testid": "orbitals-halo-svg",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-										cx: "0",
-										cy: "0",
-										r: "82",
-										fill: "none",
-										stroke: orbitalsRingMode === "verified" ? "rgba(43, 122, 88, 0.45)" : orbitalsRingMode === "dissent" ? "rgba(217, 79, 36, 0.52)" : "rgba(232, 238, 240, 0.16)",
-										strokeWidth: "1.2",
-										strokeDasharray: "3 7"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-										cx: "0",
-										cy: "0",
-										r: "68",
-										fill: "none",
-										stroke: orbitalsRingMode === "verified" ? "rgba(43, 122, 88, 0.72)" : orbitalsRingMode === "dissent" ? "rgba(217, 79, 36, 0.75)" : "rgba(122, 165, 184, 0.34)",
-										strokeWidth: "1.5",
-										"data-testid": orbitalsRingMode === "dissent" ? "orbitals-dissent-ring" : "orbitals-confirm-ring"
-									})]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "pi-orbitals-board-wrap",
-									style: {
-										opacity: (1 - collapseReveal * .86).toFixed(3),
-										transform: `translate3d(0, ${(-18 * collapseReveal).toFixed(1)}px, 0) scale(${(1 - .03 * collapseReveal).toFixed(3)})`
-									},
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										ref: orbitalsHostRef,
-										className: "pi-orbitals-host",
-										"data-testid": "infinity-orbitals-host"
-									})
-								}),
-								collapseReveal > .02 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "pi-receipt-fold",
-									"data-testid": "orbitals-receipt-fold",
-									style: {
-										opacity: collapseReveal.toFixed(3),
-										transform: `translate3d(0, ${((1 - collapseReveal) * 24).toFixed(1)}px, 0)`
-									},
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "pi-receipt-fold-head",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "TEMPORARY CARDS FOLDED" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "3 VERIFIED RECEIPTS" })]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "pi-receipt-fold-list",
-											children: EPHEMERAL_RECEIPTS.map((r) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "pi-receipt-row",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-													className: "pi-receipt-check",
-													children: "✓"
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "pi-receipt-copy",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: r.label }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: r.detail })]
-												})]
-											}, r.id))
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "pi-receipt-fold-note",
-											children: "Working cards dissolve when you leave — only these receipts carry back to Feed."
-										})
-									]
-								})
-							]
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { background: "#4e7a8c" } }), "Ephemeral Canvas"]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EphemeralCanvasSurface, {
+							orbitalsT,
+							sceneTime,
+							receiptCollapse,
+							isFullbleed: isOrbitalsFullbleed
 						})]
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-						className: `pi-island pi-pose-island${!film && cam.zoom < .85 ? " is-clickable" : ""}${posTablet.facing ? " is-facing" : ""}`,
-						"data-island": "tablet",
-						"data-testid": "island-tablet",
-						onClick: () => {
-							if (!film && cam.zoom < .85) flyToIsland("tablet");
-						},
-						style: {
-							left: posTablet.x - posTablet.w / 2,
-							top: posTablet.y - posTablet.h / 2,
-							width: posTablet.w,
-							height: posTablet.h
-						},
-						children: [showIslandTags && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: `pi-island-tag is-align-right${posTablet.facing ? " is-facing" : ""}`,
-							style: { transform: `scale(${tagScale.toFixed(2)})` },
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { background: "#5b7d87" } }),
-								formatBearingDeg(posTablet.relDeg),
-								" ",
-								bearingArrow(posTablet.relDeg),
-								" Desk Tablet · 0.7 m"
-							]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: `pi-desk-tablet${tabletReceived ? " is-received-panel" : ""}`,
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "pi-tablet-top",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "pi-tablet-kicker",
-									children: [
-										"DESK TABLET · ",
-										formatBearingDeg(posTablet.relDeg),
-										" · 0.7 m"
-									]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "pi-tablet-state",
-									children: tabletReceived ? "Synced" : "Standby"
-								})]
+					showNonStorySurfaces && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+							className: `pi-island pi-pose-island${cam.zoom < .85 ? " is-clickable" : ""}${posTablet.facing ? " is-facing" : ""}`,
+							"data-island": "tablet",
+							"data-testid": "island-tablet",
+							onClick: () => {
+								if (cam.zoom < .85) flyToIsland("tablet");
+							},
+							style: {
+								left: posTablet.x - posTablet.w / 2,
+								top: posTablet.y - posTablet.h / 2,
+								width: posTablet.w,
+								height: posTablet.h
+							},
+							children: [showIslandTags && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: `pi-island-tag is-align-right${posTablet.facing ? " is-facing" : ""}`,
+								style: { transform: `scale(${tagScale.toFixed(2)})` },
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { style: { background: "#5b7d87" } }),
+									formatBearingDeg(posTablet.relDeg),
+									" ",
+									bearingArrow(posTablet.relDeg),
+									" Desk Tablet"
+								]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "pi-tablet-body",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "pi-tablet-title",
-									children: "Tabletop Surface"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "pi-tablet-sub",
-									children: tabletReceived ? "Receiving marked-up feed layout from phone." : "Quiet until you face left or flick a card here."
-								})]
-							})]
-						})]
-					}),
-					showNonStorySurfaces && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
-						className: `pi-island pi-pose-island${cam.zoom < .85 ? " is-clickable" : ""}${posScreens.facing ? " is-facing" : ""}`,
-						"data-island": "screens",
-						"data-testid": "island-screens",
-						onClick: () => {
-							if (cam.zoom < .85) flyToIsland("screens");
-						},
-						style: {
-							left: posScreens.x - posScreens.w / 2,
-							top: posScreens.y - posScreens.h / 2,
-							width: posScreens.w,
-							height: posScreens.h
-						},
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "pi-desk-tablet",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "pi-tablet-top",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "pi-tablet-kicker",
-									children: "OFF-SCREEN TEST DISPLAYS"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "pi-tablet-state",
-									"data-testid": "screens-standin-pill",
-									children: "Stand-in"
-								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "pi-offscreen-grid",
-								children: MIRROR_SLOTS.slice(0, 4).map((slot) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "pi-offscreen-cell",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: ["Display ", slot.displayId] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: slot.statusLine })]
-								}, slot.key))
-							})]
-						})
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
-						className: `pi-island pi-pose-island${cam.zoom < .85 ? " is-clickable" : ""}${posElements.facing ? " is-facing" : ""}`,
-						"data-island": "elements",
-						"data-testid": "island-elements",
-						onClick: () => {
-							if (cam.zoom < .85) flyToIsland("elements");
-						},
-						style: {
-							left: posElements.x - posElements.w / 2,
-							top: posElements.y - posElements.h / 2,
-							width: posElements.w,
-							height: posElements.h
-						},
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "pi-desk-tablet",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "pi-tablet-top",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "pi-tablet-kicker",
-									children: "SAVED RECEIPTS"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "pi-tablet-state",
-									children: "3 verified"
-								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "pi-receipt-fold-list",
-								style: { marginTop: 18 },
-								children: EPHEMERAL_RECEIPTS.map((r) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "pi-receipt-row",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "pi-receipt-check",
-										children: "✓"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "pi-receipt-copy",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: r.label }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: r.detail })]
+								className: `pi-desk-tablet${tabletReceived ? " is-received-panel" : ""}`,
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "pi-tablet-top",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "pi-tablet-kicker",
+										children: ["DESK TABLET · ", formatBearingDeg(posTablet.relDeg)]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "pi-tablet-state",
+										children: tabletReceived ? "Synced" : "Standby"
 									})]
-								}, r.id))
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "pi-tablet-body",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "pi-tablet-title",
+										children: "Tabletop Surface"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "pi-tablet-sub",
+										children: tabletReceived ? "Receiving marked-up feed layout from phone." : "Quiet until you face left or flick a card here."
+									})]
+								})]
 							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+							className: `pi-island pi-pose-island${cam.zoom < .85 ? " is-clickable" : ""}${posScreens.facing ? " is-facing" : ""}`,
+							"data-island": "screens",
+							"data-testid": "island-screens",
+							onClick: () => {
+								if (cam.zoom < .85) flyToIsland("screens");
+							},
+							style: {
+								left: posScreens.x - posScreens.w / 2,
+								top: posScreens.y - posScreens.h / 2,
+								width: posScreens.w,
+								height: posScreens.h
+							},
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "pi-desk-tablet",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "pi-tablet-top",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "pi-tablet-kicker",
+										children: "OFF-SCREEN TEST DISPLAYS"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "pi-tablet-state",
+										"data-testid": "screens-standin-pill",
+										children: "Stand-in"
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "pi-offscreen-grid",
+									children: MIRROR_SLOTS.slice(0, 4).map((slot) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "pi-offscreen-cell",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: ["Display ", slot.displayId] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: slot.statusLine })]
+									}, slot.key))
+								})]
+							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+							className: `pi-island pi-pose-island${cam.zoom < .85 ? " is-clickable" : ""}${posElements.facing ? " is-facing" : ""}`,
+							"data-island": "elements",
+							"data-testid": "island-elements",
+							onClick: () => {
+								if (cam.zoom < .85) flyToIsland("elements");
+							},
+							style: {
+								left: posElements.x - posElements.w / 2,
+								top: posElements.y - posElements.h / 2,
+								width: posElements.w,
+								height: posElements.h
+							},
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "pi-desk-tablet",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "pi-tablet-top",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "pi-tablet-kicker",
+										children: "SAVED RECEIPTS"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "pi-tablet-state",
+										children: "4 verified"
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "pi-receipt-chips",
+									style: { marginTop: 18 },
+									children: CARRY_BACK_RECEIPTS.map((r) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "pi-receipt-chip",
+										children: r.label
+									}, r.id))
+								})]
+							})
 						})
-					})] }),
+					] }),
 					showFlyingCard && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
 						className: "pi-world-svg is-front",
 						viewBox: "-2200 -2000 4400 4000",
@@ -41675,6 +41677,7 @@ function TakuPhoneInfinity({ film = false }) {
 									userInk,
 									activeStroke,
 									annotationProgress,
+									sceneTime,
 									compact: true,
 									hideCallout: true
 								})
@@ -41682,7 +41685,7 @@ function TakuPhoneInfinity({ film = false }) {
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "pi-flying-foot",
 								children: [
-									"Synced to 85\" Living Room TV · ",
+									"Sending to 85\" Living Room TV · ",
 									tvSyncLatencyMs,
 									" ms"
 								]
@@ -41719,23 +41722,6 @@ function TakuPhoneInfinity({ film = false }) {
 						]
 					})
 				]
-			}),
-			compassDots.map((d) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				className: `pi-compass-dot${d.horizontal ? " is-h" : " is-v"}${mood < .4 ? " is-day" : ""}`,
-				style: {
-					left: `${d.sx.toFixed(1)}px`,
-					top: `${d.sy.toFixed(1)}px`,
-					opacity: d.opacity
-				},
-				"aria-hidden": true
-			}, d.id)),
-			activeArc && navArc.p01 > .01 && navArc.p01 < .99 && navArc.label && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "pi-autonav-pill",
-				"data-testid": "autonav-pill",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {
-					className: "pi-autonav-dot",
-					"aria-hidden": true
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: navArc.label })]
 			}),
 			!film && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "pi-pose-pill",
@@ -41812,13 +41798,13 @@ function TakuPhoneInfinity({ film = false }) {
 					}, isl.id);
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 					type: "button",
-					className: `pi-quickbtn${cam.zoom < .42 ? " is-active" : ""}`,
+					className: `pi-quickbtn${cam.zoom < .6 ? " is-active" : ""}`,
 					onClick: () => {
 						if (flightRafRef.current) cancelAnimationFrame(flightRafRef.current);
 						const next = {
 							x: 0,
-							y: -260,
-							zoom: .36
+							y: -340,
+							zoom: .56
 						};
 						camRef.current = next;
 						setCam(next);
@@ -41828,14 +41814,14 @@ function TakuPhoneInfinity({ film = false }) {
 					children: "Room"
 				})]
 			}),
-			cam.zoom < .5 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			cam.zoom < .68 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: `pi-infinity-brand${!film ? " is-below-pose" : ""}`,
 				"data-testid": "infinity-brand-pill",
 				"aria-hidden": true,
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RippleTakuLockup, { variant: "glass" }), film && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "pi-infinity-pose-sub",
 					"data-testid": "infinity-facing-label",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {}), poseLayout.facingLabel]
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {}), filmOrientationText]
 				})]
 			}),
 			endCard > .005 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {

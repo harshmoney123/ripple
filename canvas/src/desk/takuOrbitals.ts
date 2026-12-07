@@ -476,7 +476,7 @@ export const TAKU_PHONE_ORBITALS_LANES: readonly LaneConfig[] = [
   { id: "small-lock", role: "small", model: "lock-check", label: "Lock check", provider: "google", billing: "free", effort: "min", since: 4.6 },
   { id: "large-deep", role: "large", model: "deep-check", label: "Deep check", provider: "openai", billing: "subscription", effort: "high", since: 5.1 },
   { id: "large-second", role: "large", model: "second-opinion", label: "Second opinion", provider: "anthropic", billing: "subscription", effort: "high", since: 5.6 },
-  { id: "council-panel", role: "council", model: "panel", label: "Panel", provider: "multi", billing: "subscription", effort: "max", since: 18.8 },
+  { id: "council-panel", role: "council", model: "review", label: "Cross-check", provider: "multi", billing: "subscription", effort: "max", since: 18.8 },
 ];
 
 const PHONE_LANE_MAP = Object.fromEntries(TAKU_PHONE_ORBITALS_LANES.map((l) => [l.id, l]));

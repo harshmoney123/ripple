@@ -4070,54 +4070,36 @@ html, body, #root { height: 100%; margin: 0; }
   max-width: 340px;
 }
 
-/* Tack-Sharp Editorial Split Canvas inside 85" Living Room TV */
-.pi-tv-artifact {
+/* Stacked Full-Width Tack-Sharp Editorial Canvas inside 85" Living Room TV (440 × 560 @ zoom 0.85) */
+.pi-tv-artifact-stacked {
   position: absolute;
   inset: 0;
-  padding: 16px;
-  display: grid;
-  grid-template-columns: 214px 1fr;
-  gap: 16px;
-  align-items: center;
+  padding: 14px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
   background: #f5f2eb;
   color: var(--pi-ink);
 }
 
-.pi-tv-art-left {
+.pi-tv-hero-preview {
+  width: 100%;
+  flex: none;
+}
+
+.pi-tv-details {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-}
-
-.pi-tv-art-right {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-}
-
-.pi-tv-art-kicker {
-  font-family: var(--pi-mono);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--pi-vermilion);
-}
-
-.pi-tv-art-title {
-  margin: -4px 0 0;
-  font-family: var(--pi-serif);
-  font-size: 23px;
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  color: var(--pi-ink);
+  gap: 8px;
+  min-height: 0;
 }
 
 .pi-tv-quote {
-  padding: 8px 11px;
+  padding: 7px 11px;
   border-radius: 8px;
   background: #fdfcf9;
-  border: 1px solid rgba(17, 28, 36, 0.12);
+  border: 1px solid rgba(17, 28, 36, 0.13);
   border-left: 3px solid var(--pi-vermilion);
 }
 
@@ -4135,27 +4117,28 @@ html, body, #root { height: 100%; margin: 0; }
   margin: 0;
   font-family: var(--pi-serif);
   font-style: italic;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 500;
+  line-height: 1.24;
   color: var(--pi-ink);
 }
 
 .pi-tv-diff {
-  padding: 9px 11px;
+  padding: 8px 11px;
   border-radius: 8px;
   background: #131e26;
   color: var(--pi-chalk);
   font-family: var(--pi-mono);
-  font-size: 11px;
-  line-height: 1.48;
+  font-size: 10.5px;
+  line-height: 1.46;
 }
 
 .pi-tv-diff-head {
   display: flex;
   justify-content: space-between;
-  font-size: 10px;
-  color: rgba(243, 241, 235, 0.56);
-  margin-bottom: 5px;
+  font-size: 9.5px;
+  color: rgba(243, 241, 235, 0.58);
+  margin-bottom: 4px;
   padding-bottom: 4px;
   border-bottom: 1px solid rgba(232, 238, 240, 0.12);
 }
@@ -4168,57 +4151,53 @@ html, body, #root { height: 100%; margin: 0; }
   color: #8ee0ba;
 }
 
-.pi-tv-verify-box {
+.pi-tv-verify-bar {
   display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  padding: 9px 11px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
   border-radius: 8px;
-  background: rgba(36, 110, 80, 0.1);
+  background: rgba(36, 110, 80, 0.11);
   border: 1px solid rgba(36, 110, 80, 0.28);
+  font-size: 11.5px;
+  line-height: 1.25;
+  color: var(--pi-ink-soft);
 }
 
-.pi-tv-verify-dot {
-  flex: none;
-  margin-top: 4px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--pi-sage);
-}
-
-.pi-tv-verify-title {
+.pi-tv-verify-bar strong {
   font-family: var(--pi-mono);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   color: var(--pi-sage);
 }
 
-.pi-tv-verify-sub {
-  margin-top: 2px;
-  font-size: 11.5px;
-  line-height: 1.32;
-  color: var(--pi-ink-soft);
+.pi-tv-verify-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pi-sage);
 }
 
 /* ============================================================================
- * ISLAND 3: EPHEMERAL CANVAS (Slate-Pine Obsidian + Real WebGL Orb + Fold)
+ * ISLAND 3: BESPOKE ARCHITECTURAL EPHEMERAL CANVAS (ZERO rainbow/purple/jargon!)
  * ============================================================================ */
 
-.pi-orbitals-island {
+.pi-ephemeral-canvas {
   position: relative;
   width: 100%;
   height: 100%;
   border-radius: inherit;
-  background: var(--pi-obsidian);
+  background: linear-gradient(180deg, #101b23 0%, #0d151b 55%, #0a1116 100%);
   border: 1px solid var(--pi-obsidian-line);
   box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  color: var(--pi-chalk);
 }
 
-.pi-orbitals-island.is-fullbleed {
+.pi-ephemeral-canvas.is-fullbleed {
   border-radius: 0;
   border-color: transparent;
   box-shadow: none;
@@ -4226,14 +4205,13 @@ html, body, #root { height: 100%; margin: 0; }
 
 .pi-canvas-head {
   flex: none;
-  height: 44px;
-  padding: 0 16px;
+  height: 46px;
+  padding: 0 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid rgba(232, 238, 240, 0.1);
-  background: rgba(13, 21, 27, 0.96);
-  z-index: 6;
+  background: rgba(13, 21, 27, 0.94);
 }
 
 .pi-canvas-kicker {
@@ -4267,248 +4245,222 @@ html, body, #root { height: 100%; margin: 0; }
   border-color: rgba(73, 166, 125, 0.42);
 }
 
-.pi-orb-halo-svg {
-  position: absolute;
-  left: 50%;
-  width: 240px;
-  height: 240px;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  z-index: 4;
-}
-
-.pi-orbitals-board-wrap {
-  flex: 1 1 auto;
-  min-height: 0;
+.pi-star-stage {
+  flex: none;
+  padding: 16px 18px 12px;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  gap: 8px;
 }
 
-.pi-orbitals-host {
-  flex: 1 1 auto;
-  min-height: 0;
-  position: relative;
+.pi-star-svg {
+  width: 158px;
+  height: 158px;
+  display: block;
 }
 
-/* Harmonize vendored @kvnloo/orbitals Jarvis panel with V5 Slate-Pine Obsidian + Warm Paper Ink
-   (mountLanesPanel adds .lk-root.lk-panel[data-lk-theme='jarvis'] directly ON .pi-orbitals-host!) */
-.pi-root .pi-orbitals-host.lk-root.lk-panel[data-lk-theme='jarvis'] {
-  --lk-font: var(--pi-font);
-  --lk-display: var(--pi-serif);
-  --lk-mono: var(--pi-mono);
-  --lk-bg: #0d151b;
-  --lk-solid: #0d151b;
-  --lk-panel: rgba(243, 241, 235, 0.048);
-  --lk-fg: #f3f1eb;
-  --lk-muted: rgba(243, 241, 235, 0.62);
-  --lk-border: rgba(232, 238, 240, 0.14);
-  --jv-hairline: rgba(232, 238, 240, 0.15);
-  --jv-glass: rgba(243, 241, 235, 0.048);
-  --jv-glow: #5b8fa6;
-  --jv-holo: #f3f1eb;
-  --jv-alert: #d94f24;
-  --jv-alert-text: #f3a68c;
-  --jv-mint: #5cc294;
-  width: 100%;
-  height: 100%;
-  background: #0d151b !important;
-  border: none !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-}
-
-.pi-root .pi-orbitals-host .lk-epoch,
-.pi-root .pi-orbitals-host .lk-council-chip {
-  display: none !important;
-}
-
-/* Relabel vendored "HELPER LANES" heading to plain-English "ACTIVE CHECKS" */
-.pi-root .pi-orbitals-host .lk-dock-head .lk-micro {
-  font-size: 0 !important;
-  letter-spacing: 0 !important;
-}
-
-.pi-root .pi-orbitals-host .lk-dock-head .lk-micro::after {
-  content: "ACTIVE CHECKS";
+.pi-star-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   font-family: var(--pi-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.08em;
+  color: rgba(243, 241, 235, 0.72);
+}
+
+.pi-star-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pi-chalk);
+}
+
+.pi-star-dot.is-alert {
+  background: var(--pi-vermilion);
+}
+
+.pi-star-dot.is-ok {
+  background: var(--pi-sage-light);
+}
+
+/* Three Contextual Ephemeral Cards with In-Place Physical Collapse (ZERO Text-Over-Text!) */
+.pi-ctx-stack {
+  flex: 1 1 auto;
+  padding: 8px 16px 86px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  min-height: 0;
+}
+
+.pi-ctx-card {
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: rgba(243, 241, 235, 0.055);
+  border: 1px solid rgba(232, 238, 240, 0.14);
+  transition: none;
+}
+
+.pi-ctx-card.is-collapsed {
+  padding: 10px 14px;
+}
+
+.pi-ctx-card.is-alert {
+  background: linear-gradient(90deg, rgba(217, 79, 36, 0.18), rgba(243, 241, 235, 0.05) 45%);
+  border-color: rgba(217, 79, 36, 0.48);
+  border-left: 3px solid var(--pi-vermilion);
+}
+
+.pi-ctx-card.is-verified {
+  border-color: rgba(73, 166, 125, 0.28);
+}
+
+.pi-ctx-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pi-ctx-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.pi-ctx-mark {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-style: normal;
+  font-family: var(--pi-mono);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(243, 241, 235, 0.1);
+  color: var(--pi-chalk);
+}
+
+.pi-ctx-mark.is-alert {
+  background: rgba(217, 79, 36, 0.28);
+  color: #f6b29a;
+}
+
+.pi-ctx-mark.is-ok {
+  background: rgba(36, 110, 80, 0.28);
+  color: #8ee0ba;
+}
+
+.pi-ctx-title {
+  font-family: var(--pi-font);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--pi-chalk);
+  line-height: 1.24;
+}
+
+.pi-ctx-role {
+  flex: none;
+  padding: 2.5px 7px;
+  border-radius: 5px;
+  font-family: var(--pi-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(243, 241, 235, 0.65);
+  background: rgba(243, 241, 235, 0.06);
+  border: 1px solid rgba(232, 238, 240, 0.12);
+}
+
+.pi-ctx-role.is-alert,
+.pi-ctx-role.is-updated {
+  color: #f6b29a;
+  background: rgba(217, 79, 36, 0.18);
+  border-color: rgba(217, 79, 36, 0.42);
+}
+
+.pi-ctx-body {
+  overflow: hidden;
+  will-change: max-height, opacity;
+}
+
+.pi-ctx-was {
+  margin-top: 8px;
+  font-family: var(--pi-mono);
+  font-size: 11px;
+  line-height: 1.38;
   color: rgba(243, 241, 235, 0.56);
 }
 
-.pi-root .pi-orbitals-host.lk-root[data-lk-theme='jarvis'] .lk-call-state > .lk-cs {
-  background: none !important;
-  -webkit-background-clip: initial !important;
-  background-clip: initial !important;
-  color: var(--pi-chalk) !important;
-  font-family: var(--pi-mono) !important;
-  font-size: 13px !important;
-  letter-spacing: 0.08em !important;
-  text-transform: uppercase;
+.pi-ctx-was span {
+  display: inline-block;
+  margin-right: 6px;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #f08a69;
 }
 
-.pi-root .pi-orbitals-host .lk-cap-voice.lk-cap-lead {
-  font-family: var(--pi-serif) !important;
-  font-size: 17px !important;
-  font-weight: 500 !important;
-  line-height: 1.28 !important;
-  color: var(--pi-chalk) !important;
-  -webkit-line-clamp: 4 !important;
+.pi-ctx-was s {
+  text-decoration-color: #d94f24;
 }
 
-.pi-root .pi-orbitals-host .lk-cap-you {
-  font-size: 12.5px !important;
-  line-height: 1.32 !important;
-  color: rgba(243, 241, 235, 0.62) !important;
+.pi-ctx-detail {
+  margin: 8px 0 0;
+  font-size: 12.8px;
+  line-height: 1.4;
+  color: rgba(243, 241, 235, 0.78);
 }
 
-.pi-root .pi-orbitals-host.lk-root[data-lk-theme='jarvis'] .lk-cb-card {
-  background: rgba(243, 241, 235, 0.055) !important;
-  border: 1px solid rgba(232, 238, 240, 0.15) !important;
-  border-radius: 12px !important;
-  padding: 7px 11px !important;
+.pi-ctx-why {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(232, 238, 240, 0.09);
+  font-family: var(--pi-mono);
+  font-size: 10px;
+  line-height: 1.36;
+  color: rgba(243, 241, 235, 0.56);
 }
 
-.pi-root .pi-orbitals-host.lk-root[data-lk-theme='jarvis'] .lk-cb-card[data-kind='changed'] {
-  background: linear-gradient(90deg, rgba(217, 79, 36, 0.22), rgba(243, 241, 235, 0.05) 38%) !important;
-  border-color: rgba(217, 79, 36, 0.48) !important;
-  border-left: 3px solid var(--pi-vermilion) !important;
+.pi-ctx-why span {
+  color: rgba(243, 241, 235, 0.86);
+  font-weight: 600;
 }
 
-.pi-root .pi-orbitals-host.lk-root[data-lk-theme='jarvis'] .lk-cb-card[data-kind='changed'] .lk-cb-tag {
-  color: #f4a489 !important;
+/* Clean Folded Summary Block — glides below the 3 collapsed 1-line pills ONLY AFTER collapse finishes! */
+.pi-fold-summary {
+  margin-top: 8px;
+  padding: 14px 16px;
+  border-radius: 13px;
+  background: rgba(36, 110, 80, 0.13);
+  border: 1px solid rgba(73, 166, 125, 0.34);
 }
 
-.pi-root .pi-orbitals-host.lk-root[data-lk-theme='jarvis'] .lk-cb-card.lk-cb-glow::before,
-.pi-root .pi-orbitals-host.lk-root[data-lk-theme='jarvis'] .lk-cb-card[data-kind='needs']::before {
-  display: none !important;
-}
-
-.pi-root .pi-orbitals-host.lk-root[data-lk-theme='jarvis'] .lk-cb-card[data-kind='needs'] {
-  border: 1px solid rgba(217, 79, 36, 0.55) !important;
-  background: rgba(217, 79, 36, 0.1) !important;
-}
-
-.pi-root .pi-orbitals-host.lk-root[data-lk-theme='jarvis'] .lk-cb-act.lk-cb-primary {
-  border-color: var(--pi-vermilion) !important;
-  background: var(--pi-vermilion) !important;
-  color: #ffffff !important;
-}
-
-.pi-root .pi-orbitals-host.lk-root[data-lk-theme='jarvis'] .lk-chip {
-  height: 32px !important;
-  border-radius: 8px !important;
-  background: rgba(243, 241, 235, 0.055) !important;
-  border-color: rgba(232, 238, 240, 0.15) !important;
-  font-size: 12px !important;
-}
-
-.pi-root .pi-orbitals-host .lk-dock {
-  padding-top: 6px !important;
-}
-
-/* Never leak vendored collapsed HISTORY sheet or scrim behind film captions; reserve crisp bottom caption lane */
-.pi-root.is-film .pi-orbitals-host .lk-sheet,
-.pi-root.is-film .pi-orbitals-host .lk-scrim {
-  display: none !important;
-}
-
-.pi-root.is-film .pi-orbitals-host .lk-phone {
-  gap: 6px !important;
-  padding-top: 8px !important;
-  padding-bottom: 72px !important;
-}
-
-.pi-root.is-film .pi-orbitals-host .lk-cb-card {
-  padding: 6px 10px !important;
-}
-
-.pi-root.is-film .pi-orbitals-host .lk-chip {
-  height: 30px !important;
-}
-
-/* Ephemeral Folded Receipt Rail (`receiptCollapse: 0 -> 1`) */
-.pi-receipt-fold {
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 118px;
-  padding: 16px;
-  border-radius: 16px;
-  background: rgba(19, 31, 40, 0.96);
-  border: 1px solid rgba(73, 166, 125, 0.38);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.48);
-  z-index: 12;
-}
-
-.pi-receipt-fold-head {
-  display: flex;
-  justify-content: space-between;
+.pi-fold-summary-kicker {
   font-family: var(--pi-mono);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.08em;
   color: #8ee0ba;
-  margin-bottom: 12px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid rgba(232, 238, 240, 0.1);
+  margin-bottom: 6px;
 }
 
-.pi-receipt-fold-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.pi-receipt-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 11px;
-  border-radius: 10px;
-  background: rgba(243, 241, 235, 0.055);
-  border: 1px solid rgba(232, 238, 240, 0.12);
-}
-
-.pi-receipt-check {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: rgba(36, 110, 80, 0.28);
-  color: #8ee0ba;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.pi-receipt-copy {
-  display: flex;
-  flex-direction: column;
-}
-
-.pi-receipt-copy strong {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--pi-chalk);
-}
-
-.pi-receipt-copy span {
-  font-family: var(--pi-mono);
-  font-size: 10.5px;
-  color: var(--pi-chalk-soft);
-}
-
-.pi-receipt-fold-note {
-  margin-top: 12px;
+.pi-fold-summary-note {
+  margin: 0;
   font-family: var(--pi-serif);
   font-style: italic;
-  font-size: 13.5px;
-  line-height: 1.38;
-  color: rgba(243, 241, 235, 0.8);
+  font-size: 14px;
+  line-height: 1.4;
+  color: rgba(243, 241, 235, 0.88);
 }
 
 /* ============================================================================
