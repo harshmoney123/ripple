@@ -644,12 +644,16 @@
 }
 
 .pi-orbitals-host .lk-phone {
-  padding: 14px 16px calc(var(--lk-peek) + 6px);
-  gap: 9px;
+  padding: 12px 16px calc(var(--lk-peek) + 4px);
+  gap: 7px;
 }
 
 .pi-orbitals-host .lk-orbit-host {
-  margin: -4px 0 -6px;
+  margin: -6px 0 -8px;
+}
+
+.pi-orbitals-host .lk-cb {
+  overflow: hidden;
 }
 
 /* ============================================================================

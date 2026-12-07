@@ -288,7 +288,7 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
       layout: "phone",
       board: "v2",
       max: 5,
-      phoneSize: 210,
+      phoneSize: 176,
       fps: 30,
       dev: false,
     });

@@ -661,7 +661,7 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
   ev(25.4, {
     type: "decision",
     id: "pad-fix",
-    text: "Run mobile padding fix on Display 2?",
+    text: "Fix padding?",
     actions: ["Run Display 2", "Later"],
     lane: "large-codex",
     role: "large",
