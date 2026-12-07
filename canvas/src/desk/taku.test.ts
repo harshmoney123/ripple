@@ -1,6 +1,13 @@
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { restore, serialize } from "@kvnloo/canvas-wm";
 import { SEEDS, taku } from "./seeds";
+import {
+  RIPPLE_TAKU_BRAND,
+  RIPPLE_TAKU_FAVICON_DATA_URI,
+  RippleTakuAppIcon,
+  RippleTakuLockup,
+} from "./takuBrand";
 import {
   describeOrbitalsAt,
   describePhoneOrbitalsAt,
@@ -335,5 +342,24 @@ describe("TakuPhoneInfinity 5-model Orbitals & spatial world geometry", () => {
     expect(arc.pointAt(0)).toEqual({ x: 0, y: 0 });
     expect(arc.pointAt(1)).toEqual({ x: 260, y: -820 });
     expect(arc.pathD.startsWith("M 0.0 0.0 Q ")).toBe(true);
+  });
+
+  it("renders authentic Ripple × Taku OS co-brand marks and favicon", () => {
+    expect(RIPPLE_TAKU_BRAND.name).toBe("Ripple × Taku OS");
+    expect(RIPPLE_TAKU_BRAND.takuCoral).toBe("#FF5A1F");
+    expect(RIPPLE_TAKU_BRAND.takuObsidian).toBe("#16140F");
+    expect(RIPPLE_TAKU_FAVICON_DATA_URI.startsWith("data:image/svg+xml,")).toBe(true);
+    expect(decodeURIComponent(RIPPLE_TAKU_FAVICON_DATA_URI)).toContain("#FF5A1F");
+
+    const lockupHtml = renderToStaticMarkup(RippleTakuLockup({ variant: "pearl", showTag: true }));
+    expect(lockupHtml).toContain("Ripple");
+    expect(lockupHtml).toContain("Taku OS");
+    expect(lockupHtml).toContain('data-brand-mark="ripple"');
+    expect(lockupHtml).toContain('data-brand-mark="taku-os"');
+    expect(lockupHtml).toContain("#FF5A1F");
+
+    const iconHtml = renderToStaticMarkup(RippleTakuAppIcon({ size: 48 }));
+    expect(iconHtml).toContain('data-brand-mark="ripple-taku-icon"');
+    expect(iconHtml).toContain("#FF5A1F");
   });
 });

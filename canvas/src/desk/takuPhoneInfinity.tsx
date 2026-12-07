@@ -11,6 +11,7 @@ import "./vendor/orbitals/orbitals.base.css";
 import "./vendor/orbitals/jarvis.css";
 import "./vendor/orbitals/glass.css";
 import { MIRROR_SLOTS } from "./takuMirror";
+import { RIPPLE_TAKU_BRAND, RippleTakuAppIcon, RippleTakuLockup } from "./takuBrand";
 import {
   registerJarvisWebGLOrb,
   TAKU_PHONE_ORBITALS_MOMENTS,
@@ -845,11 +846,12 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
             </div>
 
             <div className="pi-home-head">
-              <div className="pi-home-date">Monday · San Francisco · 62°</div>
-              <div className="pi-home-title-row">
-                <h1 className="pi-home-title">Morning Brief</h1>
+              <div className="pi-home-brand-row">
+                <RippleTakuLockup variant="compact" />
                 <span className="pi-concept-tag" data-testid="home-concept-pill">Concept</span>
               </div>
+              <div className="pi-home-date">Monday · San Francisco · 62°</div>
+              <h1 className="pi-home-title">Morning Brief</h1>
             </div>
 
             <div className="pi-home-stack">
@@ -1461,6 +1463,13 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
         </nav>
       )}
 
+      {/* Subtle Top Co-Brand Glass Pill when zoomed out across Infinity */}
+      {cam.zoom < 0.45 && (
+        <div className="pi-infinity-brand" data-testid="infinity-brand-pill" aria-hidden>
+          <RippleTakuLockup variant="glass" />
+        </div>
+      )}
+
       {/* Optional Clean Glass End-Card Overlay */}
       {endCard > 0.005 && (
         <div className="pi-endcard" style={{ opacity: endCard.toFixed(3) }} data-testid="infinity-endcard">
@@ -1468,10 +1477,13 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
             className="pi-endcard-box"
             style={{ transform: `scale(${(0.95 + 0.05 * endCard).toFixed(3)})` }}
           >
-            <div className="pi-endcard-kicker">Taku × Ripple · Orbitals</div>
-            <h2 className="pi-endcard-title">Infinite Phone OS</h2>
+            <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
+              <RippleTakuAppIcon size={52} />
+            </div>
+            <div className="pi-endcard-kicker">{RIPPLE_TAKU_BRAND.tagline}</div>
+            <h2 className="pi-endcard-title">{RIPPLE_TAKU_BRAND.name}</h2>
             <p className="pi-endcard-sub">
-              Five BYO models orbiting. Six virtual phone screens. Display 0 untouched.
+              Five BYO models orbiting. Six virtual phone screens. One calm card back in your Feed.
             </p>
           </div>
         </div>

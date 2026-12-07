@@ -1170,3 +1170,28 @@
   .tk-bio-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .tk-orb-caption { display: none; }
 }
+
+/* ---------- Ripple × Taku OS Co-Brand Lockup (Widget & Desk) ---------- */
+.rt-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--dk-font-display, system-ui, sans-serif);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.rt-lockup.is-compact { font-size: 13px; color: #16140f; }
+.rt-cross { font-weight: 500; opacity: 0.45; margin: 0 -1px; }
+.rt-subtag {
+  font-family: var(--dk-font-mono, ui-monospace, monospace);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(255, 90, 31, 0.12);
+  color: #c74110;
+}

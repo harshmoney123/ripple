@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { mountVoiceOrb } from "./vendor/orbitals/orbitals.js";
+import { RIPPLE_TAKU_BRAND, RippleTakuAppIcon, RippleTakuLockup } from "./takuBrand";
 import {
   TAKU_ORBITALS_LANES,
   takuOrbitalsBus,
@@ -58,7 +59,15 @@ export function TakuWidget({ onExpand }: { onExpand: () => void }) {
       <div className="tk-widget-shell">
         <div className="tk-widget-statusbar">
           <span>08:42</span>
-          <span>S25 Ultra · Taku OS · Display 0</span>
+          <span>S25 Ultra · {RIPPLE_TAKU_BRAND.name} · Display 0</span>
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 4 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+            <RippleTakuAppIcon size={32} />
+            <RippleTakuLockup variant="compact" showTag />
+          </div>
+          <span className="tk-pill is-ok">Display 0 Clear</span>
         </div>
 
         <div className="tk-widget-clock">
@@ -101,7 +110,7 @@ export function TakuWidget({ onExpand }: { onExpand: () => void }) {
 
         <article className="tk-card" data-testid="widget-feed-pr89">
           <div className="tk-between">
-            <span className="tk-pill is-brand">PR #89 · kvnloo/taku-os</span>
+            <span className="tk-pill is-brand">PR #89 · kvnloo/ripple</span>
             <span className="tk-pill is-ok">14/14 Green</span>
           </div>
           <h3 className="tk-card-title">Display-0 Guard Verified Fail-Closed</h3>

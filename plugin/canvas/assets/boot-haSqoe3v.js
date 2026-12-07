@@ -1,6 +1,6 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-BPs6O50n.js","assets/protocol-CxI9IX4R.js","assets/index-CpW1jcoZ.js","assets/index-BR4qiAL9.css"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-DQ6Ou3-p.js","assets/protocol-CxI9IX4R.js","assets/index-COxDvQ6G.js","assets/index-BR4qiAL9.css"])))=>i.map(i=>d[i]);
 import { d as __toESM, l as require_react, o as require_jsx_runtime, s as require_client } from "./protocol-CxI9IX4R.js";
-import { a as parseEnvelope, i as Sequencer, n as initToken, o as strokePath, r as withT, t as __vitePreload } from "./index-CpW1jcoZ.js";
+import { a as parseEnvelope, i as Sequencer, n as initToken, o as strokePath, r as withT, t as __vitePreload } from "./index-COxDvQ6G.js";
 // node_modules/@kvnloo/canvas-wm/src/types.ts
 /** What a window shows. The renderer owns the mapping from kind to component. */
 var WINDOW_KINDS = [
@@ -37261,7 +37261,7 @@ function TakuWindowBody({ view, slotKey, compact = false }) {
 	}
 }
 // src/desk/windows.tsx
-var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-BPs6O50n.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3])));
+var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-DQ6Ou3-p.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3])));
 /**
 * What a window shows, by kind. `dzi` draws nothing here: its pixels come from the desk's one tile canvas,
 * which sits under the window chrome. Everything heavy is lazy or attribute-driven: `<video>` is played and
@@ -37783,6 +37783,242 @@ function WinTelemetry({ s }) {
 		]
 	});
 }
+// src/desk/takuBrand.tsx
+/**
+* Co-brand identity system for `Ripple × Taku OS`.
+*
+* Harmonizes:
+*  - Ripple's concentric spatial wave geometry (infinite zoom rings from core intent dot)
+*  - Taku OS's authentic brand mark (`Taku-OS/taku-os` `taku_brand_mark.xml`, Apache-2.0):
+*    obsidian squircle `#16140F`, warm pearl ribbon `#FFFDFA`, and signature vermilion orb `#FF5A1F`.
+*/
+var RIPPLE_TAKU_BRAND = {
+	name: "Ripple × Taku OS",
+	shortName: "Ripple × Taku",
+	tagline: "Infinite Phone OS",
+	takuCoral: "#FF5A1F",
+	takuObsidian: "#16140F",
+	takuPearl: "#FFFDFA",
+	rippleCyan: "#5BB8D4",
+	rippleHolo: "#8EE4FF"
+};
+/** Crisp geometric Ripple concentric spatial wave mark. */
+function RippleMark({ size = 20, tone = "pearl", className }) {
+	const outer = tone === "glass" ? "rgba(142,228,255,0.42)" : "rgba(22,20,15,0.22)";
+	const mid = tone === "glass" ? "rgba(142,228,255,0.78)" : "rgba(22,20,15,0.56)";
+	const core = tone === "glass" ? "#8EE4FF" : "#16140F";
+	const accent = RIPPLE_TAKU_BRAND.takuCoral;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+		width: size,
+		height: size,
+		viewBox: "0 0 32 32",
+		fill: "none",
+		className,
+		"aria-hidden": "true",
+		"data-brand-mark": "ripple",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+				cx: "16",
+				cy: "16",
+				r: "13.2",
+				stroke: outer,
+				strokeWidth: "1.6",
+				strokeDasharray: "3.2 2.4"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+				cx: "16",
+				cy: "16",
+				r: "8.6",
+				stroke: mid,
+				strokeWidth: "1.8"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+				cx: "16",
+				cy: "16",
+				r: "3.6",
+				fill: core
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+				cx: "24.5",
+				cy: "9.5",
+				r: "2.2",
+				fill: accent
+			})
+		]
+	});
+}
+/**
+* Authentic Taku OS brand mark derived directly from `Taku-OS/taku-os`
+* `system/memory/res/drawable/taku_brand_mark.xml` (Apache-2.0).
+*/
+function TakuOsMark({ size = 20, className }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+		width: size,
+		height: size,
+		viewBox: "0 0 512 512",
+		fill: "none",
+		className,
+		"aria-hidden": "true",
+		"data-brand-mark": "taku-os",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+				width: "512",
+				height: "512",
+				rx: "112",
+				fill: "#16140F"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+				fill: "#FFFDFA",
+				d: "M260.639 86.75C257.84 86.7986 254.531 89.561 247.918 95.0887L73.2966 241.042C71.6147 242.449 70.7739 243.152 70.1706 244.013C69.6363 244.777 69.2413 245.628 69.0023 246.528C68.7324 247.545 68.7365 248.641 68.7453 250.835L69.208 365.415C69.2427 374.035 69.2604 378.346 71.028 380.519C72.5648 382.407 74.8853 383.486 77.3201 383.445C80.1211 383.395 83.4282 380.631 90.0421 375.102L264.663 229.149C266.345 227.744 267.187 227.041 267.79 226.18C268.324 225.417 268.721 224.564 268.96 223.664C269.231 222.647 269.223 221.551 269.214 219.36L268.752 104.778C268.716 96.1596 268.7 91.8485 266.931 89.6751C265.395 87.7862 263.075 86.7079 260.639 86.75Z"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+				cx: "375",
+				cy: "305",
+				r: "99",
+				fill: "#FF5A1F"
+			})
+		]
+	});
+}
+/** Unified `Ripple × Taku OS` app icon: concentric ripple rings radiating from Taku's `#FF5A1F` coral orb. */
+function RippleTakuAppIcon({ size = 40, className }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+		width: size,
+		height: size,
+		viewBox: "0 0 64 64",
+		fill: "none",
+		className,
+		"aria-label": "Ripple × Taku OS app icon",
+		"data-brand-mark": "ripple-taku-icon",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("defs", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
+				id: "rt-bg",
+				x1: "8",
+				y1: "4",
+				x2: "58",
+				y2: "62",
+				gradientUnits: "userSpaceOnUse",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+						offset: "0%",
+						stopColor: "#1E2233"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+						offset: "55%",
+						stopColor: "#141310"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+						offset: "100%",
+						stopColor: "#0C0D12"
+					})
+				]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("radialGradient", {
+				id: "rt-glow",
+				cx: "72%",
+				cy: "62%",
+				r: "54%",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+						offset: "0%",
+						stopColor: "#FF5A1F",
+						stopOpacity: "0.42"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+						offset: "60%",
+						stopColor: "#8EE4FF",
+						stopOpacity: "0.14"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+						offset: "100%",
+						stopColor: "#16140F",
+						stopOpacity: "0"
+					})
+				]
+			})] }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+				x: "1",
+				y: "1",
+				width: "62",
+				height: "62",
+				rx: "15",
+				fill: "url(#rt-bg)",
+				stroke: "rgba(255,255,255,0.18)",
+				strokeWidth: "1.2"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+				x: "1",
+				y: "1",
+				width: "62",
+				height: "62",
+				rx: "15",
+				fill: "url(#rt-glow)"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+				cx: "44",
+				cy: "39",
+				r: "24",
+				stroke: "rgba(142,228,255,0.22)",
+				strokeWidth: "1.2",
+				strokeDasharray: "3 3"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+				cx: "44",
+				cy: "39",
+				r: "17",
+				stroke: "rgba(142,228,255,0.44)",
+				strokeWidth: "1.3"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+				fill: "#FFFDFA",
+				d: "M32.2 12.2C31.7 12.2 31.1 12.7 30.1 13.5L11.8 28.8C11.1 29.4 11 30 11 30.9L11.1 44.8C11.1 46.1 11.4 46.7 12.3 46.7C12.8 46.7 13.4 46.2 14.4 45.4L32.7 30.1C33.4 29.5 33.5 28.9 33.5 28L33.4 14.1C33.4 12.8 33.1 12.2 32.2 12.2Z"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+				cx: "44",
+				cy: "39",
+				r: "10.8",
+				fill: "#FF5A1F"
+			})
+		]
+	});
+}
+/**
+* Reusable `Ripple × Taku OS` co-branded lockup pill / header wordmark.
+*/
+function RippleTakuLockup({ variant = "pearl", showTag = false, className = "", style }) {
+	const isGlass = variant === "glass";
+	const iconSize = variant === "compact" ? 16 : 18;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+		className: `rt-lockup is-${variant}${className ? ` ${className}` : ""}`,
+		"data-testid": "ripple-taku-lockup",
+		style,
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RippleMark, {
+				size: iconSize,
+				tone: isGlass ? "glass" : "pearl"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "rt-word",
+				children: "Ripple"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "rt-cross",
+				"aria-hidden": "true",
+				children: "×"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TakuOsMark, { size: iconSize }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "rt-word",
+				children: "Taku OS"
+			}),
+			showTag && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "rt-subtag",
+				children: "Concept"
+			})
+		]
+	});
+}
+/** Data-URI SVG favicon for the `Ripple × Taku OS` browser tab. */
+var RIPPLE_TAKU_FAVICON_DATA_URI = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#16140F"/><circle cx="44" cy="39" r="22" fill="none" stroke="#8EE4FF" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="4 3"/><circle cx="44" cy="39" r="15.5" fill="none" stroke="#8EE4FF" stroke-opacity="0.6" stroke-width="2"/><path fill="#FFFDFA" d="M32.2 12.2C31.7 12.2 31.1 12.7 30.1 13.5L11.8 28.8C11.1 29.4 11 30 11 30.9L11.1 44.8C11.1 46.1 11.4 46.7 12.3 46.7C12.8 46.7 13.4 46.2 14.4 45.4L32.7 30.1C33.4 29.5 33.5 28.9 33.5 28L33.4 14.1C33.4 12.8 33.1 12.2 32.2 12.2Z"/><circle cx="44" cy="39" r="10.8" fill="#FF5A1F"/></svg>`);
 // src/desk/takuWidget.tsx
 /**
 * Standalone Home Widget Mode (`?board=taku&widget=1`):
@@ -37830,7 +38066,34 @@ function TakuWidget({ onExpand }) {
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "tk-widget-statusbar",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "08:42" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "S25 Ultra · Taku OS · Display 0" })]
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "08:42" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+						"S25 Ultra · ",
+						RIPPLE_TAKU_BRAND.name,
+						" · Display 0"
+					] })]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					style: {
+						display: "flex",
+						alignItems: "center",
+						justifyContent: "space-between",
+						gap: 10,
+						marginTop: 4
+					},
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						style: {
+							display: "flex",
+							alignItems: "center",
+							gap: 9
+						},
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RippleTakuAppIcon, { size: 32 }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RippleTakuLockup, {
+							variant: "compact",
+							showTag: true
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "tk-pill is-ok",
+						children: "Display 0 Clear"
+					})]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "tk-widget-clock",
@@ -37912,7 +38175,7 @@ function TakuWidget({ onExpand }) {
 							className: "tk-between",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "tk-pill is-brand",
-								children: "PR #89 · kvnloo/taku-os"
+								children: "PR #89 · kvnloo/ripple"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "tk-pill is-ok",
 								children: "14/14 Green"
@@ -40174,20 +40437,24 @@ function TakuPhoneInfinity({ film = false }) {
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "pi-home-head",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "pi-home-date",
-										children: "Monday · San Francisco · 62°"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "pi-home-title-row",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "pi-home-brand-row",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RippleTakuLockup, { variant: "compact" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "pi-concept-tag",
+												"data-testid": "home-concept-pill",
+												children: "Concept"
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "pi-home-date",
+											children: "Monday · San Francisco · 62°"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
 											className: "pi-home-title",
 											children: "Morning Brief"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "pi-concept-tag",
-											"data-testid": "home-concept-pill",
-											children: "Concept"
-										})]
-									})]
+										})
+									]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "pi-home-stack",
@@ -41156,6 +41423,12 @@ function TakuPhoneInfinity({ film = false }) {
 					children: "∞"
 				})]
 			}),
+			cam.zoom < .45 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "pi-infinity-brand",
+				"data-testid": "infinity-brand-pill",
+				"aria-hidden": true,
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RippleTakuLockup, { variant: "glass" })
+			}),
 			endCard > .005 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "pi-endcard",
 				style: { opacity: endCard.toFixed(3) },
@@ -41165,16 +41438,24 @@ function TakuPhoneInfinity({ film = false }) {
 					style: { transform: `scale(${(.95 + .05 * endCard).toFixed(3)})` },
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							style: {
+								display: "flex",
+								justifyContent: "center",
+								marginBottom: 14
+							},
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RippleTakuAppIcon, { size: 52 })
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 							className: "pi-endcard-kicker",
-							children: "Taku × Ripple · Orbitals"
+							children: RIPPLE_TAKU_BRAND.tagline
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 							className: "pi-endcard-title",
-							children: "Infinite Phone OS"
+							children: RIPPLE_TAKU_BRAND.name
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 							className: "pi-endcard-sub",
-							children: "Five BYO models orbiting. Six virtual phone screens. Display 0 untouched."
+							children: "Five BYO models orbiting. Six virtual phone screens. One calm card back in your Feed."
 						})
 					]
 				})
@@ -41183,6 +41464,18 @@ function TakuPhoneInfinity({ film = false }) {
 	});
 }
 // src/desk/boot.tsx
+function applyRippleTakuDocumentBrand() {
+	if (typeof document === "undefined") return;
+	document.title = `${RIPPLE_TAKU_BRAND.name} — ${RIPPLE_TAKU_BRAND.tagline}`;
+	let icon = document.querySelector("link[rel=\"icon\"]");
+	if (!icon) {
+		icon = document.createElement("link");
+		icon.rel = "icon";
+		document.head.appendChild(icon);
+	}
+	icon.type = "image/svg+xml";
+	icon.href = RIPPLE_TAKU_FAVICON_DATA_URI;
+}
 /**
 * The spatial desk page: `/?mode=desk&board=<id>#t=<token>`. No Loro room, no relay: a board is its owner's desk,
 * stored on the server that serves it (token-guarded) or, off the server, in localStorage.
@@ -41194,6 +41487,7 @@ async function mountDesk(root) {
 	initToken();
 	const q = new URLSearchParams(location.search);
 	const boardId = q.get("board") ?? "pretotypes";
+	if (boardId === "taku") applyRippleTakuDocumentBrand();
 	if (boardId === "taku" && q.get("infinity") === "1") {
 		(0, import_client.createRoot)(root).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TakuPhoneInfinity, { film: q.has("film") }));
 		return;
