@@ -726,7 +726,7 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
         "conflict",
         {
           said: "Five models are orbiting now. Hold on — Opus caught a Display 0 edge case.",
-          saidAt: 18.4,
+          saidAt: 14.5,
         },
       ],
       [
@@ -734,7 +734,7 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
         "council",
         {
           said: "Five models are orbiting now. Hold on — Opus caught a Display 0 edge case.",
-          saidAt: 18.4,
+          saidAt: 14.5,
         },
       ],
       [
@@ -742,7 +742,7 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
         "answered",
         {
           said: "Five models are orbiting now. Hold on — Opus caught a Display 0 edge case. Council settled it fail-closed.",
-          saidAt: 25.0,
+          saidAt: 19.0,
         },
       ],
       [30.2, "working"],

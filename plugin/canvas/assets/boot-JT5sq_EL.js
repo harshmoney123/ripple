@@ -1,6 +1,6 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-tZ9R1CQI.js","assets/protocol-CxI9IX4R.js","assets/index-BG3XgX9i.js","assets/index-BR4qiAL9.css"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-DnWFNvxP.js","assets/protocol-CxI9IX4R.js","assets/index-DiaxXYO_.js","assets/index-BR4qiAL9.css"])))=>i.map(i=>d[i]);
 import { d as __toESM, l as require_react, o as require_jsx_runtime, s as require_client } from "./protocol-CxI9IX4R.js";
-import { a as parseEnvelope, i as Sequencer, n as initToken, o as strokePath, r as withT, t as __vitePreload } from "./index-BG3XgX9i.js";
+import { a as parseEnvelope, i as Sequencer, n as initToken, o as strokePath, r as withT, t as __vitePreload } from "./index-DiaxXYO_.js";
 // node_modules/@kvnloo/canvas-wm/src/types.ts
 /** What a window shows. The renderer owns the mapping from kind to component. */
 var WINDOW_KINDS = [
@@ -35473,7 +35473,7 @@ function buildTakuPhoneOrbitalsScenario() {
 				"conflict",
 				{
 					said: "Five models are orbiting now. Hold on — Opus caught a Display 0 edge case.",
-					saidAt: 18.4
+					saidAt: 14.5
 				}
 			],
 			[
@@ -35481,7 +35481,7 @@ function buildTakuPhoneOrbitalsScenario() {
 				"council",
 				{
 					said: "Five models are orbiting now. Hold on — Opus caught a Display 0 edge case.",
-					saidAt: 18.4
+					saidAt: 14.5
 				}
 			],
 			[
@@ -35489,7 +35489,7 @@ function buildTakuPhoneOrbitalsScenario() {
 				"answered",
 				{
 					said: "Five models are orbiting now. Hold on — Opus caught a Display 0 edge case. Council settled it fail-closed.",
-					saidAt: 25
+					saidAt: 19
 				}
 			],
 			[30.2, "working"],
@@ -37282,7 +37282,7 @@ function TakuWindowBody({ view, slotKey, compact = false }) {
 	}
 }
 // src/desk/windows.tsx
-var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-tZ9R1CQI.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3])));
+var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-DnWFNvxP.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3])));
 /**
 * What a window shows, by kind. `dzi` draws nothing here: its pixels come from the desk's one tile canvas,
 * which sits under the window chrome. Everything heavy is lazy or attribute-driven: `<video>` is played and
@@ -42027,7 +42027,7 @@ function TakuPhoneInfinity({ film = false }) {
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
 										cx: "0",
 										cy: "0",
-										r: "102",
+										r: "94",
 										fill: "none",
 										stroke: orbitalsRingMode === "verified" ? "rgba(34, 197, 94, 0.34)" : orbitalsRingMode === "dissent" ? "rgba(204, 68, 102, 0.34)" : "rgba(91, 184, 212, 0.28)",
 										strokeWidth: "1.2",
@@ -42036,23 +42036,23 @@ function TakuPhoneInfinity({ film = false }) {
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
 										cx: "0",
 										cy: "0",
-										r: "82",
+										r: "76",
 										fill: "none",
 										stroke: orbitalsRingMode === "verified" ? "rgba(74, 222, 128, 0.5)" : orbitalsRingMode === "dissent" ? "rgba(255, 107, 143, 0.45)" : "rgba(155, 96, 255, 0.36)",
 										strokeWidth: "1.4"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-										d: "M -76 -48 A 90 90 0 0 1 82 -36",
+										d: "M -70 -44 A 83 83 0 0 1 75 -33",
 										fill: "none",
 										stroke: orbitalsRingMode === "verified" ? "url(#pi-orb-emerald-arc)" : orbitalsRingMode === "dissent" ? "url(#pi-orb-rose-arc)" : "url(#pi-orb-cyan-arc)",
-										strokeWidth: "2.6",
+										strokeWidth: "2.5",
 										strokeLinecap: "round"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-										d: "M 80 42 A 90 90 0 0 1 -78 46",
+										d: "M 73 39 A 83 83 0 0 1 -71 42",
 										fill: "none",
 										stroke: orbitalsSummary.hasChangedCard ? "url(#pi-orb-emerald-arc)" : "url(#pi-orb-cyan-arc)",
-										strokeWidth: "2.2",
+										strokeWidth: "2.1",
 										strokeLinecap: "round",
 										opacity: "0.85"
 									}),
@@ -42061,7 +42061,7 @@ function TakuPhoneInfinity({ film = false }) {
 										"data-testid": "orbitals-dissent-ring",
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("polygon", {
-												points: "0,-96 83,48 -83,48",
+												points: "0,-86 74,43 -74,43",
 												fill: "rgba(204, 68, 102, 0.06)",
 												stroke: "rgba(255, 138, 166, 0.46)",
 												strokeWidth: "1.35",
@@ -42070,7 +42070,7 @@ function TakuPhoneInfinity({ film = false }) {
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
 												cx: "0",
 												cy: "0",
-												r: "93",
+												r: "85",
 												fill: "none",
 												stroke: "#cc4466",
 												strokeWidth: "2",
@@ -42078,20 +42078,20 @@ function TakuPhoneInfinity({ film = false }) {
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
 												cx: "0",
-												cy: "-96",
-												r: "4.2",
+												cy: "-86",
+												r: "4",
 												fill: "#ff8aa6"
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-												cx: "83",
-												cy: "48",
-												r: "3.6",
+												cx: "74",
+												cy: "43",
+												r: "3.4",
 												fill: "#8ee4ff"
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-												cx: "-83",
-												cy: "48",
-												r: "3.6",
+												cx: "-74",
+												cy: "43",
+												r: "3.4",
 												fill: "#a48bff"
 											})
 										]
@@ -42099,7 +42099,7 @@ function TakuPhoneInfinity({ film = false }) {
 									(orbitalsRingMode === "verified" || orbitalsSummary.hasChangedCard) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
 										cx: "0",
 										cy: "0",
-										r: "112",
+										r: "101",
 										fill: "none",
 										stroke: "#22c55e",
 										strokeWidth: orbitalsRingMode === "verified" ? "2.4" : "1.7",

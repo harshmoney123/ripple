@@ -1998,11 +1998,11 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
                 </linearGradient>
               </defs>
 
-              {/* Outer atmospheric guide rings */}
+              {/* Outer atmospheric guide rings (tightly bounded inside 176px orb lane — zero overlap with COUNCIL badge or YOU!) */}
               <circle
                 cx="0"
                 cy="0"
-                r="102"
+                r="94"
                 fill="none"
                 stroke={
                   orbitalsRingMode === "verified"
@@ -2017,7 +2017,7 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
               <circle
                 cx="0"
                 cy="0"
-                r="82"
+                r="76"
                 fill="none"
                 stroke={
                   orbitalsRingMode === "verified"
@@ -2031,7 +2031,7 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
 
               {/* Glowing orbital comet trail arcs */}
               <path
-                d="M -76 -48 A 90 90 0 0 1 82 -36"
+                d="M -70 -44 A 83 83 0 0 1 75 -33"
                 fill="none"
                 stroke={
                   orbitalsRingMode === "verified"
@@ -2040,14 +2040,14 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
                       ? "url(#pi-orb-rose-arc)"
                       : "url(#pi-orb-cyan-arc)"
                 }
-                strokeWidth="2.6"
+                strokeWidth="2.5"
                 strokeLinecap="round"
               />
               <path
-                d="M 80 42 A 90 90 0 0 1 -78 46"
+                d="M 73 39 A 83 83 0 0 1 -71 42"
                 fill="none"
                 stroke={orbitalsSummary.hasChangedCard ? "url(#pi-orb-emerald-arc)" : "url(#pi-orb-cyan-arc)"}
-                strokeWidth="2.2"
+                strokeWidth="2.1"
                 strokeLinecap="round"
                 opacity="0.85"
               />
@@ -2056,7 +2056,7 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
               {orbitalsRingMode === "dissent" && (
                 <g className="pi-orb-council-lattice" data-testid="orbitals-dissent-ring">
                   <polygon
-                    points="0,-96 83,48 -83,48"
+                    points="0,-86 74,43 -74,43"
                     fill="rgba(204, 68, 102, 0.06)"
                     stroke="rgba(255, 138, 166, 0.46)"
                     strokeWidth="1.35"
@@ -2065,15 +2065,15 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
                   <circle
                     cx="0"
                     cy="0"
-                    r="93"
+                    r="85"
                     fill="none"
                     stroke="#cc4466"
                     strokeWidth="2"
                     strokeOpacity="0.65"
                   />
-                  <circle cx="0" cy="-96" r="4.2" fill="#ff8aa6" />
-                  <circle cx="83" cy="48" r="3.6" fill="#8ee4ff" />
-                  <circle cx="-83" cy="48" r="3.6" fill="#a48bff" />
+                  <circle cx="0" cy="-86" r="4" fill="#ff8aa6" />
+                  <circle cx="74" cy="43" r="3.4" fill="#8ee4ff" />
+                  <circle cx="-74" cy="43" r="3.4" fill="#a48bff" />
                 </g>
               )}
 
@@ -2082,7 +2082,7 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
                 <circle
                   cx="0"
                   cy="0"
-                  r="112"
+                  r="101"
                   fill="none"
                   stroke="#22c55e"
                   strokeWidth={orbitalsRingMode === "verified" ? "2.4" : "1.7"}
