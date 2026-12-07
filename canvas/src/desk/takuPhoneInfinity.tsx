@@ -441,9 +441,10 @@ function EphemeralCanvasSurface({
   const summaryReveal = easeOutCubic(clamp01((collapseP - 0.68) / 0.32));
 
   // Smooth deterministic orbital kinematics driven by continuous `sceneTime` (zero static frames!)
-  const ringDeg = (sceneTime * 18) % 360;
-  const counterDeg = (-sceneTime * 11) % 360;
-  const breathe = 1 + Math.sin(sceneTime * 2.2) * 0.045;
+  const ringDeg = (sceneTime * 28) % 360;
+  const counterDeg = (-sceneTime * 19) % 360;
+  const breathe = 1 + Math.sin(sceneTime * 2.4) * 0.055;
+  const checkScanPct = Math.round(12 + clamp01((sceneTime - 10.9) / 5.75) * 82);
 
   const moteColor = (idx: number) => {
     if (phase === "folded" || phase === "settled") return "#49a67d";
@@ -615,7 +616,7 @@ function EphemeralCanvasSurface({
             <div
               className="pi-ctx-body"
               style={{
-                maxHeight: `${Math.round(detailKeep * 108)}px`,
+                maxHeight: `${Math.round(detailKeep * 124)}px`,
                 opacity: detailOpacity.toFixed(3),
               }}
             >
@@ -630,9 +631,14 @@ function EphemeralCanvasSurface({
                 </p>
               )}
               {phase === "checking" && (
-                <p className="pi-ctx-detail">
-                  Testing full tall-screen scroll &amp; cold launch on an off-screen display.
-                </p>
+                <>
+                  <p className="pi-ctx-detail">
+                    Testing full tall-screen scroll &amp; cold launch on an off-screen display.
+                  </p>
+                  <div className="pi-ctx-scan-track" aria-hidden>
+                    <div className="pi-ctx-scan-fill" style={{ width: `${checkScanPct}%` }} />
+                  </div>
+                </>
               )}
               <div className="pi-ctx-why">
                 <span>Why it&apos;s here:</span>{" "}
@@ -1306,11 +1312,14 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
   const facingSurfaceId = poseLayout.facingSurfaceId ?? "tv";
   const facingSurfaceSpec = CONNECTED_SURFACE_MAP[facingSurfaceId];
 
-  // Calm human-readable room orientation (zero unexplained degrees/meters in film mode!)
-  const filmOrientationText =
-    Math.abs(pose.headingDeg) < 2.5
-      ? "Facing 85\" Living Room TV · Straight ahead"
-      : "Aligning with 85\" Living Room TV…";
+  // Subtle stately closing-card drift (`47.05 -> 49.23s`) so the bright closing lockup feels alive to the final frame
+  const endDriftT = Math.min(1, Math.max(0, (sceneTime - 47.05) / 2.2));
+  const endDriftScale = endCard > 0.005 ? 0.980 + endDriftT * 0.032 : 1;
+  const endDriftY = endCard > 0.005 ? (1 - endCard) * 10 - endDriftT * 6 : 0;
+
+  // Hide the top room-orientation pill during the return sweep back to Feed (`flickTransfer >= 0.95 && artifactFocus < 0.98`)
+  // so the receding TV card never slides underneath it (zero text-over-text at 35.0–35.9s!)
+  const showRoomPill = cam.zoom < 0.68 && (!film || (flickTransfer < 0.95 || artifactFocus > 0.98));
 
   // In film mode, render ONLY the surfaces participating in this story (ZERO cropped side tablet/dummy cards!)
   const showNonStorySurfaces = !film;
@@ -1808,7 +1817,10 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
                   <div className="pi-tv-ambient-copy">
                     <div className="pi-tv-ambient-kicker">CONNECTED WALL SURFACE</div>
                     <div className="pi-tv-ambient-title">Living Room TV · Ready</div>
-                    <div className="pi-tv-ambient-sub">
+                    <div
+                      className="pi-tv-ambient-sub"
+                      style={{ opacity: flickTransfer > 0.2 ? "0" : "1" }}
+                    >
                       Flick the marked-up layout up from your phone to inspect full-size.
                     </div>
                   </div>
@@ -2163,24 +2175,28 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
       )}
 
       {/* Clean Plain-English Orientation Header when viewing the connected Phone → TV surface */}
-      {cam.zoom < 0.68 && (
+      {showRoomPill && (
         <div className={`pi-infinity-brand${!film ? " is-below-pose" : ""}`} data-testid="infinity-brand-pill" aria-hidden>
           <RippleTakuLockup variant="glass" />
           {film && (
             <div className="pi-infinity-pose-sub" data-testid="infinity-facing-label">
               <i />
-              {filmOrientationText}
+              {Math.abs(pose.headingDeg) < 2.5
+                ? 'Facing 85" Living Room TV · Straight ahead'
+                : 'Aligning with 85" Living Room TV…'}
             </div>
           )}
         </div>
       )}
 
-      {/* Bright Warm Stone-Paper Editorial Closing Lockup */}
+      {/* Bright Warm Stone-Paper Editorial Closing Lockup (gentle living scale/drift — zero freeze!) */}
       {endCard > 0.005 && (
         <div className="pi-endcard" style={{ opacity: endCard.toFixed(3) }} data-testid="infinity-endcard">
           <div
             className="pi-endcard-box"
-            style={{ transform: `translate3d(0, ${((1 - endCard) * 10).toFixed(1)}px, 0)` }}
+            style={{
+              transform: `translate3d(0, ${endDriftY.toFixed(2)}px, 0) scale(${endDriftScale.toFixed(4)})`,
+            }}
           >
             <div className="pi-endcard-icon">
               <RippleTakuAppIcon size={56} />

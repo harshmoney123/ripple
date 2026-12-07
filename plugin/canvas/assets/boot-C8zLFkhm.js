@@ -1,6 +1,6 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-p7RRIL7g.js","assets/protocol-CxI9IX4R.js","assets/index-DUv_bnRi.js","assets/index-BR4qiAL9.css"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-DW6v_ccW.js","assets/protocol-CxI9IX4R.js","assets/index-csJPpNXH.js","assets/index-BR4qiAL9.css"])))=>i.map(i=>d[i]);
 import { d as __toESM, l as require_react, o as require_jsx_runtime, s as require_client } from "./protocol-CxI9IX4R.js";
-import { a as parseEnvelope, i as Sequencer, n as initToken, o as strokePath, r as withT, t as __vitePreload } from "./index-DUv_bnRi.js";
+import { a as parseEnvelope, i as Sequencer, n as initToken, o as strokePath, r as withT, t as __vitePreload } from "./index-csJPpNXH.js";
 // node_modules/@kvnloo/canvas-wm/src/types.ts
 /** What a window shows. The renderer owns the mapping from kind to component. */
 var WINDOW_KINDS = [
@@ -37280,7 +37280,7 @@ function TakuWindowBody({ view, slotKey, compact = false }) {
 	}
 }
 // src/desk/windows.tsx
-var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-p7RRIL7g.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3])));
+var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-DW6v_ccW.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3])));
 /**
 * What a window shows, by kind. `dzi` draws nothing here: its pixels come from the desk's one tile canvas,
 * which sits under the window chrome. Everything heavy is lazy or attribute-driven: `<video>` is played and
@@ -39972,9 +39972,10 @@ function EphemeralCanvasSurface({ orbitalsT, sceneTime, receiptCollapse, isFullb
 	const detailKeep = 1 - clamp01(collapseP / .62);
 	const detailOpacity = Math.max(0, 1 - collapseP / .48);
 	const summaryReveal = easeOutCubic(clamp01((collapseP - .68) / .32));
-	const ringDeg = sceneTime * 18 % 360;
-	const counterDeg = -sceneTime * 11 % 360;
-	const breathe = 1 + Math.sin(sceneTime * 2.2) * .045;
+	const ringDeg = sceneTime * 28 % 360;
+	const counterDeg = -sceneTime * 19 % 360;
+	const breathe = 1 + Math.sin(sceneTime * 2.4) * .055;
+	const checkScanPct = Math.round(12 + clamp01((sceneTime - 10.9) / 5.75) * 82);
 	const moteColor = (idx) => {
 		if (phase === "folded" || phase === "settled") return "#49a67d";
 		if (phase === "caught" && idx === 2) return "#d94f24";
@@ -40165,7 +40166,7 @@ function EphemeralCanvasSurface({ orbitalsT, sceneTime, receiptCollapse, isFullb
 						}), detailKeep > .01 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "pi-ctx-body",
 							style: {
-								maxHeight: `${Math.round(detailKeep * 108)}px`,
+								maxHeight: `${Math.round(detailKeep * 124)}px`,
 								opacity: detailOpacity.toFixed(3)
 							},
 							children: [
@@ -40181,10 +40182,17 @@ function EphemeralCanvasSurface({ orbitalsT, sceneTime, receiptCollapse, isFullb
 									className: "pi-ctx-detail",
 									children: "First frame paints 8 px short before system insets resolve. Adding a 24 px minimum floor fixes cold launch."
 								}),
-								phase === "checking" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								phase === "checking" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 									className: "pi-ctx-detail",
 									children: "Testing full tall-screen scroll & cold launch on an off-screen display."
-								}),
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "pi-ctx-scan-track",
+									"aria-hidden": true,
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "pi-ctx-scan-fill",
+										style: { width: `${checkScanPct}%` }
+									})
+								})] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "pi-ctx-why",
 									children: [
@@ -40849,7 +40857,10 @@ function TakuPhoneInfinity({ film = false }) {
 	const tvSyncLatencyMs = tvDispatch?.latencyMs ?? 18;
 	const tvIsLive = tvDispatch?.mode === "live" && tvDispatch.ok;
 	const facingSurfaceSpec = CONNECTED_SURFACE_MAP[poseLayout.facingSurfaceId ?? "tv"];
-	const filmOrientationText = Math.abs(pose.headingDeg) < 2.5 ? "Facing 85\" Living Room TV · Straight ahead" : "Aligning with 85\" Living Room TV…";
+	const endDriftT = Math.min(1, Math.max(0, (sceneTime - 47.05) / 2.2));
+	const endDriftScale = endCard > .005 ? .98 + endDriftT * .032 : 1;
+	const endDriftY = endCard > .005 ? (1 - endCard) * 10 - endDriftT * 6 : 0;
+	const showRoomPill = cam.zoom < .68 && (!film || flickTransfer < .95 || artifactFocus > .98);
 	const showNonStorySurfaces = !film;
 	const hideOrbitalsInVerticalCorridor = film && Math.abs(cam.x) < 40 && cam.y < -150;
 	const thumbHatchShift = (sceneTime * 16 % 18).toFixed(2);
@@ -41410,6 +41421,7 @@ function TakuPhoneInfinity({ film = false }) {
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 													className: "pi-tv-ambient-sub",
+													style: { opacity: flickTransfer > .2 ? "0" : "1" },
 													children: "Flick the marked-up layout up from your phone to inspect full-size."
 												})
 											]
@@ -41814,14 +41826,14 @@ function TakuPhoneInfinity({ film = false }) {
 					children: "Room"
 				})]
 			}),
-			cam.zoom < .68 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			showRoomPill && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: `pi-infinity-brand${!film ? " is-below-pose" : ""}`,
 				"data-testid": "infinity-brand-pill",
 				"aria-hidden": true,
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RippleTakuLockup, { variant: "glass" }), film && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "pi-infinity-pose-sub",
 					"data-testid": "infinity-facing-label",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {}), filmOrientationText]
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {}), Math.abs(pose.headingDeg) < 2.5 ? "Facing 85\" Living Room TV · Straight ahead" : "Aligning with 85\" Living Room TV…"]
 				})]
 			}),
 			endCard > .005 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -41830,7 +41842,7 @@ function TakuPhoneInfinity({ film = false }) {
 				"data-testid": "infinity-endcard",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "pi-endcard-box",
-					style: { transform: `translate3d(0, ${((1 - endCard) * 10).toFixed(1)}px, 0)` },
+					style: { transform: `translate3d(0, ${endDriftY.toFixed(2)}px, 0) scale(${endDriftScale.toFixed(4)})` },
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 							className: "pi-endcard-icon",

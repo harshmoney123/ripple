@@ -1654,6 +1654,21 @@
   font-weight: 600;
 }
 
+.pi-ctx-scan-track {
+  margin-top: 7px;
+  height: 3px;
+  width: 100%;
+  border-radius: 999px;
+  background: rgba(232, 238, 240, 0.14);
+  overflow: hidden;
+}
+
+.pi-ctx-scan-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #89a4b2, #f3f1eb);
+}
+
 /* Clean Folded Summary Block — glides below the 3 collapsed 1-line pills ONLY AFTER collapse finishes! */
 .pi-fold-summary {
   margin-top: 8px;
@@ -1890,8 +1905,9 @@
   gap: 5px;
   padding: 8px 16px;
   border-radius: 12px;
-  background: rgba(13, 21, 27, 0.88);
-  border: 1px solid rgba(232, 238, 240, 0.16);
+  background: #0d151b;
+  border: 1px solid rgba(232, 238, 240, 0.22);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
   pointer-events: none;
 }
 
