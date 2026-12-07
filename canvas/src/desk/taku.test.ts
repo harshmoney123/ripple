@@ -270,53 +270,56 @@ describe("TAKU_ORBITALS_THEME & real @kvnloo/orbitals scenario", () => {
   });
 });
 
-describe("TakuPhoneInfinity 5-model Orbitals & spatial world geometry", () => {
-  it("enforces strictly 5 models + Council matching 'Five models are orbiting now'", () => {
+describe("TakuPhoneInfinity V5 contextual checks & pose-aware spatial geometry", () => {
+  it("uses 5 plain-English contextual helpers + Panel with zero unrelated flight cards", () => {
     const modelLanes = TAKU_PHONE_ORBITALS_LANES.filter((l) => l.role !== "council");
     const councilLanes = TAKU_PHONE_ORBITALS_LANES.filter((l) => l.role === "council");
     expect(TAKU_PHONE_MODEL_COUNT).toBe(5);
     expect(modelLanes).toHaveLength(5);
     expect(modelLanes.map((l) => l.label)).toEqual([
-      "LFM3-1.7B",
-      "Claude Haiku",
-      "Gemini Flash",
-      "GPT-5.2",
-      "Claude Opus",
+      "Quick check",
+      "Layout check",
+      "Lock check",
+      "Deep check",
+      "Second opinion",
     ]);
     expect(councilLanes).toHaveLength(1);
-    expect(councilLanes[0]?.label).toBe("Council");
+    expect(councilLanes[0]?.label).toBe("Panel");
 
-    // During fan-out, strictly 5 models orbit with zero extra lanes
+    // During fan-out, strictly 5 plain-English helpers orbit with zero unrelated cards
     const sFive = describePhoneOrbitalsAt(TAKU_PHONE_ORBITALS_MOMENTS.fiveModels);
     expect(sFive.activeModelCount).toBe(5);
     expect(sFive.hasCouncil).toBe(false);
+    expect(sFive.cards.some((c) => /flight|ua 1842/i.test(c.text ?? ""))).toBe(false);
 
-    // At changed beat, Council has joined alongside the 5 models, Opus is flagged as dissent lane, and bridge card is CHANGED
+    // At changed beat, Panel has joined alongside the 5 helpers, Second opinion is flagged as dissent, and offscreen card is CHANGED
     const sChanged = describePhoneOrbitalsAt(TAKU_PHONE_ORBITALS_MOMENTS.changed);
     expect(sChanged.activeModelCount).toBe(5);
     expect(sChanged.hasCouncil).toBe(true);
-    expect(sChanged.dissentLaneId).toBe("large-opus");
+    expect(sChanged.dissentLaneId).toBe("large-second");
     expect(sChanged.hasChangedCard).toBe(true);
-    const bridge = sChanged.cards.find((c) => c.id === "bridge");
-    expect(bridge?.kind).toBe("changed");
-    expect(bridge?.text).toBe("Council settled · DISPLAY_0_GUARDED");
+    const offscreen = sChanged.cards.find((c) => c.id === "offscreen");
+    expect(offscreen?.kind).toBe("changed");
+    expect(offscreen?.text).toBe("Added 24 px fallback floor · 0 px flash");
 
     const viewEarly = takuPhoneOrbitalsScenario.viewAt(10.0);
-    expect(viewEarly.call.said).toBe("Five models are orbiting now.");
+    expect(viewEarly.call.said).toBe(
+      "Checking both now — your main screen stays untouched while we test off-screen.",
+    );
     const viewCouncil = takuPhoneOrbitalsScenario.viewAt(20.0);
     expect(viewCouncil.call.said).toBe(
-      "Five models are orbiting now. Hold on — Opus caught a Display 0 edge case.",
+      "Hold on — second opinion caught an eight-pixel flash on cold launch.",
     );
 
     const viewChanged = takuPhoneOrbitalsScenario.viewAt(TAKU_PHONE_ORBITALS_MOMENTS.changed);
     expect(viewChanged.call.heard).toBe(
-      "Look at this inset bug. Circle it, ask 5 models if the bridge is safe, and fix it in the background.",
+      "Check if fixing the padding breaks our screen lock, and test it off-screen.",
     );
     expect(viewChanged.call.said).toBe(
-      "Five models are orbiting now. Hold on — Opus caught a Display 0 edge case. Council settled it fail-closed.",
+      "Second opinion caught an 8px cold-launch flash. Added a 24px fallback floor — off-screen test is clean.",
     );
 
-    // At needsYou beat, NEEDS YOU card is pinned on top alongside rose CHANGED card and capped at 3 cards (zero overlap with Helper Lanes)
+    // At needsYou beat, decision is pinned on top and capped at 3 cards
     const sNeeds = describePhoneOrbitalsAt(TAKU_PHONE_ORBITALS_MOMENTS.needsYou);
     expect(sNeeds.cards.length).toBeLessThanOrEqual(3);
     expect(sNeeds.cards[0]?.id).toBe("pad-fix");
@@ -332,29 +335,33 @@ describe("TakuPhoneInfinity 5-model Orbitals & spatial world geometry", () => {
       { theme: "jarvis", orb: "jarvis-orb", layout: "phone", board: "v2" },
     );
     expect(html).toContain('data-lk-theme="jarvis"');
-    expect(html).toContain("DISPLAY_0_GUARDED");
+    expect(html).toContain("Added 24 px fallback floor");
+    expect(html).not.toContain("UA 1842");
   });
 
-  it("places all 6 pose-aware hero islands (including 85\" TV) and 12 peripheral islands cleanly without overlap", () => {
+  it("places all 6 pose-aware surfaces (including sharp 520x420 85\" TV) cleanly with zero peripheral dummy boxes", () => {
     expect(INFINITY_ISLANDS.map((i) => [i.id, i.x, i.y, i.w, i.h])).toEqual([
       ["home", 0, 0, 390, 844],
-      ["tv", 0, -780, 680, 410],
+      ["tv", 0, -760, 520, 420],
       ["orbitals", 528, -112, 390, 844],
-      ["screens", 528, 754, 640, 680],
-      ["elements", -566, 725, 560, 640],
-      ["tablet", -646, -137, 520, 600],
+      ["screens", 528, 754, 580, 560],
+      ["elements", -566, 725, 520, 540],
+      ["tablet", -636, -135, 440, 480],
     ]);
-    expect(PERIPHERAL_ISLANDS.length).toBeGreaterThanOrEqual(10);
-    expect(findInfinityIsland("tv")).toMatchObject({ id: "tv", x: 0, y: -780 });
+    expect(PERIPHERAL_ISLANDS).toHaveLength(0);
+    expect(findInfinityIsland("tv")).toMatchObject({ id: "tv", x: 0, y: -760, defaultZoom: 0.72 });
     expect(findInfinityIsland("orbitals")?.x).toBe(528);
     expect(findInfinityIsland("tailnet")?.id).toBe("tablet");
     expect(findInfinityIsland("nonexistent")).toBeNull();
 
-    // Verify pairwise non-overlap across every hero & peripheral island at headingDeg = 0
-    const boxes = [
-      ...INFINITY_ISLANDS.map((i) => ({ id: i.id, l: i.x - i.w / 2, r: i.x + i.w / 2, t: i.y - i.h / 2, b: i.y + i.h / 2 })),
-      ...PERIPHERAL_ISLANDS.map((p) => ({ id: p.id, l: p.x - p.w / 2, r: p.x + p.w / 2, t: p.y - p.h / 2, b: p.y + p.h / 2 })),
-    ];
+    // Verify pairwise non-overlap across every surface at headingDeg = 0
+    const boxes = INFINITY_ISLANDS.map((i) => ({
+      id: i.id,
+      l: i.x - i.w / 2,
+      r: i.x + i.w / 2,
+      t: i.y - i.h / 2,
+      b: i.y + i.h / 2,
+    }));
     for (let i = 0; i < boxes.length; i++) {
       for (let j = i + 1; j < boxes.length; j++) {
         const a = boxes[i]!;
@@ -368,7 +375,7 @@ describe("TakuPhoneInfinity 5-model Orbitals & spatial world geometry", () => {
     // Verify Bezier auto-nav trajectory endpoints
     const arc = computeBezierArc(findInfinityIsland("home")!, findInfinityIsland("tv")!);
     expect(arc.pointAt(0)).toEqual({ x: 0, y: 0 });
-    expect(arc.pointAt(1)).toEqual({ x: 0, y: -780 });
+    expect(arc.pointAt(1)).toEqual({ x: 0, y: -760 });
     expect(arc.pathD.startsWith("M 0.0 0.0 Q ")).toBe(true);
   });
 
@@ -377,22 +384,22 @@ describe("TakuPhoneInfinity 5-model Orbitals & spatial world geometry", () => {
     expect(normalizeDeg(360)).toBe(0);
     expect(normalizeDeg(-270)).toBe(90);
 
-    // Default heading = 0°: 85" Samsung TV directly at 12 o'clock UP (0, -780)
+    // Default heading = 0°: 85" Living Room TV directly at 12 o'clock UP (0, -760)
     const north = computePoseLayout({ headingDeg: 0 });
     expect(north.facingSurfaceId).toBe("tv");
-    expect(north.facingLabel).toBe('Facing 85" Samsung TV · 0° · 2.4 m');
-    expect(north.positions.tv).toMatchObject({ x: 0, y: -780, relDeg: 0, facing: true });
+    expect(north.facingLabel).toBe('Facing 85" TV · 0° · 2.4 m');
+    expect(north.positions.tv).toMatchObject({ x: 0, y: -760, relDeg: 0, facing: true });
     expect(north.positions.tablet).toMatchObject({ relDeg: -78, facing: false });
     expect(north.positions.orbitals).toMatchObject({ relDeg: 78, facing: false });
 
-    // Rotating West (-78°) swings Lenovo Tab directly to 12 o'clock UP above the phone!
+    // Rotating West (-78°) swings Desk Tablet directly to 12 o'clock UP above the phone
     const west = computePoseLayout({ headingDeg: -78 });
     expect(west.facingSurfaceId).toBe("tablet");
-    expect(west.facingLabel).toBe("Facing Lenovo Tab · 0° · 0.7 m");
-    expect(west.positions.tablet).toMatchObject({ x: 0, y: -660, relDeg: 0, facing: true });
+    expect(west.facingLabel).toBe("Facing Desk Tab · 0° · 0.7 m");
+    expect(west.positions.tablet).toMatchObject({ x: 0, y: -650, relDeg: 0, facing: true });
     expect(west.positions.tv.relDeg).toBe(78);
 
-    // Rotating East (+78°) swings Orbitals directly to 12 o'clock UP
+    // Rotating East (+78°) swings Ephemeral Canvas directly to 12 o'clock UP
     const east = computePoseLayout({ headingDeg: 78 });
     expect(east.facingSurfaceId).toBe("orbitals");
     expect(east.positions.orbitals).toMatchObject({ x: 0, y: -540, relDeg: 0, facing: true });

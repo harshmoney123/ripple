@@ -464,19 +464,19 @@ function buildTakuOrbitalsScenario(): OrbitalsScenario & {
 export const takuOrbitalsScenario = buildTakuOrbitalsScenario();
 
 // ============================================================================
-// Phone-Infinity OG Orbitals Scenario: strictly 5 models + Council (`jarvis` theme)
+// Phone-Infinity V5 Contextual Ephemeral Check Scenario (100% Plain English)
 // ============================================================================
 
 export const TAKU_PHONE_MODEL_COUNT = 5 as const;
 
-/** Strictly 5 BYO models + Socratic Council (matches "Five models are orbiting now" 100% verbatim). */
+/** Five plain-English contextual helpers + Panel (zero tech jargon, zero unrelated cards). */
 export const TAKU_PHONE_ORBITALS_LANES: readonly LaneConfig[] = [
-  { id: "fast-npu", role: "fast", model: "lfm3-1.7b", label: "LFM3-1.7B", provider: "local", billing: "free", effort: "min", since: 3.6 },
-  { id: "small-haiku", role: "small", model: "claude-haiku-4-5", label: "Claude Haiku", provider: "anthropic", billing: "subscription", effort: "min", since: 4.1 },
-  { id: "small-flash", role: "small", model: "gemini-3-flash", label: "Gemini Flash", provider: "google", billing: "free", effort: "min", since: 4.6 },
-  { id: "large-codex", role: "large", model: "gpt-5.2", label: "GPT-5.2", provider: "openai", billing: "subscription", effort: "high", since: 5.1 },
-  { id: "large-opus", role: "large", model: "claude-opus-5-5", label: "Claude Opus", provider: "anthropic", billing: "subscription", effort: "high", since: 5.6 },
-  { id: "council-socratic", role: "council", model: "socratic-council", label: "Council", provider: "multi", billing: "subscription", effort: "max", since: 18.8 },
+  { id: "fast-quick", role: "fast", model: "quick-check", label: "Quick check", provider: "local", billing: "free", effort: "min", since: 3.6 },
+  { id: "small-layout", role: "small", model: "layout-check", label: "Layout check", provider: "anthropic", billing: "subscription", effort: "min", since: 4.1 },
+  { id: "small-lock", role: "small", model: "lock-check", label: "Lock check", provider: "google", billing: "free", effort: "min", since: 4.6 },
+  { id: "large-deep", role: "large", model: "deep-check", label: "Deep check", provider: "openai", billing: "subscription", effort: "high", since: 5.1 },
+  { id: "large-second", role: "large", model: "second-opinion", label: "Second opinion", provider: "anthropic", billing: "subscription", effort: "high", since: 5.6 },
+  { id: "council-panel", role: "council", model: "panel", label: "Panel", provider: "multi", billing: "subscription", effort: "max", since: 18.8 },
 ];
 
 const PHONE_LANE_MAP = Object.fromEntries(TAKU_PHONE_ORBITALS_LANES.map((l) => [l.id, l]));
@@ -557,134 +557,151 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
     });
   };
 
-  // Beat 1 (0–3.5s): Listening
-  ev(0.5, { type: "topic", id: "morning-brief", title: "PR #89 · Display-0 Bridge" });
+  // Beat 1 (0–3.5s): Listening to the user's circled bottom-bar clipping ask
+  ev(0.5, { type: "topic", id: "inset-clip", title: "Feed Safe-Area Clipping" });
   ev(0.7, {
     type: "ask",
     id: "q1",
-    text: "Look at this inset bug. Circle it, ask 5 models if the bridge is safe, and fix it in the background.",
+    text: "Check if fixing the bottom-bar padding breaks our screen lock, and test it off-screen.",
   });
 
-  // Beat 2 (3.6–10s): Strictly 5 models peel off into clay sub-orb rings
-  ev(3.6, { type: "slot", id: "flight", question: "Is flight UA 1842 on time?", label: "Flight UA 1842", tag: "Flight UA 1842" });
-  ev(4.0, { type: "slot", id: "pr89", question: "Is PR #89 ready to ship?", label: "PR #89 Triage", tag: "PR #89" });
-  ev(4.4, { type: "slot", id: "bridge", question: "Is the Display-0 bridge safe?", label: "Display-0 Bridge", tag: "Display-0 Bridge" });
+  // Beat 2 (3.6–10s): ONLY 3 contextual cards answering THIS exact ask (zero unrelated items)
+  ev(3.6, {
+    type: "slot",
+    id: "inset",
+    question: "How much padding clears the bottom bar?",
+    label: "Inset fix · +24 px",
+    tag: "Circled clip",
+  });
+  ev(4.0, {
+    type: "slot",
+    id: "lock",
+    question: "Does padding affect the main-screen lock?",
+    label: "Main-screen lock",
+    tag: "Screen lock",
+  });
+  ev(4.4, {
+    type: "slot",
+    id: "offscreen",
+    question: "Does it render cleanly off-screen?",
+    label: "Off-screen test",
+    tag: "Off-screen check",
+  });
 
-  work(3.7, "fast-npu", "flight");
-  work(4.2, "small-haiku", "pr89");
-  work(4.7, "small-flash", "bridge");
-  work(5.2, "large-codex", "pr89");
-  work(5.7, "large-opus", "bridge");
+  work(3.7, "fast-quick", "inset");
+  work(4.2, "small-layout", "inset");
+  work(4.7, "small-lock", "lock");
+  work(5.2, "large-deep", "offscreen");
+  work(5.7, "large-second", "offscreen");
 
-  evidence(6.5, "fast-npu", "flight", "ua1842-ontime", "UA 1842 on time · Gate B14", 0.62, {
-    detail: "SFO → NRT · Boarding 10:15",
+  evidence(6.5, "fast-quick", "inset", "inset-24", "Add 24 px bottom inset clears bar", 0.72, {
+    detail: "Why it's here: You circled the bottom-bar overlap",
   });
-  evidence(7.2, "small-haiku", "pr89", "pr89-green", "PR #89 checks green (14/14)", 0.68, {
-    detail: "Mobile safe-area patch queued on Display 2",
+  evidence(7.2, "small-lock", "lock", "lock-safe", "Main screen stays locked out · untouched", 0.84, {
+    detail: "Why it's here: You asked if padding breaks the lock",
   });
-  evidence(8.0, "small-flash", "bridge", "bridge-v1", "Bridge active; policy flag guards Display 0", 0.56, {
-    detail: "Checked /v1/mirror status route",
+  evidence(8.0, "small-layout", "offscreen", "offscreen-v1", "Warm render clears bottom bar (0 px clip)", 0.64, {
+    detail: "Why it's here: You asked to test off-screen",
   });
 
-  // Beat 3 (10–18s): Conclusions land & voice speaks
-  evidence(9.8, "small-haiku", "flight", "ua1842-ontime", "UA 1842 on time · Gate B14", 0.78, {
-    detail: "Boarding 10:15 · TSA 9 min",
-  });
-  evidence(10.8, "large-codex", "flight", "ua1842-ontime", "UA 1842 on time · Gate B14", 0.94, {
-    detail: "Verified across 3 lanes",
+  // Beat 3 (10–18s): Initial contextual answers settle while Second Opinion audits cold launch
+  evidence(9.8, "small-layout", "inset", "inset-24", "Add 24 px bottom inset clears bar", 0.88, {
+    detail: "Why it's here: You circled the bottom-bar overlap",
     verified: true,
-    v1verify: "flight:ua1842-ontime:fast-npu",
+    v1verify: "inset:inset-24:fast-quick",
   });
-  evidence(11.6, "small-flash", "pr89", "pr89-green", "PR #89 checks green (14/14)", 0.80, {
-    detail: "Typecheck, unit & Playwright green",
-  });
-  evidence(12.6, "large-codex", "pr89", "pr89-green", "PR #89 checks green (14/14)", 0.93, {
-    detail: "Ready for Display 2 padding check",
+  evidence(11.4, "large-deep", "lock", "lock-safe", "Main screen stays locked out · untouched", 0.96, {
+    detail: "Why it's here: You asked if padding breaks the lock",
     verified: true,
-    v1verify: "pr89:pr89-green:small-haiku",
+    v1verify: "lock:lock-safe:small-lock",
   });
-  evidence(13.6, "large-codex", "bridge", "bridge-v1", "Bridge active; policy flag guards Display 0", 0.75, {
-    detail: "2 backers · Opus auditing cold-boot path",
+  evidence(13.2, "large-deep", "offscreen", "offscreen-v1", "Warm render clears bottom bar (0 px clip)", 0.76, {
+    detail: "Why it's here: Testing off-screen · auditing cold launch",
   });
 
   ev(14.5, { type: "read" });
-  ev(14.8, { type: "speak", ids: ["flight", "pr89", "bridge"] });
-  ev(17.4, { type: "heard", ids: ["flight", "pr89", "bridge"] });
+  ev(14.8, { type: "speak", ids: ["inset", "lock", "offscreen"] });
+  ev(17.4, { type: "heard", ids: ["inset", "lock", "offscreen"] });
 
-  // Beat 4 (18.6–26s): Opus contradiction + Council -> rose #CC4466 CHANGED card
-  evidence(18.6, "large-opus", "bridge", "bridge-edge", "Cold-boot omits displayId; bridge must fail closed", 0.86, {
-    detail: "Disputes policy-only check",
-    v1disputes: "bridge:bridge-v1:large-codex",
+  // Beat 4 (18.6–26s): Second opinion catches 8px cold-launch flash -> Panel settles 24px fallback floor
+  evidence(18.6, "large-second", "offscreen", "cold-flash", "Cold launch flashes 8 px short before insets settle", 0.91, {
+    detail: "Why it's here: Second opinion caught a cold-launch edge case",
+    v1disputes: "offscreen:offscreen-v1:large-deep",
   });
   op(18.8, (b) => {
-    b.convene({ id: "c-d0", topic: "Display-0 bridge fail-closed guard", seats: ["large-codex", "large-opus", "small-flash"], rounds: 2 });
-    b.setLane("council-socratic", "thinking", { epoch: b.epoch });
-    b.setLane("large-codex", "thinking", { epoch: b.epoch });
-    b.setLane("large-opus", "thinking", { epoch: b.epoch });
-    b.setLane("small-flash", "thinking", { epoch: b.epoch });
+    b.convene({
+      id: "c-cold",
+      topic: "Cold-launch fallback floor",
+      seats: ["large-deep", "large-second", "small-layout"],
+      rounds: 2,
+    });
+    b.setLane("council-panel", "thinking", { epoch: b.epoch });
+    b.setLane("large-deep", "thinking", { epoch: b.epoch });
+    b.setLane("large-second", "thinking", { epoch: b.epoch });
+    b.setLane("small-layout", "thinking", { epoch: b.epoch });
   });
-  work(19.0, "council-socratic", "bridge");
+  work(19.0, "council-panel", "offscreen");
   op(19.9, (b) => b.round(1));
   op(21.2, (b) => b.round(2));
 
   op(25.2, (b) => {
     b.verdict();
     b.write({
-      author: "council-socratic",
+      author: "council-panel",
       kind: "verdict",
-      text: "Council settled: bridge fails closed on Display 0 (DISPLAY_0_GUARDED).",
-      confidence: 0.97,
+      text: "Fallback 24 px floor added · 0 px flash on cold launch.",
+      confidence: 0.98,
       status: "verified",
       epoch: b.epoch,
-      seats: ["large-codex", "large-opus", "small-flash"],
+      seats: ["large-deep", "large-second", "small-layout"],
       rounds: 2,
     });
-    b.setLane("council-socratic", "verified", { epoch: b.epoch });
+    b.setLane("council-panel", "verified", { epoch: b.epoch });
   });
 
-  evidence(25.4, "large-opus", "bridge", "bridge-v2", "Council settled · DISPLAY_0_GUARDED", 0.97, {
-    detail: "Opus caught Display 0 edge case · Council 3-0 fail-closed",
+  evidence(25.4, "large-second", "offscreen", "offscreen-v2", "Added 24 px fallback floor · 0 px flash", 0.98, {
+    detail: "Why it's here: Second opinion caught cold launch · Panel settled",
     verified: true,
-    corrects: "bridge-v1",
-    say: "Five models are orbiting now. Hold on — Opus caught a Display 0 edge case. Council settled it fail-closed.",
-    v1correct: "bridge:bridge-v1:large-codex",
+    corrects: "offscreen-v1",
+    say: "Hold on — second opinion caught an eight-pixel flash on cold launch. Added a fallback floor — off-screen test is clean.",
+    v1correct: "offscreen:offscreen-v1:large-deep",
   });
-  evidence(25.8, "large-codex", "bridge", "bridge-v2", "Council settled · DISPLAY_0_GUARDED", 0.95, {
-    detail: "Council 3-0 · Fail-closed guard",
+  evidence(25.8, "large-deep", "offscreen", "offscreen-v2", "Added 24 px fallback floor · 0 px flash", 0.97, {
+    detail: "Why it's here: Re-verified off-screen · 0 px clip",
     verified: true,
   });
-  evidence(26.1, "council-socratic", "bridge", "bridge-v2", "Council settled · DISPLAY_0_GUARDED", 0.97, {
-    detail: "Council 3-0 · Fail-closed guard",
+  evidence(26.1, "council-panel", "offscreen", "offscreen-v2", "Added 24 px fallback floor · 0 px flash", 0.98, {
+    detail: "Why it's here: Settled across all three checks",
     verified: true,
   });
 
   ev(26.2, { type: "read" });
-  ev(26.3, { type: "speak", ids: ["bridge"] });
+  ev(26.3, { type: "speak", ids: ["offscreen"] });
 
-  // Beat 5 (30.2–33.5s): NEEDS YOU decision pins AFTER user requests background padding fix
+  // Beat 5 (30.2–33.5s): Ready for user confirmation / TV review
   ev(30.2, {
     type: "decision",
     id: "pad-fix",
-    text: "Fix padding?",
-    actions: ["Run Display 2", "Later"],
-    lane: "large-codex",
+    text: "Carry fix to Feed?",
+    actions: ["Hold to merge", "Keep open"],
+    lane: "large-deep",
     role: "large",
   });
   op(30.2, (b) => {
     b.closeCouncil();
-    b.setLane("large-codex", "thinking", { epoch: b.epoch });
+    b.setLane("large-deep", "thinking", { epoch: b.epoch });
   });
-  ev(28.5, { type: "heard", ids: ["bridge"] });
+  ev(28.5, { type: "heard", ids: ["offscreen"] });
 
-  // Beat 6 (33.6–40s): Verified resolution receipt
-  ev(33.6, { type: "resolve", id: "pad-fix", choice: "Run Display 2" });
-  ev(33.9, { type: "slot", id: "receipt", question: "Display 2 receipt", label: "Display 2 Receipt", tag: "Verified Receipt" });
-  evidence(34.2, "large-codex", "receipt", "d2-done", "Display 2 verified · Display 0 untouched", 0.98, {
-    detail: "0px overflow on 390×844 · Receipt #uia2-89",
+  // Beat 6 (33.6–40s): Clean verified receipt ready to fold
+  ev(33.6, { type: "resolve", id: "pad-fix", choice: "Hold to merge" });
+  ev(33.9, { type: "slot", id: "receipt", question: "Verified receipt", label: "Off-screen proof", tag: "Receipt" });
+  evidence(34.2, "large-deep", "receipt", "clean-proof", "Off-screen check clean · main screen untouched", 0.99, {
+    detail: "Why it's here: Ready to fold back into Feed",
     verified: true,
   });
-  evidence(34.8, "large-opus", "receipt", "d2-done", "Display 2 verified · Display 0 untouched", 0.99, {
-    detail: "Verified fail-closed · Ready to carry back",
+  evidence(34.8, "large-second", "receipt", "clean-proof", "Off-screen check clean · main screen untouched", 0.99, {
+    detail: "Why it's here: Cold launch & warm scroll both 0 px clip",
     verified: true,
   });
   ev(35.2, { type: "read" });
@@ -694,8 +711,8 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
 
   const base = createScenario({
     id: "taku-phone-orbitals",
-    title: "Taku × Orbitals · 5 Models + Council",
-    blurb: "Strictly 5 models + Socratic Council orbiting the WebGL Jarvis orb on an infinite phone canvas.",
+    title: "Ripple × Taku · Contextual Check",
+    blurb: "Only the contextual checks answering the user's circled inset ask, folding cleanly to receipts.",
     duration: 40,
     theme: "jarvis",
     limit: 5,
@@ -706,7 +723,7 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
         0.7,
         "listening",
         {
-          heard: "Look at this inset bug. Circle it, ask 5 models if the bridge is safe, and fix it in the background.",
+          heard: "Check if fixing the padding breaks our screen lock, and test it off-screen.",
           heardAt: 0.8,
           cps: 32,
         },
@@ -717,7 +734,7 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
         6.2,
         "speaking",
         {
-          said: "Five models are orbiting now.",
+          said: "Checking both now — your main screen stays untouched while we test off-screen.",
           saidAt: 6.2,
         },
       ],
@@ -725,7 +742,7 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
         18.6,
         "conflict",
         {
-          said: "Five models are orbiting now. Hold on — Opus caught a Display 0 edge case.",
+          said: "Hold on — second opinion caught an eight-pixel flash on cold launch.",
           saidAt: 14.5,
         },
       ],
@@ -733,7 +750,7 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
         19.6,
         "council",
         {
-          said: "Five models are orbiting now. Hold on — Opus caught a Display 0 edge case.",
+          said: "Hold on — second opinion caught an eight-pixel flash on cold launch.",
           saidAt: 14.5,
         },
       ],
@@ -741,23 +758,23 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
         25.2,
         "answered",
         {
-          said: "Five models are orbiting now. Hold on — Opus caught a Display 0 edge case. Council settled it fail-closed.",
+          said: "Second opinion caught an 8px cold-launch flash. Added a 24px fallback floor — off-screen test is clean.",
           saidAt: 19.0,
         },
       ],
       [30.2, "working"],
-      [35.2, "verified", { said: "Display 2 padding verified · Display 0 untouched.", saidAt: 33.8 }],
-      [38.8, "idle", { said: "Carried one calm card back to your Taku Feed.", saidAt: 38.8 }],
+      [35.2, "verified", { said: "Off-screen test clean · main screen untouched.", saidAt: 33.8 }],
+      [38.8, "idle", { said: "Temporary work folded away — one calm card back in Feed.", saidAt: 38.8 }],
     ],
     ops,
     captions: [
       [0, "Listening"],
-      [3.6, "Five models are orbiting now"],
-      [10.0, "Context Board v2 conclusions"],
-      [18.0, "Contradiction caught · Council convenes"],
-      [22.6, "CHANGED: Display 0 refused fail-closed"],
-      [25.4, "NEEDS YOU: Run padding fix on Display 2"],
-      [34.2, "Verified Display 2 receipt"],
+      [3.6, "Checking screen lock & off-screen render"],
+      [10.0, "Initial checks settled"],
+      [18.0, "Second opinion catches cold-launch flash"],
+      [25.2, "Added 24 px fallback floor · 0 px flash"],
+      [30.2, "Ready to carry back to Feed"],
+      [34.2, "Verified off-screen · main screen untouched"],
     ],
     moments: { ...TAKU_PHONE_ORBITALS_MOMENTS },
   });
@@ -776,7 +793,7 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
 
 export const takuPhoneOrbitalsScenario = buildTakuPhoneOrbitalsScenario();
 
-/** Summarize the 5-model Phone-Infinity Orbitals state at any timestamp `t`. */
+/** Summarize the 5-helper Phone-Infinity contextual state at any timestamp `t`. */
 export function describePhoneOrbitalsAt(t: number) {
   const view = takuPhoneOrbitalsScenario.viewAt(t);
   const ctxState = takuPhoneOrbitalsScenario.timeline.at(t);
@@ -796,7 +813,7 @@ export function describePhoneOrbitalsAt(t: number) {
     t,
     callState: view.call.state,
     councilStatus: view.council?.status ?? null,
-    dissentLaneId: isDissentWindow ? "large-opus" : null,
+    dissentLaneId: isDissentWindow ? "large-second" : null,
     hasChangedCard,
     activeLaneIds: view.lanes.map((l) => l.id),
     activeModelCount: modelLanes.length,

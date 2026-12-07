@@ -1,17 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { strokePath } from "../cards/ink";
-import {
-  ELEMENT_FAMILIES,
-  elementMeta,
-  renderElement,
-  type ElementSpec,
-} from "./vendor/orbitals/elements.js";
 import { mountLanesPanel, type MountedLanesPanel } from "./vendor/orbitals/orbitals.js";
 import "./vendor/orbitals/orbitals.base.css";
 import "./vendor/orbitals/jarvis.css";
 import "./vendor/orbitals/glass.css";
 import { MIRROR_SLOTS } from "./takuMirror";
-import { RIPPLE_TAKU_BRAND, RippleTakuAppIcon, RippleTakuLockup } from "./takuBrand";
+import { RippleTakuAppIcon, RippleTakuLockup } from "./takuBrand";
 import {
   describePhoneOrbitalsAt,
   registerJarvisWebGLOrb,
@@ -54,14 +48,14 @@ export interface InfinityIslandSpec {
   accent: string;
 }
 
-export const INFINITY_WORLD_BOUNDS = { width: 4600, height: 4200 } as const;
+export const INFINITY_WORLD_BOUNDS = { width: 4200, height: 3800 } as const;
 
 const DEFAULT_POSE_LAYOUT = computePoseLayout({ headingDeg: 0, pitchDeg: 0 });
 
 export const INFINITY_ISLANDS: readonly InfinityIslandSpec[] = [
   {
     id: "home",
-    label: "Home Feed",
+    label: "Feed",
     shortLabel: "Feed",
     x: 0,
     y: 0,
@@ -69,14 +63,14 @@ export const INFINITY_ISLANDS: readonly InfinityIslandSpec[] = [
     h: 844,
     defaultZoom: 1,
     defaultMood: 0,
-    accent: "#ff5a1f",
+    accent: "#d94f24",
   },
   ...CONNECTED_SURFACES.map((surface) => {
     const pos = DEFAULT_POSE_LAYOUT.positions[surface.id];
     return {
       id: surface.id,
       label: surface.label,
-      shortLabel: surface.id === "tv" ? '85" TV' : surface.id === "tablet" ? "Tab" : surface.shortLabel,
+      shortLabel: surface.shortLabel,
       x: pos.x,
       y: pos.y,
       w: surface.w,
@@ -104,21 +98,11 @@ export interface PeripheralIslandSpec {
   accent: string;
 }
 
-/** 12 atmospheric spatial context islands straddling all 4 perimeter edges with zero overlap at headingDeg = 0. */
-export const PERIPHERAL_ISLANDS: readonly PeripheralIslandSpec[] = [
-  { id: "sound-atlas", title: "Sound Atlas", kicker: "Ambient · Spatial", x: 0, y: -1380, w: 420, h: 230, motif: "bars", accent: "#8ee4ff" },
-  { id: "calendar-week", title: "Calendar Week", kicker: "SFO → NRT · Shifted", x: -680, y: -1300, w: 390, h: 250, motif: "lines", accent: "#ff9e7a" },
-  { id: "pr-diffs", title: "PR #89 Diffs", kicker: "+142 −18 · Guard", x: 680, y: -1300, w: 400, h: 250, motif: "lines", accent: "#7fe8c8" },
-  { id: "voice-notes", title: "Voice Notes", kicker: "Whisper · Local", x: 1140, y: -680, w: 370, h: 280, motif: "wave", accent: "#a48bff" },
-  { id: "design-board", title: "Design Board", kicker: "Liquid Glass · Tokens", x: 1140, y: -60, w: 360, h: 300, motif: "grid", accent: "#ffcf6e" },
-  { id: "research-graph", title: "Research Graph", kicker: "48 Linked Claims", x: 1200, y: 660, w: 400, h: 280, motif: "wave", accent: "#ff9e7a" },
-  { id: "terminal", title: "Terminal", kicker: "z0live-bridge · 8797", x: -1240, y: -680, w: 380, h: 270, motif: "lines", accent: "#7fe8c8" },
-  { id: "health-trend", title: "Health Trend", kicker: "Oura 4 · WHOOP 5.0", x: -1260, y: -20, w: 380, h: 300, motif: "bars", accent: "#35c9c1" },
-  { id: "spatial-memory", title: "Recall Memory", kicker: "1,420 Threads", x: -1220, y: 680, w: 390, h: 270, motif: "bars", accent: "#a48bff" },
-  { id: "docs", title: "Architecture Docs", kicker: "AODL · Contract", x: 0, y: 1380, w: 440, h: 240, motif: "lines", accent: "#8ee4ff" },
-  { id: "receipts", title: "Verified Receipts", kicker: "ripple.review/v1", x: -640, y: 1360, w: 400, h: 250, motif: "grid", accent: "#7fe8c8" },
-  { id: "warp-audio", title: "Denon AVR · Warp", kicker: "Room Audio · Ad-Mute", x: 680, y: 1380, w: 420, h: 250, motif: "wave", accent: "#35c9c1" },
-];
+/**
+ * Intentionally empty in V5: zero decorative wallpaper boxes sitting around the spatial world.
+ * Every visible surface must earn its place from the user's current ask or physical room topology.
+ */
+export const PERIPHERAL_ISLANDS: readonly PeripheralIslandSpec[] = [];
 
 const LEGACY_ISLAND_ALIASES: Record<string, InfinityIslandId> = {
   tailnet: "tablet",
@@ -142,12 +126,12 @@ export interface BezierArcGeometry {
   pointAt(t: number): { x: number; y: number };
 }
 
-/** Deterministic quadratic Bezier flight path connecting two spatial islands across infinity. */
+/** Deterministic quadratic Bezier flight path connecting two spatial surfaces. */
 export function computeBezierArc(from: { x: number; y: number }, to: { x: number; y: number }): BezierArcGeometry {
   const dx = to.x - from.x;
   const dy = to.y - from.y;
   const dist = Math.hypot(dx, dy) || 1;
-  const bend = Math.min(340, Math.max(120, dist * 0.28));
+  const bend = Math.min(280, Math.max(96, dist * 0.22));
   const nx = -dy / dist;
   const ny = dx / dist;
   const cx = (from.x + to.x) * 0.5 + nx * bend;
@@ -176,86 +160,39 @@ function sampleBezierPartialPath(arc: BezierArcGeometry, p01: number, steps = 28
 }
 
 // ============================================================================
-// Deterministic Seeded Starfield & Shared Artifact S-Pen Strokes (`320 × 220`)
+// Shared Real Artifact S-Pen Strokes (`320 × 236` architectural inspection board)
 // ============================================================================
 
 const ARTIFACT_STAGE_W = 320;
-const ARTIFACT_STAGE_H = 220;
+const ARTIFACT_STAGE_H = 236;
 
-const STARS = Array.from({ length: 56 }, (_, i) => {
-  const s1 = Math.sin(i * 12.9898 + 4.1414) * 43758.5453;
-  const s2 = Math.sin(i * 78.233 + 1.9191) * 24634.6345;
-  const s3 = Math.sin(i * 39.425 + 8.17) * 19283.123;
-  const r1 = s1 - Math.floor(s1);
-  const r2 = s2 - Math.floor(s2);
-  const r3 = s3 - Math.floor(s3);
-  const colors = ["#8ee4ff", "#a48bff", "#ff9e7a", "#7fe8c8", "#ffffff"];
-  return {
-    id: i,
-    x: (r1 - 0.5) * 2400,
-    y: (r2 - 0.5) * 2600,
-    size: 1.4 + r3 * 2.4,
-    alpha: 0.25 + r3 * 0.55,
-    color: colors[i % colors.length]!,
-  };
-});
-
-/** Hand-drawn S-Pen Vermilion oval encircling the broken 24px bottom inset (`y ≈ 186` in `320×220`) cleanly outside the text. */
+/** Hand-drawn Taku Vermilion S-Pen oval encircling the clipped 24px bottom bar (`y ≈ 198` in `320×236`). */
 const ARTIFACT_OVAL_PTS: [number, number, number][] = Array.from({ length: 36 }, (_, i) => {
-  const a = (i / 35) * Math.PI * 2 - 0.28;
-  const wobbleX = Math.sin(i * 0.7) * 0.006;
-  const wobbleY = Math.cos(i * 0.9) * 0.005;
+  const a = (i / 35) * Math.PI * 2 - 0.25;
+  const wobbleX = Math.sin(i * 0.65) * 0.005;
+  const wobbleY = Math.cos(i * 0.85) * 0.004;
   return [
-    0.50 + Math.cos(a) * 0.452 + wobbleX,
-    0.848 + Math.sin(a) * 0.132 + wobbleY,
-    0.46 + 0.30 * Math.sin(i * 0.32),
+    0.50 + Math.cos(a) * 0.448 + wobbleX,
+    0.842 + Math.sin(a) * 0.126 + wobbleY,
+    0.45 + 0.28 * Math.sin(i * 0.34),
   ];
 });
 
-/** Hand-drawn Cyan callout leader sweeping cleanly from the coral oval right into the bottom border of the voice pin. */
-const ARTIFACT_CALLOUT_PTS: [number, number, number][] = [
-  [0.74, 0.72, 0.45],
-  [0.758, 0.685, 0.64],
-  [0.77, 0.648, 0.72],
-  [0.775, 0.618, 0.64],
-  [0.775, 0.595, 0.52],
-];
-
-const ARTIFACT_VOICE_PIN_COPY = "Fix 24px bottom inset · keep Display 0 clear";
+const ARTIFACT_VOICE_PIN_COPY = "Bottom bar clips into the feed on tall phones.";
 const ARTIFACT_TRANSCRIPT =
-  "Look at this inset bug. Circle it, ask 5 models if the bridge is safe, and fix it in the background.";
+  "Look right here — the bottom bar clips into the feed on tall phones. Check if fixing the padding breaks our screen lock, and test it off-screen.";
 
-const BYO_PILLS = [
-  { name: "Claude", tier: "SUB", color: "#ff9e7a" },
-  { name: "Codex", tier: "SUB", color: "#7fe8c8" },
-  { name: "Gemini", tier: "SUB", color: "#6fb2ff" },
-  { name: "Hermes", tier: "LOCAL", color: "#ffd68a" },
-  { name: "S25 NPU", tier: "LFM3", color: "#35c9c1" },
-  { name: "groot", tier: "JEPA", color: "#b68cff" },
+const EPHEMERAL_RECEIPTS = [
+  { id: "floor", label: "+24 px inset floor", detail: "Clears tall-screen bar" },
+  { id: "lock", label: "Main screen untouched", detail: "Locked out during test" },
+  { id: "cold", label: "0 px cold-launch flash", detail: "Fallback floor verified" },
 ] as const;
 
-const HERO_AODL_SPECS: readonly ElementSpec[] = [
-  { id: "solo", state: "running", provider: "local", effort: "min" },
-  { id: "parallel", state: "running", provider: "anthropic", effort: "high" },
-  { id: "council", state: "running", provider: "multi", effort: "max" },
-  { id: "blackboard", state: "running", provider: "multi", effort: "high" },
-  { id: "swarm", state: "running", provider: "google", effort: "high" },
-  { id: "craid", state: "running", provider: "multi", effort: "max" },
-];
-
-const ALL_AODL_METAS = ELEMENT_FAMILIES.flatMap((f) => f.ids).slice(0, 15).map((id) => elementMeta(id));
-
-// Background constellation links connecting connected room surfaces dynamically
-const CONSTELLATION_LINKS: readonly [InfinityIslandId, InfinityIslandId][] = [
+// Restrained physical room links (phone to physical room surfaces & active canvas only)
+const ROOM_DRAFTING_LINKS: readonly [InfinityIslandId, InfinityIslandId][] = [
   ["home", "tv"],
-  ["home", "orbitals"],
   ["home", "tablet"],
-  ["home", "screens"],
-  ["home", "elements"],
-  ["tv", "orbitals"],
-  ["tv", "tablet"],
-  ["orbitals", "screens"],
-  ["tablet", "elements"],
+  ["home", "orbitals"],
 ];
 
 // ============================================================================
@@ -277,6 +214,8 @@ export interface PhoneInfinityApi {
   setAnnotationProgress(p01: number): void;
   setFlickTransfer(p01: number, targetId?: "tv" | "tablet" | "screens"): void;
   setSparkleDockOpacity(a01: number): void;
+  setReceiptCollapse(p01: number): void;
+  setMergeHold(p01: number): void;
   renderer(): "webgl" | "vector";
   ready(): boolean;
 }
@@ -312,35 +251,56 @@ function bearingArrow(relDeg: number): string {
   return r > 0 ? "↘" : "↙";
 }
 
-/** Shared annotated PR #89 mobile layout preview (rendered on Phone Artifact Studio, Flying Card, AND 85" Samsung TV). */
-function AnnotatedPr89Preview({
+/**
+ * Shared real, rich architectural mobile Feed preview (rendered on Phone Inspector, Flying Card, AND 85" TV).
+ * Zero grey skeleton boxes or unrelated flights — renders the actual clipping bottom action bar + 24px dimension ruler,
+ * real `perfect-freehand` vermilion S-Pen circle, and an ephemeral `EXACT WORDS` wired callout.
+ */
+function AnnotatedFeedPreview({
   ovalD,
-  calloutD,
   userInk,
   activeStroke,
   annotationProgress,
-  svgIdPrefix,
   compact = false,
+  hideCallout = false,
   interactive = false,
   onInkDown,
   onInkMove,
   onInkUp,
 }: {
   ovalD: string;
-  calloutD: string;
   userInk: Array<{ id: string; points: [number, number, number][] }>;
   activeStroke: [number, number, number][] | null;
   annotationProgress: number;
-  svgIdPrefix: string;
   compact?: boolean;
+  hideCallout?: boolean;
   interactive?: boolean;
   onInkDown?: (e: React.PointerEvent<HTMLDivElement>) => void;
   onInkMove?: (e: React.PointerEvent<HTMLDivElement>) => void;
   onInkUp?: (e: React.PointerEvent<HTMLDivElement>) => void;
 }) {
   const pinReveal = easeOutCubic(clamp01(annotationProgress));
+  const showPin = !hideCallout && pinReveal > 0.02;
+
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stageScale, setStageScale] = useState(1);
+
+  useLayoutEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const update = () => {
+      const w = el.clientWidth;
+      if (w > 20) setStageScale(w / ARTIFACT_STAGE_W);
+    };
+    update();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  }, []);
+
   return (
     <div
+      ref={stageRef}
       className={`pi-art-stage${compact ? " is-compact" : ""}${interactive ? " is-interactive" : ""}`}
       data-ink-surface={interactive ? "1" : undefined}
       data-testid={interactive ? "artifact-ink-surface" : undefined}
@@ -348,101 +308,105 @@ function AnnotatedPr89Preview({
       onPointerMove={interactive ? onInkMove : undefined}
       onPointerUp={interactive ? onInkUp : undefined}
     >
-      {/* Realistic 390×844 Mobile Feed Preview inside the Artifact Stage */}
-      <div className="pi-art-mock" aria-hidden>
-        <div className="pi-art-mock-top">
-          <span>9:41 · Mobile Feed</span>
-          <span className="pi-art-mock-dim">390×844</span>
-        </div>
-        <div className="pi-art-mock-card">
-          <div className="pi-art-mock-line is-short" />
-          <div className="pi-art-mock-row">
-            <span className="pi-art-mock-iata">SFO</span>
-            <i className="pi-art-mock-bar" />
-            <span className="pi-art-mock-iata">NRT</span>
-          </div>
-        </div>
-        <div className="pi-art-mock-card is-mid">
-          <div className="pi-art-mock-line is-med" />
-          <div className="pi-art-mock-pills">
-            <i />
-            <i />
-            <i />
-          </div>
-        </div>
-        {/* Highlighted broken bottom safe-area inset zone */}
-        <div className="pi-art-inset-zone">
-          <div className="pi-art-inset-hatch" />
-          <div className="pi-art-inset-meta">
-            <span className="pi-art-inset-label">Safe-Area Inset · 390×844</span>
-            <span className="pi-art-inset-badge">bottom padding +24px</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Live spoken voice annotation callout pin attached above-right of the circled inset */}
-      {pinReveal > 0.02 && (
-        <div
-          className="pi-voice-pin"
-          data-testid={interactive ? "artifact-voice-pin" : undefined}
-          style={{
-            opacity: pinReveal.toFixed(3),
-            transform: `translate3d(0, ${((1 - pinReveal) * 8).toFixed(1)}px, 0) scale(${(0.92 + 0.08 * pinReveal).toFixed(3)})`,
-          }}
-        >
-          <div className="pi-voice-pin-head">
-            <span className="pi-voice-wave" aria-hidden>
-              <i style={{ height: 6 }} />
-              <i style={{ height: 12 }} />
-              <i style={{ height: 9 }} />
-              <i style={{ height: 5 }} />
-            </span>
-            <span className="pi-voice-pin-tag">VOICE ANNOTATION</span>
-          </div>
-          <div className="pi-voice-pin-copy">“{ARTIFACT_VOICE_PIN_COPY}”</div>
-        </div>
-      )}
-
-      {/* Real `perfect-freehand` glowing #FF5A1F S-Pen circle + #38BDF8 cyan callout leader */}
-      <svg
-        className="pi-art-svg"
-        viewBox={`0 0 ${ARTIFACT_STAGE_W} ${ARTIFACT_STAGE_H}`}
-        preserveAspectRatio="none"
-        aria-label="S-Pen annotation strokes"
+      {/* Fixed 320×236 architectural artboard scaled uniformly so S-Pen circle hits the EXACT pixel on Phone, Flying Sheet, and 85" TV */}
+      <div
+        className="pi-art-canvas"
+        style={{
+          width: ARTIFACT_STAGE_W,
+          height: ARTIFACT_STAGE_H,
+          transform: `scale(${stageScale.toFixed(5)})`,
+        }}
       >
-        <defs>
-          <filter id={`${svgIdPrefix}-coral`} x="-30%" y="-30%" width="160%" height="160%">
-            <feDropShadow dx="0" dy="0" stdDeviation="4.5" floodColor="#ff5a1f" floodOpacity="0.92" />
-          </filter>
-          <filter id={`${svgIdPrefix}-cyan`} x="-30%" y="-30%" width="160%" height="160%">
-            <feDropShadow dx="0" dy="0" stdDeviation="3.6" floodColor="#38bdf8" floodOpacity="0.9" />
-          </filter>
-        </defs>
-        {ovalD && <path d={ovalD} fill="#ff5a1f" fillOpacity={0.96} filter={`url(#${svgIdPrefix}-coral)`} />}
-        {calloutD && (
-          <path d={calloutD} fill="#38bdf8" fillOpacity={0.96} filter={`url(#${svgIdPrefix}-cyan)`} />
+        {/* Authentic live mobile Feed artboard — real typographic hierarchy, real clipping geometry */}
+        <div className="pi-art-screen" aria-hidden>
+          <div className="pi-art-screen-bar">
+            <span className="pi-art-screen-time">9:41</span>
+            <span className="pi-art-screen-meta">Taku Feed · 390 × 844</span>
+          </div>
+
+          {/* Top real Feed card (compact 1-line header so EXACT WORDS sits cleanly in open middle band) */}
+          <div className="pi-art-mini-card">
+            <div className="pi-art-mini-kicker">
+              <span>HEADER SPACING · 16 PX RHYTHM</span>
+              <span className="pi-art-mini-ok">Verified</span>
+            </div>
+            <div className="pi-art-mini-body">Top safe inset clears camera notch cleanly.</div>
+          </div>
+
+          {/* Bottom card reaching the edge — action row literally collides with gesture home indicator */}
+          <div className="pi-art-mini-card is-clipped">
+            <div className="pi-art-mini-kicker">
+              <span>FEED COMPOSER</span>
+              <span className="pi-art-mini-err">inset: 0px</span>
+            </div>
+            <div className="pi-art-mini-actions">
+              <span className="pi-art-mini-btn">Save draft</span>
+              <span className="pi-art-mini-btn is-dark">Publish note</span>
+            </div>
+            {/* Precision architectural dimension ruler + actual overlapping gesture pill */}
+            <div className="pi-art-clip-zone">
+              <div className="pi-art-clip-hatch" />
+              <div className="pi-art-clip-ruler">
+                <span className="pi-art-clip-tag">24 px overlap</span>
+                <i className="pi-art-home-indicator" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Ephemeral EXACT WORDS wired callout card (sits cleanly in open middle breathing band!) */}
+        {showPin && (
+          <div
+            className="pi-exact-pin"
+            data-testid={interactive ? "artifact-voice-pin" : undefined}
+            style={{
+              opacity: pinReveal.toFixed(3),
+              transform: `translate3d(0, ${((1 - pinReveal) * 8).toFixed(1)}px, 0)`,
+            }}
+          >
+            <div className="pi-exact-head">
+              <span className="pi-exact-wave" aria-hidden>
+                <i style={{ height: 5 }} />
+                <i style={{ height: 10 }} />
+                <i style={{ height: 7 }} />
+                <i style={{ height: 4 }} />
+              </span>
+              <span>EXACT WORDS</span>
+            </div>
+            <div className="pi-exact-quote">“{ARTIFACT_VOICE_PIN_COPY}”</div>
+          </div>
         )}
-        {calloutD && pinReveal > 0.2 && (
-          <circle cx="248" cy="131" r="4.5" fill="#38bdf8" filter={`url(#${svgIdPrefix}-cyan)`} />
-        )}
-        {userInk.map((s) => (
-          <path
-            key={s.id}
-            d={strokePath(s.points, 5.6)}
-            fill="#ff5a1f"
-            fillOpacity={0.94}
-            filter={`url(#${svgIdPrefix}-coral)`}
-          />
-        ))}
-        {activeStroke && activeStroke.length >= 2 && (
-          <path
-            d={strokePath(activeStroke, 5.6)}
-            fill="#ff5a1f"
-            fillOpacity={0.94}
-            filter={`url(#${svgIdPrefix}-coral)`}
-          />
-        )}
-      </svg>
+
+        {/* Real `perfect-freehand` vermilion S-Pen circle + curved hairline wire to EXACT WORDS */}
+        <svg
+          className="pi-art-svg"
+          viewBox={`0 0 ${ARTIFACT_STAGE_W} ${ARTIFACT_STAGE_H}`}
+          preserveAspectRatio="none"
+          aria-label="S-Pen annotation strokes"
+        >
+          {ovalD && <path d={ovalD} fill="#d94f24" fillOpacity={0.94} />}
+          {showPin && (
+            <g opacity={pinReveal.toFixed(3)}>
+              <path
+                d="M 244 170 C 254 152, 250 138, 238 128"
+                fill="none"
+                stroke="#111c24"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeDasharray="3 3"
+              />
+              <circle cx="244" cy="170" r="3.4" fill="#d94f24" />
+              <circle cx="238" cy="128" r="2.8" fill="#111c24" />
+            </g>
+          )}
+          {userInk.map((s) => (
+            <path key={s.id} d={strokePath(s.points, 5.2)} fill="#d94f24" fillOpacity={0.92} />
+          ))}
+          {activeStroke && activeStroke.length >= 2 && (
+            <path d={strokePath(activeStroke, 5.2)} fill="#d94f24" fillOpacity={0.92} />
+          )}
+        </svg>
+      </div>
     </div>
   );
 }
@@ -452,7 +416,6 @@ function AnnotatedPr89Preview({
 // ============================================================================
 
 export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
-  // Ensure real Three.js WebGL `jarvis-orb` is registered before first render.
   const rendererKind = useMemo(() => registerJarvisWebGLOrb(), []);
   const tvBase = useMemo(() => resolveTvBase(), []);
 
@@ -473,6 +436,8 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
   const [flickTarget, setFlickTarget] = useState<ConnectedSurfaceId>("tv");
   const [tvDispatch, setTvDispatch] = useState<TvDispatchResult | null>(null);
   const [carryBack, setCarryBack] = useState<number>(0);
+  const [receiptCollapse, setReceiptCollapse] = useState<number>(0);
+  const [mergeHold, setMergeHold] = useState<number>(0);
   const [navArc, setNavArc] = useState<NavArcState>({ fromId: null, toId: null, p01: 0, label: "" });
   const [endCard, setEndCard] = useState<number>(0);
   const [sparkleDockOpacity, setSparkleDockOpacity] = useState<number>(1);
@@ -501,9 +466,9 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
   const filmPausedRef = useRef<boolean>(film);
   const flightRafRef = useRef<number>(0);
   const flickRafRef = useRef<number>(0);
+  const holdRafRef = useRef<number>(0);
   const imuBaselineRef = useRef<number | null>(null);
 
-  // Track viewport size crisply (handles 390×844 phone & any orientation)
   useEffect(() => {
     const onResize = () => setVp({ w: window.innerWidth, h: window.innerHeight });
     window.addEventListener("resize", onResize);
@@ -527,7 +492,7 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
     return () => window.removeEventListener("deviceorientation", onOrientation);
   }, [film, imuEnabled]);
 
-  // Mount PURE OG Orbitals Phone Layout (`theme: 'jarvis'`, `orb: 'jarvis-orb'`, `layout: 'phone'`, `board: 'v2'`, `max: 5`)
+  // Mount real WebGL `jarvis-orb` contextual check panel
   useEffect(() => {
     const el = orbitalsHostRef.current;
     if (!el) return;
@@ -539,7 +504,7 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
       layout: "phone",
       board: "v2",
       max: 5,
-      phoneSize: 176,
+      phoneSize: 146,
       fps: 30,
       dev: false,
     });
@@ -554,15 +519,22 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
     };
   }, []);
 
-  // Keep concentric SVG halo ring pixel-centered on `.lk-orbit-host` inside Orbitals island
+  // Keep subtle architectural SVG ring pixel-centered on `.lk-orbit-host` relative to `.pi-orbitals-island`
   useLayoutEffect(() => {
     const host = orbitalsHostRef.current;
-    if (!host) return;
+    const island = orbitalsIslandRef.current;
+    if (!host || !island) return;
     const orbitEl = host.querySelector<HTMLElement>(".lk-orbit-host");
     if (!orbitEl) return;
     const measure = () => {
-      const top = orbitEl.offsetTop + orbitEl.offsetHeight / 2;
-      if (Number.isFinite(top) && top > 40) setOrbCenterY(top);
+      // offsetTop chain up to island stays zoom-invariant!
+      let y = orbitEl.offsetHeight / 2;
+      let cur: HTMLElement | null = orbitEl;
+      while (cur && cur !== island) {
+        y += cur.offsetTop;
+        cur = cur.offsetParent as HTMLElement | null;
+      }
+      if (Number.isFinite(y) && y > 60) setOrbCenterY(y);
     };
     measure();
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
@@ -570,7 +542,7 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
     return () => ro?.disconnect();
   }, [panelMounted, orbitalsT]);
 
-  // Interactive playback loop for WebGL Jarvis orb (strictly disabled in `?film=1` mode or after seek)
+  // Interactive playback loop for WebGL orb (disabled in `?film=1` deterministic capture mode)
   useEffect(() => {
     if (film) return;
     let raf = 0;
@@ -589,49 +561,33 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
     return () => cancelAnimationFrame(raf);
   }, [film]);
 
-  // S-Pen scripted + interactive freehand paths (rendered via real `perfect-freehand` `strokePath`)
+  // Real `perfect-freehand` vermilion S-Pen oval
   const inkPaths = useMemo(() => {
-    const total = ARTIFACT_OVAL_PTS.length + ARTIFACT_CALLOUT_PTS.length;
-    const take = Math.round(total * inkProgress);
-    const ovalCount = Math.min(ARTIFACT_OVAL_PTS.length, take);
-    const calloutCount = Math.max(0, Math.min(ARTIFACT_CALLOUT_PTS.length, take - ARTIFACT_OVAL_PTS.length));
+    const count = Math.round(ARTIFACT_OVAL_PTS.length * inkProgress);
     const ovalD =
-      ovalCount >= 2
+      count >= 2
         ? strokePath(
-            ARTIFACT_OVAL_PTS.slice(0, ovalCount).map(([nx, ny, pr]) => [
+            ARTIFACT_OVAL_PTS.slice(0, count).map(([nx, ny, pr]) => [
               nx * ARTIFACT_STAGE_W,
               ny * ARTIFACT_STAGE_H,
               pr,
             ]),
-            5.6,
+            5.0,
           )
         : "";
-    const calloutD =
-      calloutCount >= 2
-        ? strokePath(
-            ARTIFACT_CALLOUT_PTS.slice(0, calloutCount).map(([nx, ny, pr]) => [
-              nx * ARTIFACT_STAGE_W,
-              ny * ARTIFACT_STAGE_H,
-              pr,
-            ]),
-            4.2,
-          )
-        : "";
-    return { ovalD, calloutD };
+    return { ovalD };
   }, [inkProgress]);
 
-  // Serialize current ink strokes into standalone SVG for `ripple.artifact/v1` TV handoff
   const serializedInkSvg = useMemo(() => {
     const parts: string[] = [];
-    if (inkPaths.ovalD) parts.push(`<path d="${inkPaths.ovalD}" fill="#FF5A1F"/>`);
-    if (inkPaths.calloutD) parts.push(`<path d="${inkPaths.calloutD}" fill="#38BDF8"/>`);
+    if (inkPaths.ovalD) parts.push(`<path d="${inkPaths.ovalD}" fill="#D94F24"/>`);
     for (const s of userInk) {
-      parts.push(`<path d="${strokePath(s.points, 5.6)}" fill="#FF5A1F"/>`);
+      parts.push(`<path d="${strokePath(s.points, 5.2)}" fill="#D94F24"/>`);
     }
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ARTIFACT_STAGE_W} ${ARTIFACT_STAGE_H}">${parts.join("")}</svg>`;
-  }, [inkPaths.ovalD, inkPaths.calloutD, userInk]);
+  }, [inkPaths.ovalD, userInk]);
 
-  // Trigger real ballistic Flick-to-Surface animation + `z0live-tv` `:8793` handoff
+  // Interactive Flick-to-Surface + live `z0live-tv` `:8793` handoff
   const triggerFlickTransfer = useCallback(
     (targetId: ConnectedSurfaceId, zoomToWatch = false) => {
       if (flickRafRef.current) cancelAnimationFrame(flickRafRef.current);
@@ -639,8 +595,8 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
       setDragLiftPx(0);
 
       const payload = buildVoiceArtifactPayload({
-        title: "PR #89 · Display-0 Bridge Guard + Feed Layout",
-        summary: "Safe-Area Inset · 390×844 bottom padding +24px",
+        title: "Feed Safe-Area Clipping",
+        summary: "Added 24 px cold-launch fallback floor",
         repo: "kvnloo/ripple",
         prNumber: 89,
         inkSvg: serializedInkSvg,
@@ -649,8 +605,8 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
             id: "inset-24px",
             label: ARTIFACT_VOICE_PIN_COPY,
             x: 0.5,
-            y: 0.825,
-            color: "#FF5A1F",
+            y: 0.84,
+            color: "#D94F24",
           },
         ],
         transcript: ARTIFACT_TRANSCRIPT,
@@ -666,9 +622,9 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
       const startCam = { ...camRef.current };
       const startMood = moodRef.current;
       const midCam = {
-        x: targetPos.x * 0.45,
-        y: targetPos.y * 0.48,
-        zoom: 0.42,
+        x: targetPos.x * 0.44,
+        y: targetPos.y * 0.46,
+        zoom: 0.44,
       };
       const endCam = {
         x: targetPos.x,
@@ -716,7 +672,7 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
     [film, serializedInkSvg, tvBase],
   );
 
-  // Smooth spring-damped automatic navigation flight between islands (interactive mode)
+  // Smooth spring-damped navigation between surfaces (interactive mode)
   const flyToIsland = useCallback((targetId: InfinityIslandId) => {
     const targetSpec = INFINITY_ISLAND_MAP[targetId];
     const targetPos = poseLayoutRef.current.positions[targetId];
@@ -739,22 +695,22 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
     const startMood = moodRef.current;
     const endCam = { x: targetPos.x, y: targetPos.y, zoom: targetSpec.defaultZoom };
     const endMood = targetSpec.defaultMood;
-    const arcLabel = `Jev Auto-Nav · 267ms → ${targetSpec.label}`;
-    const durationMs = fromId === targetId ? 480 : 920;
+    const arcLabel = `Moving to ${targetSpec.label}`;
+    const durationMs = fromId === targetId ? 460 : 880;
     const t0 = performance.now();
     const midZoom =
-      fromId === targetId ? Math.min(startCam.zoom, endCam.zoom) : Math.min(startCam.zoom, endCam.zoom, 0.34);
+      fromId === targetId ? Math.min(startCam.zoom, endCam.zoom) : Math.min(startCam.zoom, endCam.zoom, 0.36);
 
     const step = (now: number) => {
       const p = clamp01((now - t0) / durationMs);
       const e = easeInOutCubic(p);
       const zoomDip = Math.sin(Math.PI * p);
       const linearZoom = startCam.zoom + (endCam.zoom - startCam.zoom) * e;
-      const zoom = linearZoom * (1 - 0.65 * zoomDip) + midZoom * (0.65 * zoomDip);
+      const zoom = linearZoom * (1 - 0.6 * zoomDip) + midZoom * (0.6 * zoomDip);
       const nextCam = {
         x: startCam.x + (endCam.x - startCam.x) * e,
         y: startCam.y + (endCam.y - startCam.y) * e,
-        zoom: Math.max(0.16, Math.min(2.2, zoom)),
+        zoom: Math.max(0.18, Math.min(2.2, zoom)),
       };
       camRef.current = nextCam;
       setCam(nextCam);
@@ -781,8 +737,35 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
     return () => {
       if (flightRafRef.current) cancelAnimationFrame(flightRafRef.current);
       if (flickRafRef.current) cancelAnimationFrame(flickRafRef.current);
+      if (holdRafRef.current) cancelAnimationFrame(holdRafRef.current);
     };
   }, []);
+
+  // Interactive Hold-to-Merge gesture on Feed verdict card
+  const startMergeHold = useCallback(() => {
+    if (film) return;
+    if (holdRafRef.current) cancelAnimationFrame(holdRafRef.current);
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const p = clamp01((now - t0) / 850);
+      setMergeHold(p);
+      if (p < 1) {
+        holdRafRef.current = requestAnimationFrame(step);
+      } else {
+        holdRafRef.current = 0;
+      }
+    };
+    holdRafRef.current = requestAnimationFrame(step);
+  }, [film]);
+
+  const cancelMergeHold = useCallback(() => {
+    if (film) return;
+    if (holdRafRef.current) {
+      cancelAnimationFrame(holdRafRef.current);
+      holdRafRef.current = 0;
+    }
+    setMergeHold((prev) => (prev >= 0.96 ? 1 : 0));
+  }, [film]);
 
   // Expose deterministic film & inspection API (`window.__phoneInfinity`)
   useEffect(() => {
@@ -795,7 +778,7 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
         const next: CameraState = {
           x: Number.isFinite(x) ? x : 0,
           y: Number.isFinite(y) ? y : 0,
-          zoom: Math.max(0.1, Math.min(4, Number.isFinite(zoom) ? zoom : 1)),
+          zoom: Math.max(0.12, Math.min(4, Number.isFinite(zoom) ? zoom : 1)),
         };
         camRef.current = next;
         setCam(next);
@@ -828,7 +811,7 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
           fromId,
           toId,
           p01: clamp01(p01),
-          label: label ?? `Jev Auto-Nav · 267ms → ${dest?.label ?? toId}`,
+          label: label ?? `Moving to ${dest?.label ?? toId}`,
         });
       },
       setEndCard(p01: number) {
@@ -859,6 +842,12 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
       setSparkleDockOpacity(a01: number) {
         setSparkleDockOpacity(clamp01(a01));
       },
+      setReceiptCollapse(p01: number) {
+        setReceiptCollapse(clamp01(p01));
+      },
+      setMergeHold(p01: number) {
+        setMergeHold(clamp01(p01));
+      },
       renderer() {
         return registerJarvisWebGLOrb();
       },
@@ -872,7 +861,7 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
     };
   }, []);
 
-  // Interactive pan & pinch/wheel zoom across infinity
+  // Interactive pan & pinch/wheel zoom across the spatial room
   const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = rootRef.current;
@@ -914,7 +903,7 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
           const d = Math.hypot(next.x - other.x, next.y - other.y);
           const factor = d / pinchDist;
           const c = camRef.current;
-          const updated = { ...c, zoom: Math.max(0.16, Math.min(2.2, c.zoom * factor)) };
+          const updated = { ...c, zoom: Math.max(0.18, Math.min(2.2, c.zoom * factor)) };
           camRef.current = updated;
           setCam(updated);
           pinchDist = d;
@@ -937,7 +926,7 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
       }
       const c = camRef.current;
       const factor = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.002));
-      const updated = { ...c, zoom: Math.max(0.16, Math.min(2.2, c.zoom * factor)) };
+      const updated = { ...c, zoom: Math.max(0.18, Math.min(2.2, c.zoom * factor)) };
       camRef.current = updated;
       setCam(updated);
     };
@@ -956,57 +945,48 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
     };
   }, [film]);
 
-  // Interactive grab-and-flick physics on the PR #89 Artifact Studio card
-  const flickGestureRef = useRef<{
-    id: number;
-    startX: number;
-    startY: number;
-    lastX: number;
-    lastY: number;
-    lastT: number;
-    vx: number;
-    vy: number;
-  } | null>(null);
+  // Interactive freehand S-Pen circling directly on the Feed layout artboard
+  const onInkDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (film) return;
+    e.stopPropagation();
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * ARTIFACT_STAGE_W;
+    const y = ((e.clientY - r.top) / r.height) * ARTIFACT_STAGE_H;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setActiveStroke([[x, y, Math.max(0.35, e.pressure || 0.6)]]);
+  };
+  const onInkMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!activeStroke) return;
+    e.stopPropagation();
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * ARTIFACT_STAGE_W;
+    const y = ((e.clientY - r.top) / r.height) * ARTIFACT_STAGE_H;
+    setActiveStroke((prev) => (prev ? [...prev, [x, y, Math.max(0.35, e.pressure || 0.6)]] : null));
+  };
+  const onInkUp = () => {
+    if (!activeStroke) return;
+    if (activeStroke.length >= 2) {
+      setUserInk((prev) => [...prev, { id: `u-${Date.now()}`, points: activeStroke }]);
+    }
+    setActiveStroke(null);
+  };
 
+  // Interactive grab-and-flick upward gesture on the annotated artifact card
+  const flickGestureRef = useRef<{ id: number; startX: number; startY: number; startT: number } | null>(null);
   const onArtifactFlickDown = (e: React.PointerEvent<HTMLElement>) => {
     if (film) return;
     if ((e.target as HTMLElement).closest("[data-ink-surface],button")) return;
     e.stopPropagation();
     e.currentTarget.setPointerCapture(e.pointerId);
-    const now = performance.now();
-    flickGestureRef.current = {
-      id: e.pointerId,
-      startX: e.clientX,
-      startY: e.clientY,
-      lastX: e.clientX,
-      lastY: e.clientY,
-      lastT: now,
-      vx: 0,
-      vy: 0,
-    };
+    flickGestureRef.current = { id: e.pointerId, startX: e.clientX, startY: e.clientY, startT: performance.now() };
   };
-
   const onArtifactFlickMove = (e: React.PointerEvent<HTMLElement>) => {
     const g = flickGestureRef.current;
     if (!g || g.id !== e.pointerId) return;
     e.stopPropagation();
-    const now = performance.now();
-    const dt = Math.max(8, now - g.lastT);
-    g.vx = (e.clientX - g.lastX) / dt;
-    g.vy = (e.clientY - g.lastY) / dt;
-    g.lastX = e.clientX;
-    g.lastY = e.clientY;
-    g.lastT = now;
-    const dy = e.clientY - g.startY;
-    if (dy < 0) {
-      setDragLiftPx(Math.min(110, -dy));
-      setFlickTransfer(clamp01(-dy / 220) * 0.21);
-    } else {
-      setDragLiftPx(0);
-      setFlickTransfer(0);
-    }
+    const dy = g.startY - e.clientY;
+    setDragLiftPx(Math.max(0, Math.min(90, dy)));
   };
-
   const onArtifactFlickUp = (e: React.PointerEvent<HTMLElement>) => {
     const g = flickGestureRef.current;
     if (!g || g.id !== e.pointerId) return;
@@ -1014,74 +994,22 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
     flickGestureRef.current = null;
     const dx = e.clientX - g.startX;
     const dy = e.clientY - g.startY;
-    const isFlick = dy < -48 || (g.vy < -0.35 && dy < -18);
-    if (isFlick) {
-      const vx = Math.abs(g.vx) > 0.05 ? g.vx : dx / 180;
-      const vy = Math.abs(g.vy) > 0.05 ? g.vy : dy / 180;
-      const resolved = resolveFlickTarget(vx, vy, poseRef.current) ?? poseLayoutRef.current.facingSurfaceId ?? "tv";
-      triggerFlickTransfer(resolved, true);
-    } else {
-      setDragLiftPx(0);
-      setFlickTransfer(0);
+    const dt = Math.max(16, performance.now() - g.startT);
+    const vy = (dy / dt) * 1000;
+    setDragLiftPx(0);
+    if (dy < -65 || (dy < -28 && vy < -320)) {
+      const target = resolveFlickTarget(dx, dy, poseRef.current) ?? poseLayoutRef.current.facingSurfaceId ?? "tv";
+      triggerFlickTransfer(target, true);
     }
   };
 
-  // Interactive S-Pen drawing directly inside the PR #89 Artifact Studio preview
-  const onInkDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (film) return;
-    e.stopPropagation();
-    const r = e.currentTarget.getBoundingClientRect();
-    const sx = ((e.clientX - r.left) / r.width) * ARTIFACT_STAGE_W;
-    const sy = ((e.clientY - r.top) / r.height) * ARTIFACT_STAGE_H;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    setActiveStroke([[sx, sy, e.pressure > 0 ? e.pressure : 0.62]]);
-  };
-  const onInkMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!activeStroke) return;
-    e.stopPropagation();
-    const r = e.currentTarget.getBoundingClientRect();
-    const sx = ((e.clientX - r.left) / r.width) * ARTIFACT_STAGE_W;
-    const sy = ((e.clientY - r.top) / r.height) * ARTIFACT_STAGE_H;
-    setActiveStroke((cur) => (cur ? [...cur, [sx, sy, e.pressure > 0 ? e.pressure : 0.62]] : null));
-  };
-  const onInkUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!activeStroke) return;
-    e.stopPropagation();
-    if (activeStroke.length >= 2) {
-      setUserInk((prev) => [...prev, { id: `u-${Date.now()}`, points: activeStroke }]);
-    }
-    setActiveStroke(null);
-  };
+  // Derived world transforms & architectural hairline grid parallax
+  const worldTransform = `translate3d(${(vp.w / 2 - cam.x * cam.zoom).toFixed(2)}px, ${(vp.h / 2 - cam.y * cam.zoom).toFixed(2)}px, 0) scale(${cam.zoom.toFixed(5)})`;
 
-  // Real `@kvnloo/orbitals/elements` SVGs for Elements island
-  const heroAodlSvgs = useMemo(
-    () =>
-      HERO_AODL_SPECS.map((spec) => ({
-        spec,
-        meta: elementMeta(spec.id),
-        svg: renderElement(spec, 3.2 + orbitalsT * 0.25, {
-          theme: "jarvis",
-          size: 78,
-          labels: false,
-          showOrbits: true,
-          showStatusBadge: false,
-        }),
-      })),
-    [orbitalsT],
-  );
+  const gridStep = Math.max(22, Math.min(100, 48 * (0.68 + 0.32 * cam.zoom)));
+  const gridPosX = vp.w / 2 - cam.x * cam.zoom * 0.85;
+  const gridPosY = vp.h / 2 - cam.y * cam.zoom * 0.85;
 
-  // Orbitals state-reactive rings & Opus dissent highlight
-  const orbitalsSummary = useMemo(() => describePhoneOrbitalsAt(orbitalsT), [orbitalsT]);
-  const orbitalsRingMode =
-    orbitalsSummary.callState === "verified"
-      ? "verified"
-      : orbitalsSummary.callState === "conflict" ||
-          orbitalsSummary.callState === "council" ||
-          orbitalsSummary.hasChangedCard
-        ? "dissent"
-        : "speaking";
-
-  // Dynamic surface positions from current user pose
   const posHome = poseLayout.positions.home;
   const posTv = poseLayout.positions.tv;
   const posOrbitals = poseLayout.positions.orbitals;
@@ -1089,114 +1017,117 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
   const posElements = poseLayout.positions.elements;
   const posTablet = poseLayout.positions.tablet;
 
-  // World-space camera transform: places world `(cam.x, cam.y)` directly at viewport center `(vp.w/2, vp.h/2)`
-  const tx = vp.w / 2 - cam.x * cam.zoom;
-  const ty = vp.h / 2 - cam.y * cam.zoom;
-  const worldTransform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${cam.zoom.toFixed(5)})`;
+  // Dynamic Orbitals state summary
+  const orbitalsSummary = useMemo(() => describePhoneOrbitalsAt(orbitalsT), [orbitalsT]);
+  const orbitalsRingMode =
+    orbitalsSummary.callState === "conflict" || orbitalsSummary.callState === "council"
+      ? "dissent"
+      : orbitalsSummary.callState === "verified" || orbitalsSummary.hasChangedCard
+        ? "verified"
+        : "active";
 
-  // Parallax Layer 1 (0.55x) & Layer 2 (0.85x) transforms
-  const starScale = 0.72 + cam.zoom * 0.28;
-  const starTx = vp.w / 2 - cam.x * 0.55 * cam.zoom;
-  const starTy = vp.h / 2 - cam.y * 0.55 * cam.zoom;
-  const gridStep = Math.max(22, Math.min(84, 48 * (0.45 + cam.zoom * 0.55)));
-  const gridPosX = vp.w / 2 - cam.x * 0.85 * cam.zoom;
-  const gridPosY = vp.h / 2 - cam.y * 0.85 * cam.zoom;
-
-  // Full-bleed detection so 1.0x Home Feed & Orbitals sit seamlessly edge-to-edge with ZERO box border
-  const isHomeFullbleed = cam.zoom >= 0.96 && Math.hypot(cam.x - posHome.x, cam.y - posHome.y) < 22;
-  const isOrbitalsFullbleed = cam.zoom >= 0.96 && Math.hypot(cam.x - posOrbitals.x, cam.y - posOrbitals.y) < 22;
-  const showIslandTags = cam.zoom < 0.78;
-  const showPoseCompassArc = cam.zoom < 0.48;
-  const constellationOpacity = clamp01((0.86 - cam.zoom) / 0.24);
-  const tagScale = Math.max(1, Math.min(1.65, 0.44 / Math.max(0.18, cam.zoom)));
-
-  // Active Jev Auto-Nav Bezier trajectory geometry (pose-aware!)
+  // Active navigation Bezier arc
   const activeArc = useMemo(() => {
+    if (!navArc.fromId || !navArc.toId || navArc.p01 <= 0.001) return null;
     const fromSpec = findInfinityIsland(navArc.fromId);
     const toSpec = findInfinityIsland(navArc.toId);
-    if (!fromSpec || !toSpec || navArc.p01 <= 0.005) return null;
+    if (!fromSpec || !toSpec) return null;
     const from = poseLayout.positions[fromSpec.id];
     const to = poseLayout.positions[toSpec.id];
     const geom = computeBezierArc(from, to);
-    const partialD = sampleBezierPartialPath(geom, navArc.p01);
-    const comet = geom.pointAt(navArc.p01);
-    return { from, to, geom, partialD, comet };
-  }, [navArc.fromId, navArc.toId, navArc.p01, poseLayout]);
+    return {
+      from,
+      to,
+      geom,
+      partialD: sampleBezierPartialPath(geom, navArc.p01),
+      comet: geom.pointAt(navArc.p01),
+    };
+  }, [navArc, poseLayout]);
 
-  // Subtle edge-of-screen directional spatial ticks when zoomed in
+  // Subtle edge ticks hinting at connected surfaces
   const compassDots = useMemo(() => {
-    if (cam.zoom < 0.72) return [];
-    const margin = 4;
-    const hw = vp.w / 2 - margin;
-    const hh = vp.h / 2 - margin;
-    const dots: Array<{ id: string; sx: number; sy: number; horizontal: boolean; opacity: number }> = [];
-    for (const isl of INFINITY_ISLANDS) {
-      const p = poseLayout.positions[isl.id];
-      const dx = (p.x - cam.x) * cam.zoom;
-      const dy = (p.y - cam.y) * cam.zoom;
-      if (Math.abs(dx) < vp.w * 0.45 && Math.abs(dy) < vp.h * 0.45) continue;
-      const scaleX = hw / Math.max(1, Math.abs(dx));
-      const scaleY = hh / Math.max(1, Math.abs(dy));
-      const horizontal = scaleY < scaleX;
-      const scale = Math.min(scaleX, scaleY);
-      dots.push({
-        id: isl.id,
-        sx: vp.w / 2 + dx * scale,
-        sy: vp.h / 2 + dy * scale,
-        horizontal,
-        opacity: 0.28,
-      });
-    }
-    return dots;
-  }, [cam.x, cam.y, cam.zoom, vp.w, vp.h, poseLayout]);
+    if (cam.zoom < 0.65) return [];
+    const pad = 12;
+    return INFINITY_ISLANDS.filter((isl) => !film || isl.id === "home" || isl.id === "tv" || isl.id === "tablet" || isl.id === "orbitals").map(
+      (isl) => {
+        const pos = poseLayout.positions[isl.id];
+        const sx = vp.w / 2 + (pos.x - cam.x) * cam.zoom;
+        const sy = vp.h / 2 + (pos.y - cam.y) * cam.zoom;
+        const visible = sx > -20 && sx < vp.w + 20 && sy > -20 && sy < vp.h + 20;
+        if (visible) return null;
+        const dx = sx - vp.w / 2;
+        const dy = sy - vp.h / 2;
+        const scaleX = Math.abs(dx) > 1 ? (vp.w / 2 - pad) / Math.abs(dx) : Infinity;
+        const scaleY = Math.abs(dy) > 1 ? (vp.h / 2 - pad) / Math.abs(dy) : Infinity;
+        const s = Math.min(scaleX, scaleY);
+        const cx = vp.w / 2 + dx * s;
+        const cy = vp.h / 2 + dy * s;
+        const horizontal = scaleY < scaleX;
+        return {
+          id: isl.id,
+          sx: Math.max(pad, Math.min(vp.w - pad, cx)),
+          sy: Math.max(pad, Math.min(vp.h - pad, cy)),
+          horizontal,
+          opacity: pos.facing ? 0.62 : 0.24,
+        };
+      },
+    ).filter((d): d is NonNullable<typeof d> => d != null);
+  }, [cam, film, poseLayout, vp]);
 
-  // Carry-back animation curves (`carryBack: 0..1`)
-  const carryReveal = easeInOutCubic(clamp01((carryBack - 0.14) / 0.72));
-  const carryMoteOpacity = carryBack > 0.01 && carryBack < 0.62 ? Math.sin(clamp01(carryBack / 0.62) * Math.PI) : 0;
-  const carryMoteY = -28 + clamp01(carryBack / 0.58) * 62;
+  const showIslandTags = cam.zoom < 0.72;
+  const tagScale = Math.min(2.1, Math.max(1, 0.72 / Math.max(cam.zoom, 0.26)));
+  const isHomeFullbleed = Math.hypot(cam.x - posHome.x, cam.y - posHome.y) < 12 && cam.zoom > 0.94;
+  const isOrbitalsFullbleed = Math.hypot(cam.x - posOrbitals.x, cam.y - posOrbitals.y) < 12 && cam.zoom > 0.94;
+  const constellationOpacity = Math.max(0, Math.min(1, (0.94 - cam.zoom) / 0.28));
+  const showPoseCompassArc = cam.zoom < 0.54;
 
-  // Semantic Artifact Studio & Ballistic Flick-to-TV physics curves
-  const focusReveal = easeInOutCubic(clamp01(artifactFocus));
-  const flickLift = easeOutCubic(clamp01(flickTransfer / 0.22));
-  const flickFlightRaw = clamp01((flickTransfer - 0.22) / 0.43);
-  const flickFlight = easeInOutCubic(flickFlightRaw);
-  const flickArrive = easeOutCubic(clamp01((flickTransfer - 0.65) / 0.35));
-  const tvReceived = flickTarget === "tv" && flickTransfer >= 0.65;
-  const tvReveal = flickTarget === "tv" ? easeOutCubic(clamp01((flickTransfer - 0.62) / 0.30)) : 0;
-  const tabletReceived = flickTarget === "tablet" && flickTransfer >= 0.65;
+  // Derived animation scalars
+  const focusReveal = easeInOutCubic(artifactFocus);
+  const carryReveal = easeOutCubic(carryBack);
+  const collapseReveal = easeInOutCubic(receiptCollapse);
+  const holdReveal = clamp01(mergeHold);
 
-  const flickTargetSpec = CONNECTED_SURFACE_MAP[flickTarget];
+  // Ballistic Flick-Up-to-TV physics (`flickTransfer: 0 -> 1`)
+  const flickLift = clamp01(flickTransfer / 0.24);
+  const flickFlight = clamp01((flickTransfer - 0.18) / 0.54);
+  const flickArrive = clamp01((flickTransfer - 0.66) / 0.34);
   const flickTargetPos = poseLayout.positions[flickTarget];
-  const facingSurfaceSpec = poseLayout.facingSurfaceId
-    ? CONNECTED_SURFACE_MAP[poseLayout.facingSurfaceId]
-    : CONNECTED_SURFACE_MAP.tv;
-  const facingBearingText = poseLayout.facingSurfaceId
-    ? formatBearingDeg(poseLayout.positions[poseLayout.facingSurfaceId].relDeg)
-    : "0°";
+  const flickTargetSpec = CONNECTED_SURFACE_MAP[flickTarget];
+  const showFlyingCard = flickTransfer > 0.18 && flickTransfer < 0.74;
 
-  // Ballistic flying card world coordinates (launches cleanly off the top phone bezel into target surface!)
-  const flightStart = { x: 0, y: -420 };
+  const flightStart = { x: posHome.x, y: posHome.y - 340 };
   const flightEnd = { x: flickTargetPos.x, y: flickTargetPos.y };
-  const flyingX = flightStart.x + (flightEnd.x - flightStart.x) * flickFlight;
-  const flyingY = flightStart.y + (flightEnd.y - flightStart.y) * flickFlight;
-  const showFlyingCard = flickTransfer > 0.20 && flickTransfer < 0.74;
+  const flightEased = easeInOutCubic(flickFlight);
+  const flyingX = flightStart.x + (flightEnd.x - flightStart.x) * flightEased;
+  const flyingY = flightStart.y + (flightEnd.y - flightStart.y) * flightEased;
+  const flyingScale = 0.88 + Math.sin(Math.PI * flickFlight) * 0.18;
   const flyingCardOpacity =
-    flickTransfer < 0.25
-      ? clamp01((flickTransfer - 0.20) / 0.05)
-      : flickTransfer > 0.66
-        ? clamp01((0.74 - flickTransfer) / 0.08)
-        : 1;
-  const flyingScale = 1.06 - 0.22 * flickFlight;
+    flickFlight < 0.12 ? flickFlight / 0.12 : flickFlight > 0.86 ? Math.max(0, (1 - flickFlight) / 0.14) : 1;
+
+  const tvReceived = flickTarget === "tv" && flickTransfer >= 0.68;
+  const tvReveal = flickTarget === "tv" ? easeOutCubic(flickArrive) : 0;
+  const tabletReceived = flickTarget === "tablet" && flickTransfer >= 0.68;
 
   const tvSyncLatencyMs = tvDispatch?.latencyMs ?? 18;
   const tvIsLive = tvDispatch?.mode === "live" && tvDispatch.ok;
+
+  const facingSurfaceId = poseLayout.facingSurfaceId ?? "tv";
+  const facingSurfaceSpec = CONNECTED_SURFACE_MAP[facingSurfaceId];
+  const facingSurfacePos = poseLayout.positions[facingSurfaceId];
+  const facingBearingText = formatBearingDeg(facingSurfacePos.relDeg);
+
+  // In film mode, render ONLY the contextual/physical surfaces participating in this story
+  const showNonStorySurfaces = !film;
 
   const toggleImu = async () => {
     if (imuEnabled) {
       setImuEnabled(false);
       return;
     }
-    const devOri = window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> };
+    const devOri =
+      typeof DeviceOrientationEvent !== "undefined"
+        ? (DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> })
+        : null;
     if (typeof devOri?.requestPermission === "function") {
       try {
         const res = await devOri.requestPermission();
@@ -1218,30 +1149,12 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
       data-facing={poseLayout.facingSurfaceId ?? "none"}
       style={{ ["--pi-mood" as string]: mood.toFixed(4) }}
     >
-      {/* Dynamic Breathing Luminous World Backdrop */}
+      {/* Calm Architectural Ground: Warm Stone Paper (mood=0) <-> Deep Slate-Pine Obsidian (mood=1) */}
       <div className="pi-bg-day" aria-hidden />
       <div className="pi-bg-night" aria-hidden />
       <div className="pi-bg-grain" aria-hidden />
 
-      {/* Parallax Layer 1 (0.55x): Infinite Spatial Nebula Starfield */}
-      <div
-        className="pi-parallax-stars"
-        aria-hidden
-        style={{
-          transform: `translate3d(${starTx.toFixed(1)}px, ${starTy.toFixed(1)}px, 0) scale(${starScale.toFixed(4)})`,
-          opacity: (0.14 + mood * 0.82).toFixed(3),
-        }}
-      >
-        <svg width="1" height="1" style={{ overflow: "visible" }}>
-          <circle cx="0" cy="0" r="640" fill="none" stroke="rgba(142,228,255,0.08)" strokeWidth="1" strokeDasharray="4 10" />
-          <circle cx="0" cy="0" r="1180" fill="none" stroke="rgba(164,139,255,0.06)" strokeWidth="1" strokeDasharray="3 14" />
-          {STARS.map((s) => (
-            <circle key={s.id} cx={s.x} cy={s.y} r={s.size} fill={s.color} opacity={s.alpha} />
-          ))}
-        </svg>
-      </div>
-
-      {/* Parallax Layer 2 (0.85x): Mathematically Infinite Coordinate Mote Grid */}
+      {/* Whisper-fine Architectural Drafting Hairline Grid (ZERO neon stars or purple blobs) */}
       <div
         className="pi-parallax-grid"
         aria-hidden
@@ -1259,200 +1172,118 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
         }}
       />
 
-      {/* Continuous Infinite 2D Spatial World (`4600 × 4200 px`) */}
+      {/* Continuous Spatial Room Plane */}
       <div className="pi-world" data-testid="phone-infinity-world" style={{ transform: worldTransform }}>
-        {/* Back World SVG: Dynamic Pose-Aware Constellation Filaments + Relative Pose Compass Arc */}
+        {/* Back World SVG: Architectural Room Floorplan Hairlines & Pose Compass Ring */}
         {constellationOpacity > 0.01 && (
-        <svg
-          className="pi-world-svg is-back"
-          viewBox="-2400 -2200 4800 4400"
-          style={{ opacity: constellationOpacity.toFixed(3) }}
-          aria-hidden
-        >
-          <defs>
-            <linearGradient id="pi-constellation-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#8ee4ff" stopOpacity="0.34" />
-              <stop offset="50%" stopColor="#a48bff" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#ff9e7a" stopOpacity="0.34" />
-            </linearGradient>
-            <linearGradient id="pi-gaze-cone" x1="50%" y1="100%" x2="50%" y2="0%">
-              <stop offset="0%" stopColor="#ff5a1f" stopOpacity="0.28" />
-              <stop offset="45%" stopColor="#38bdf8" stopOpacity="0.16" />
-              <stop offset="100%" stopColor="#8ee4ff" stopOpacity="0.02" />
-            </linearGradient>
-          </defs>
+          <svg
+            className="pi-world-svg is-back"
+            viewBox="-2200 -2000 4400 4000"
+            style={{ opacity: constellationOpacity.toFixed(3) }}
+            aria-hidden
+          >
+            <defs>
+              <linearGradient id="pi-gaze-wedge" x1="50%" y1="100%" x2="50%" y2="0%">
+                <stop offset="0%" stopColor="#d94f24" stopOpacity="0.16" />
+                <stop offset="60%" stopColor="#e8eef0" stopOpacity="0.05" />
+                <stop offset="100%" stopColor="#e8eef0" stopOpacity="0" />
+              </linearGradient>
+            </defs>
 
-          {CONSTELLATION_LINKS.map(([aId, bId]) => {
-            const a = poseLayout.positions[aId];
-            const b = poseLayout.positions[bId];
-            const g = computeBezierArc(a, b);
-            const isHeroNorth = (aId === "home" && bId === poseLayout.facingSurfaceId) || (bId === "home" && aId === poseLayout.facingSurfaceId);
-            return (
-              <path
-                key={`${aId}-${bId}`}
-                d={g.pathD}
-                fill="none"
-                stroke={isHeroNorth ? "#8ee4ff" : "url(#pi-constellation-grad)"}
-                strokeWidth={isHeroNorth ? "3.2" : "2.2"}
-                strokeDasharray={isHeroNorth ? "8 8" : "6 10"}
-                opacity={isHeroNorth ? 0.68 : 0.48}
-              />
-            );
-          })}
+            {ROOM_DRAFTING_LINKS.map(([aId, bId]) => {
+              const a = poseLayout.positions[aId];
+              const b = poseLayout.positions[bId];
+              const isFaced =
+                (aId === "home" && bId === poseLayout.facingSurfaceId) ||
+                (bId === "home" && aId === poseLayout.facingSurfaceId);
+              return (
+                <line
+                  key={`${aId}-${bId}`}
+                  x1={a.x}
+                  y1={a.y}
+                  x2={b.x}
+                  y2={b.y}
+                  stroke={isFaced ? "rgba(217, 79, 36, 0.48)" : "rgba(232, 238, 240, 0.14)"}
+                  strokeWidth={isFaced ? "2.0" : "1.2"}
+                  strokeDasharray={isFaced ? "6 6" : "4 8"}
+                />
+              );
+            })}
 
-          {/* Relative Pose Compass Arc around User's Phone (visible when zoomed out < 0.55) */}
-          {showPoseCompassArc && (
-            <g className="pi-compass-arc-svg" data-testid="pose-compass-arc">
-              {/* Forward ±38° User Gaze Spotlight Cone pointing 12 o'clock UP */}
-              <path d="M 0 0 L -468 -600 A 760 760 0 0 1 468 -600 Z" fill="url(#pi-gaze-cone)" />
-              {/* Primary Pose Azimuth Ring around Phone */}
-              <circle
-                cx="0"
-                cy="0"
-                r="492"
-                fill="none"
-                stroke="rgba(142, 228, 255, 0.34)"
-                strokeWidth="2.4"
-                strokeDasharray="10 10"
-              />
-              {/* Outer Room Horizon Ring */}
-              <circle
-                cx="0"
-                cy="0"
-                r="780"
-                fill="none"
-                stroke="rgba(142, 228, 255, 0.14)"
-                strokeWidth="2"
-                strokeDasharray="4 14"
-              />
-              {/* 24 Compass Ticks around 360° */}
-              {Array.from({ length: 24 }, (_, idx) => {
-                const deg = idx * 15;
-                const rad = (deg * Math.PI) / 180;
-                const major = deg % 90 === 0;
-                const r1 = major ? 470 : 482;
-                const r2 = major ? 514 : 502;
-                return (
-                  <line
-                    key={deg}
-                    x1={(Math.sin(rad) * r1).toFixed(1)}
-                    y1={(-Math.cos(rad) * r1).toFixed(1)}
-                    x2={(Math.sin(rad) * r2).toFixed(1)}
-                    y2={(-Math.cos(rad) * r2).toFixed(1)}
-                    stroke={deg === 0 ? "#ff5a1f" : major ? "rgba(142, 228, 255, 0.72)" : "rgba(142, 228, 255, 0.28)"}
-                    strokeWidth={deg === 0 ? "5" : major ? "3" : "1.8"}
-                    strokeLinecap="round"
-                  />
-                );
-              })}
-              {/* Radial vector line straight UP to 12 o'clock facing display */}
-              <line
-                x1="0"
-                y1="-422"
-                x2="0"
-                y2="-574"
-                stroke="#ff5a1f"
-                strokeWidth="3.5"
-                strokeDasharray="8 6"
-                opacity="0.85"
-              />
-            </g>
-          )}
-        </svg>
+            {/* Architectural Compass Ring around User's Phone */}
+            {showPoseCompassArc && (
+              <g className="pi-compass-arc-svg" data-testid="pose-compass-arc">
+                {/* Subtle forward ±38° gaze wedge pointing straight UP */}
+                <path d="M 0 0 L -456 -585 A 740 740 0 0 1 456 -585 Z" fill="url(#pi-gaze-wedge)" />
+                <circle
+                  cx="0"
+                  cy="0"
+                  r="486"
+                  fill="none"
+                  stroke="rgba(232, 238, 240, 0.18)"
+                  strokeWidth="1.5"
+                />
+                <circle
+                  cx="0"
+                  cy="0"
+                  r="760"
+                  fill="none"
+                  stroke="rgba(232, 238, 240, 0.08)"
+                  strokeWidth="1.2"
+                  strokeDasharray="4 10"
+                />
+                {Array.from({ length: 24 }, (_, idx) => {
+                  const deg = idx * 15;
+                  const rad = (deg * Math.PI) / 180;
+                  const major = deg % 90 === 0;
+                  const r1 = major ? 468 : 478;
+                  const r2 = major ? 504 : 494;
+                  return (
+                    <line
+                      key={deg}
+                      x1={(Math.sin(rad) * r1).toFixed(1)}
+                      y1={(-Math.cos(rad) * r1).toFixed(1)}
+                      x2={(Math.sin(rad) * r2).toFixed(1)}
+                      y2={(-Math.cos(rad) * r2).toFixed(1)}
+                      stroke={deg === 0 ? "#d94f24" : major ? "rgba(232, 238, 240, 0.45)" : "rgba(232, 238, 240, 0.16)"}
+                      strokeWidth={deg === 0 ? "3.5" : major ? "2" : "1.2"}
+                      strokeLinecap="round"
+                    />
+                  );
+                })}
+                {/* Crisp vermilion bearing line straight UP to 12 o'clock faced display */}
+                <line
+                  x1="0"
+                  y1="-426"
+                  x2="0"
+                  y2="-548"
+                  stroke="#d94f24"
+                  strokeWidth="2.4"
+                  strokeDasharray="6 6"
+                  opacity="0.82"
+                />
+              </g>
+            )}
+          </svg>
         )}
 
-        {/* World-space Relative Pose Compass Callout Pill right in the 12 o'clock corridor between Phone & Faced Display */}
+        {/* World-space Compass Bearing Pill between Phone & Faced Physical Surface */}
         {showPoseCompassArc && !showFlyingCard && (
           <div
             className="pi-compass-north-pill"
             data-testid="pose-compass-north-pill"
-            style={{ left: 0, top: -498 }}
+            style={{ left: 0, top: -486 }}
           >
             <i className="pi-compass-north-dot" />
             <span>
               {facingBearingText} ↑ {facingSurfaceSpec.shortLabel}
-              {facingSurfaceSpec.distanceM != null ? ` · ${facingSurfaceSpec.distanceM.toFixed(1)}m` : ""}
+              {facingSurfaceSpec.distanceM != null ? ` · ${facingSurfaceSpec.distanceM.toFixed(1)} m` : ""}
             </span>
           </div>
         )}
 
-        {/* Peripheral Infinite Overscan Ring (12 atmospheric glass context tiles — zero overlap) */}
-        {PERIPHERAL_ISLANDS.map((p) => (
-          <div
-            key={p.id}
-            className="pi-peripheral"
-            data-peripheral={p.id}
-            style={{ left: p.x - p.w / 2, top: p.y - p.h / 2, width: p.w, height: p.h }}
-          >
-            <div className="pi-periph-top">
-              <div>
-                <div className="pi-periph-kicker" style={{ color: p.accent }}>{p.kicker}</div>
-                <div className="pi-periph-title">{p.title}</div>
-              </div>
-              <span
-                style={{
-                  width: 11,
-                  height: 11,
-                  borderRadius: "50%",
-                  background: p.accent,
-                  boxShadow: `0 0 14px ${p.accent}`,
-                }}
-              />
-            </div>
-
-            {p.motif === "bars" && (
-              <div className="pi-periph-bars">
-                {[36, 62, 48, 84, 70, 92, 54, 76, 42].map((h, i) => (
-                  <i key={i} style={{ height: `${h}%` }} />
-                ))}
-              </div>
-            )}
-            {p.motif === "lines" && (
-              <div className="pi-periph-lines">
-                <i style={{ width: "92%" }} />
-                <i style={{ width: "74%", background: `${p.accent}55` }} />
-                <i style={{ width: "86%" }} />
-                <i style={{ width: "58%" }} />
-              </div>
-            )}
-            {p.motif === "wave" && (
-              <svg viewBox="0 0 320 74" width="100%" height="74" aria-hidden>
-                <path
-                  d="M 0 42 Q 40 8 80 38 T 160 36 T 240 40 T 320 28"
-                  fill="none"
-                  stroke={p.accent}
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                  opacity="0.82"
-                />
-                <path
-                  d="M 0 54 Q 44 26 88 52 T 176 48 T 264 52 T 320 44"
-                  fill="none"
-                  stroke="rgba(255,255,255,0.34)"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-              </svg>
-            )}
-            {p.motif === "grid" && (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, flex: 1 }}>
-                {[0.24, 0.16, 0.22, 0.14, 0.28, 0.18].map((a, i) => (
-                  <div
-                    key={i}
-                    style={{
-                      borderRadius: 14,
-                      background: `rgba(255,255,255,${a})`,
-                      border: "1px solid rgba(255,255,255,0.22)",
-                    }}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
-        ))}
-
         {/* ================================================================
-            ISLAND 1: HOME FEED + PR #89 ARTIFACT STUDIO at (0, 0), 390×844
+            ISLAND 1: PHONE FEED + LIVE LAYOUT INSPECTOR at (0, 0), 390×844
            ================================================================ */}
         <section
           className={`pi-island${!film && cam.zoom < 0.85 ? " is-clickable" : ""}`}
@@ -1465,8 +1296,8 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
         >
           {showIslandTags && !showPoseCompassArc && (
             <div className="pi-island-tag" style={{ transform: `scale(${tagScale.toFixed(2)})` }}>
-              <i style={{ background: "#ff5a1f", boxShadow: "0 0 10px #ff5a1f" }} />
-              S25 Ultra · Origin (0,0)
+              <i style={{ background: "#d94f24" }} />
+              Phone · Origin
             </div>
           )}
 
@@ -1475,17 +1306,17 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
               <span>9:41</span>
               <span className="pi-status-pill" data-testid="home-d0-pill">
                 <i className="pi-status-dot" />
-                Display 0 · Protected
+                Main screen · protected
               </span>
             </div>
 
-            {/* Sunlit Morning Brief Layer (recedes smoothly as `artifactFocus: 0 -> 1`) */}
+            {/* Sunlit Warm Stone-Paper Feed (recedes cleanly as `artifactFocus: 0 -> 1`) */}
             {focusReveal < 0.99 && (
               <div
                 className="pi-home-brief-layer"
                 style={{
                   opacity: (1 - focusReveal).toFixed(3),
-                  transform: `scale(${(1 - 0.04 * focusReveal).toFixed(3)})`,
+                  transform: `scale(${(1 - 0.03 * focusReveal).toFixed(3)})`,
                   pointerEvents: focusReveal > 0.35 ? "none" : "auto",
                 }}
               >
@@ -1494,90 +1325,87 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
                     <RippleTakuLockup variant="compact" />
                     <span className="pi-concept-tag" data-testid="home-concept-pill">Concept</span>
                   </div>
-                  <div className="pi-home-date">Monday · San Francisco · 62°</div>
-                  <h1 className="pi-home-title">Morning Brief</h1>
+                  <div className="pi-home-date">
+                    {carryBack > 0.5 ? "Monday · Ready for decision" : "Monday · 1 open review"}
+                  </div>
+                  <h1 className="pi-home-title">Feed</h1>
                 </div>
 
                 <div className="pi-home-stack">
-                  {/* ONE Calm Carry-Back Card: Answer + Proof + What Still Needs You (folds PR #89 into itself!) */}
+                  {/* ONE Calm Carried-Back Verdict Card (materializes cleanly on `carryBack: 0 -> 1`) */}
                   {carryBack > 0.005 && (
                     <div
                       className="pi-carry-wrap"
                       data-testid="home-carryback-card"
                       style={{
-                        maxHeight: `${Math.round(carryReveal * 224)}px`,
-                        overflow: carryBack >= 0.96 ? "visible" : "hidden",
                         opacity: carryReveal,
-                        transform: `translateY(${((1 - carryReveal) * -14).toFixed(1)}px) scale(${(0.95 + 0.05 * carryReveal).toFixed(3)})`,
+                        transform: `translateY(${((1 - carryReveal) * 14).toFixed(1)}px)`,
                       }}
                     >
-                      {carryMoteOpacity > 0.01 && (
-                        <div
-                          className="pi-carry-mote"
-                          style={{
-                            opacity: carryMoteOpacity.toFixed(3),
-                            transform: `translate3d(0, ${carryMoteY.toFixed(1)}px, 0)`,
-                          }}
-                        />
-                      )}
                       <article className="pi-carry-card">
                         <div className="pi-carry-top">
-                          <span className="pi-carry-badge">✓ VERIFIED</span>
-                          <span className="pi-carry-origin">✦ Returned from Infinite Canvas</span>
+                          <span className="pi-carry-badge">✓ VERIFIED OFF-SCREEN</span>
+                          <span className="pi-carry-origin">Carried from canvas</span>
                         </div>
-                        <h2 className="pi-carry-title">Display-0 Guard Fail-Closed</h2>
+
+                        <h2 className="pi-carry-title">Bottom safe-area clipping fixed</h2>
                         <p className="pi-carry-sub">
-                          Proof: 14/14 checks green · Display 2 padding verified · Display 0 untouched.
+                          Added a 24 px cold-launch fallback floor. Verified off-screen with zero flash while your main screen stayed untouched.
                         </p>
-                        <div className="pi-carry-needs" data-testid="home-carryback-needs">
-                          <div className="pi-carry-needs-copy">
-                            <span className="pi-carry-needs-kicker">NEEDS YOU</span>
-                            <span className="pi-carry-needs-q">Merge PR #89?</span>
-                          </div>
-                          <div className="pi-carry-actions">
-                            <span className="pi-carry-btn is-primary">Merge</span>
-                            <span className="pi-carry-btn">Later</span>
+
+                        {/* Collapsed Receipt Trail carried cleanly from the ephemeral canvas */}
+                        <div className="pi-receipt-chips" data-testid="home-carryback-receipts">
+                          <span className="pi-receipt-chip">✓ +24 px floor</span>
+                          <span className="pi-receipt-chip">✓ Screen untouched</span>
+                          <span className="pi-receipt-chip">✓ 0 px cold flash</span>
+                          <span className="pi-receipt-chip">✓ Reviewed on 85&quot; TV</span>
+                        </div>
+
+                        {/* Tactile Hold-to-Merge Control (`setMergeHold(0..1)` or interactive press-hold) */}
+                        <div className="pi-hold-block" data-testid="home-carryback-needs">
+                          <button
+                            type="button"
+                            className={`pi-hold-btn${holdReveal >= 0.96 ? " is-done" : ""}`}
+                            onPointerDown={startMergeHold}
+                            onPointerUp={cancelMergeHold}
+                            onPointerLeave={cancelMergeHold}
+                            onPointerCancel={cancelMergeHold}
+                          >
+                            <span
+                              className="pi-hold-fill"
+                              style={{ width: `${Math.round(holdReveal * 100)}%` }}
+                              aria-hidden
+                            />
+                            <span className="pi-hold-label">
+                              {holdReveal >= 0.96
+                                ? "✓ Queued to merge"
+                                : holdReveal > 0.03
+                                  ? `Holding to merge… ${Math.round(holdReveal * 100)}%`
+                                  : "Hold to merge"}
+                            </span>
+                          </button>
+                          <div className="pi-hold-caption">
+                            {holdReveal >= 0.96
+                              ? "Queued cleanly · your receipts stay attached"
+                              : "Queued · nothing pushes until you hold"}
                           </div>
                         </div>
                       </article>
                     </div>
                   )}
 
-                  {/* Card 1: Morning Flight UA 1842 */}
-                  <article className="pi-pearl-card" data-testid="home-card-flight">
-                    <div className="pi-pearl-row">
-                      <span className="pi-tag-pill is-blue">UA 1842 · Gate B14</span>
-                      <span className="pi-tag-pill is-green">On Time</span>
-                    </div>
-                    <div className="pi-flight-grid">
-                      <div>
-                        <div className="pi-iata">SFO</div>
-                        <div className="pi-iata-sub">10:45 PDT</div>
-                      </div>
-                      <div className="pi-flight-arc">
-                        <span className="pi-flight-meta">Boarding 10:15</span>
-                        <div className="pi-flight-line" />
-                        <span className="pi-flight-meta">TSA 9 min</span>
-                      </div>
-                      <div style={{ textAlign: "right" }}>
-                        <div className="pi-iata">NRT</div>
-                        <div className="pi-iata-sub">+1 14:20</div>
-                      </div>
-                    </div>
-                  </article>
-
-                  {/* Card 2: PR #89 Review (neutral at 0s; clickable to open PR #89 Artifact Studio; folds into Carry-Back) */}
-                  {carryReveal < 0.98 && (
+                  {/* ONE Intentional Open Review Card (recedes cleanly into the Verdict Card on `carryBack`) */}
+                  {carryReveal < 0.96 && (
                     <div
                       style={{
-                        maxHeight: `${Math.round((1 - carryReveal) * 144)}px`,
                         opacity: (1 - carryReveal).toFixed(3),
+                        transform: `translateY(${(-10 * carryReveal).toFixed(1)}px)`,
+                        maxHeight: `${Math.round((1 - carryReveal) * 420)}px`,
                         overflow: "hidden",
-                        marginBottom: carryReveal > 0.05 ? `${Math.round(-10 * carryReveal)}px` : undefined,
                       }}
                     >
                       <article
-                        className={`pi-pearl-card${!film ? " is-tappable" : ""}`}
+                        className={`pi-paper-card${!film ? " is-tappable" : ""}`}
                         data-testid="home-card-pr89"
                         onClick={(e) => {
                           if (film || cam.zoom < 0.85) return;
@@ -1586,42 +1414,42 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
                           setFlickTransfer(0);
                         }}
                       >
-                        <div className="pi-pearl-row">
-                          <span className="pi-tag-pill is-coral">PR #89 · Open</span>
-                          <span className="pi-tag-pill">Awaiting Review</span>
+                        <div className="pi-paper-row">
+                          <span className="pi-tag-pill is-vermilion">Layout review</span>
+                          <span className="pi-tag-pill">Tall screens</span>
                         </div>
-                        <h2 className="pi-card-h">Display-0 Bridge Guard + Feed Layout</h2>
+                        <h2 className="pi-card-h">Bottom bar clips into feed</h2>
                         <p className="pi-card-p">
-                          kvnloo/ripple · Queued for multi-model check before merge.
+                          Gesture bar overlaps the composer actions by 24 px on 390×844 displays.
                         </p>
+
+                        {/* Crisp miniature real clip preview right inside the opening card */}
+                        <div className="pi-card-thumb" aria-hidden>
+                          <div className="pi-card-thumb-row">
+                            <span>Save draft</span>
+                            <span className="is-dark">Publish note</span>
+                          </div>
+                          <div className="pi-card-thumb-clip">
+                            <span>24 px overlap</span>
+                            <i />
+                          </div>
+                        </div>
+
+                        <div className="pi-card-why">
+                          <span>Why it&apos;s here:</span> Open UI regression flagged on tall phones
+                        </div>
                       </article>
+
+                      {/* Calm Ephemeral Quiet-Feed Ethos Note (zero random unrelated filler cards!) */}
+                      <div className="pi-feed-quiet">
+                        <span className="pi-feed-quiet-dot" aria-hidden />
+                        <span>Nothing else pinned. Temporary checks live in the canvas and fold away when done.</span>
+                      </div>
                     </div>
                   )}
-
-                  {/* Card 3: Oura / WHOOP Recovery 88 */}
-                  <article className="pi-pearl-card" data-testid="home-card-recovery">
-                    <div className="pi-pearl-row">
-                      <span className="pi-tag-pill">Oura 4 · WHOOP 5.0 MG</span>
-                      <span className="pi-tag-pill is-green">Recovery 88</span>
-                    </div>
-                    <div className="pi-bio-row">
-                      <div className="pi-bio-cell">
-                        <strong>88</strong>
-                        <span>Readiness</span>
-                      </div>
-                      <div className="pi-bio-cell">
-                        <strong style={{ color: "#136d40" }}>84%</strong>
-                        <span>Recovery</span>
-                      </div>
-                      <div className="pi-bio-cell">
-                        <strong>71 ms</strong>
-                        <span>HRV · Deep</span>
-                      </div>
-                    </div>
-                  </article>
                 </div>
 
-                {/* Bottom Sleek #1b1b1b Sparkle Voice Pill (fades cleanly to 0 before closing lockup!) */}
+                {/* Calm Bottom Voice Dock (fades completely to 0 before closing lockup) */}
                 <div className="pi-sparkle-dock" style={{ opacity: sparkleDockOpacity.toFixed(3) }}>
                   <button
                     type="button"
@@ -1632,15 +1460,15 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
                       if (!film) flyToIsland("orbitals");
                     }}
                   >
-                    <span className="pi-sparkle-orb" aria-hidden>✦</span>
+                    <span className="pi-sparkle-dot" aria-hidden />
                     <span className="pi-sparkle-copy">
-                      {carryBack > 0.5 ? "PR #89 ready — tap Merge or ask…" : "Ask Taku Orbitals anything…"}
+                      {carryBack > 0.5 ? "All checks folded · hold above to merge" : "Tap card to mark up or speak…"}
                     </span>
                     <span className="pi-sparkle-wave" aria-hidden>
-                      <i style={{ height: 10 }} />
-                      <i style={{ height: 18 }} />
-                      <i style={{ height: 13 }} />
                       <i style={{ height: 8 }} />
+                      <i style={{ height: 14 }} />
+                      <i style={{ height: 10 }} />
+                      <i style={{ height: 6 }} />
                     </span>
                   </button>
                 </div>
@@ -1648,8 +1476,8 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
             )}
 
             {/* ============================================================
-                SEMANTIC ARTIFACT INSPECTOR: PR #89 Studio + S-Pen + Voice + Flick-Up-to-TV
-                Morphs seamlessly right inside the Home Feed phone glass (`artifactFocus: 0 -> 1`)
+                LIVE LAYOUT INSPECTOR: Real Feed Artboard + S-Pen + EXACT WORDS + Flick UP
+                Morphs seamlessly inside Phone surface (`artifactFocus: 0 -> 1`)
                ============================================================ */}
             {focusReveal > 0.005 && (
               <div
@@ -1657,11 +1485,10 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
                 data-testid="home-artifact-studio"
                 style={{
                   opacity: focusReveal.toFixed(3),
-                  transform: `translate3d(0, ${((1 - focusReveal) * 20).toFixed(1)}px, 0) scale(${(0.94 + 0.06 * focusReveal).toFixed(3)})`,
+                  transform: `translate3d(0, ${((1 - focusReveal) * 16).toFixed(1)}px, 0)`,
                   pointerEvents: focusReveal > 0.35 ? "auto" : "none",
                 }}
               >
-                {/* Co-branded header row (keeps exact Ripple × Taku OS branding, zero hard cut) */}
                 <div className="pi-art-brand-row">
                   <RippleTakuLockup variant="compact" />
                   <div className="pi-art-brand-right">
@@ -1675,14 +1502,14 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
                           setFlickTransfer(0);
                         }}
                       >
-                        ← Brief
+                        ← Feed
                       </button>
                     )}
                     <span className="pi-art-spen-pill">S-Pen · Live</span>
                   </div>
                 </div>
 
-                {/* Top Magnetic Throw Affordance Bar (truthful progression: annotate first -> flick up once pinned!) */}
+                {/* Clean Architectural Flick Affordance Bar */}
                 <div
                   className={`pi-throw-bar${flickTransfer > 0.01 ? " is-throwing" : ""}`}
                   data-testid="artifact-throw-bar"
@@ -1692,16 +1519,16 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
                   </span>
                   <span className="pi-throw-copy">
                     {flickTransfer > 0.01 && flickTransfer < 0.72
-                      ? `Throwing to ${flickTargetSpec.shortLabel}…`
+                      ? `Sending to ${flickTargetSpec.label}…`
                       : flickTransfer >= 0.72
-                        ? `Appeared on ${flickTargetSpec.shortLabel} · ${tvSyncLatencyMs} ms`
+                        ? `On ${flickTargetSpec.label} · ${tvSyncLatencyMs} ms`
                         : inkProgress < 0.85 || annotationProgress < 0.85
-                          ? "Circle the inset & speak · PR #89"
-                          : `Grab & flick up → ${facingSurfaceSpec.shortLabel} (${facingBearingText})`}
+                          ? "Circle the clipping zone & speak"
+                          : `Flick up → ${facingSurfaceSpec.label} (${facingBearingText})`}
                   </span>
                 </div>
 
-                {/* Grabbable PR #89 Artifact Card (lifts off phone glass on `flickTransfer 0..0.22`) */}
+                {/* Grabbable Stone-Paper Artifact Sheet */}
                 <article
                   className={`pi-art-card${flickTransfer > 0.01 && flickTransfer < 0.28 ? " is-lifting" : ""}`}
                   data-flick-handle="1"
@@ -1714,54 +1541,53 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
                     opacity: flickTransfer > 0.22 ? Math.max(0.14, 1 - (flickTransfer - 0.22) * 3.8).toFixed(3) : "1",
                     transform:
                       flickTransfer > 0.005
-                        ? `perspective(900px) translate3d(0, ${(-18 * flickLift - dragLiftPx * 0.25).toFixed(1)}px, 0) scale(${(1 - 0.08 * flickLift).toFixed(3)}) rotateX(${(6.5 * flickLift).toFixed(2)}deg)`
+                        ? `perspective(900px) translate3d(0, ${(-18 * flickLift - dragLiftPx * 0.25).toFixed(1)}px, 0) scale(${(1 - 0.06 * flickLift).toFixed(3)}) rotateX(${(5.5 * flickLift).toFixed(2)}deg)`
                         : undefined,
                   }}
                 >
                   <div className="pi-art-grip" aria-hidden />
-                  <div className="pi-pearl-row">
-                    <span className="pi-tag-pill is-coral">PR #89 · kvnloo/ripple</span>
-                    <span className="pi-tag-pill is-blue">Display 2 · UIA2</span>
+                  <div className="pi-paper-row">
+                    <span className="pi-tag-pill is-vermilion">Feed Layout</span>
+                    <span className="pi-tag-pill">390 × 844</span>
                   </div>
-                  <h2 className="pi-art-title">Safe-Area Inset · 390×844</h2>
+                  <h2 className="pi-art-title">Bottom safe-area clipping</h2>
 
-                  <AnnotatedPr89Preview
+                  <AnnotatedFeedPreview
                     ovalD={inkPaths.ovalD}
-                    calloutD={inkPaths.calloutD}
                     userInk={userInk}
                     activeStroke={activeStroke}
                     annotationProgress={annotationProgress}
-                    svgIdPrefix="pi-phone-art"
                     interactive={!film}
                     onInkDown={onInkDown}
                     onInkMove={onInkMove}
                     onInkUp={onInkUp}
                   />
 
-                  {/* Compact Syntax-Highlighted Code Diff */}
+                  {/* Crisp Architectural CSS Diff (zero truncation!) */}
                   <div className="pi-art-diff" data-testid="artifact-code-diff">
                     <div className="pi-art-diff-head">
-                      <span>canvas/src/desk/feed.css</span>
+                      <span>feed.css</span>
                       <span className="pi-art-diff-stat">+2 −1</span>
                     </div>
-                    <div className="pi-art-diff-line is-del">− paddingBottom: 0px;</div>
-                    <div className="pi-art-diff-line is-add">+ paddingBottom: env(safe-area-inset-bottom);</div>
-                    <div className="pi-art-diff-line is-add">+ minHeight: calc(54px + 24px);</div>
+                    <div className="pi-art-diff-line is-del">− padding-bottom: 0px;</div>
+                    <div className="pi-art-diff-line is-add">+ padding-bottom: max(24px,</div>
+                    <div className="pi-art-diff-line is-add">    env(safe-area-inset-bottom));</div>
+                    <div className="pi-art-diff-line is-add">+ scroll-padding-bottom: 24px;</div>
                   </div>
                 </article>
 
-                {/* Bottom Voice + Spatial Throw Dock */}
+                {/* Minimal Bottom Voice Bar */}
                 <div className="pi-art-dock">
                   <div className="pi-sparkle-pill is-artifact-dock">
-                    <span className="pi-sparkle-orb" aria-hidden>✦</span>
+                    <span className="pi-sparkle-dot" aria-hidden />
                     <span className="pi-sparkle-copy">
                       {flickTransfer >= 0.65
-                        ? `Synced to ${flickTargetSpec.shortLabel} · WireGuard ${tvSyncLatencyMs} ms`
+                        ? `Live on ${flickTargetSpec.label} · ${tvSyncLatencyMs} ms`
                         : annotationProgress >= 0.55
-                          ? "S-Pen circled · Voice note pinned"
+                          ? "Circled · exact words attached"
                           : inkProgress >= 0.25
-                            ? "Circling safe-area inset with S-Pen…"
-                            : "Inspecting PR #89 · Circle with S-Pen"}
+                            ? "Circling bottom-bar overlap…"
+                            : "Inspecting feed layout…"}
                     </span>
                     {!film ? (
                       <button
@@ -1777,10 +1603,10 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
                       </button>
                     ) : (
                       <span className="pi-sparkle-wave" aria-hidden>
-                        <i style={{ height: 9 }} />
-                        <i style={{ height: 17 }} />
-                        <i style={{ height: 12 }} />
-                        <i style={{ height: 7 }} />
+                        <i style={{ height: 8 }} />
+                        <i style={{ height: 15 }} />
+                        <i style={{ height: 11 }} />
+                        <i style={{ height: 6 }} />
                       </span>
                     )}
                   </div>
@@ -1791,8 +1617,7 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
         </section>
 
         {/* ================================================================
-            ISLAND 2: 85" SAMSUNG TIZEN TV (`z0live-tv · radial-atlas`)
-            Positioned directly North `(0, -780)` when user faces `0°`!
+            ISLAND 2: 85" LIVING ROOM TV (`520 × 420` @ `defaultZoom: 0.72` = TACK-SHARP!)
            ================================================================ */}
         <section
           className={`pi-island pi-pose-island${!film && cam.zoom < 0.85 ? " is-clickable" : ""}${posTv.facing ? " is-facing" : ""}`}
@@ -1806,47 +1631,38 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
         >
           {showIslandTags && (
             <div className={`pi-island-tag${posTv.facing ? " is-facing" : ""}`} style={{ transform: `scale(${tagScale.toFixed(2)})` }}>
-              <i style={{ background: "#38bdf8", boxShadow: "0 0 10px #38bdf8" }} />
-              {showPoseCompassArc && posTv.facing
-                ? "z0live-tv :8793 · Radial Atlas"
-                : `${formatBearingDeg(posTv.relDeg)} ${bearingArrow(posTv.relDeg)} 85" Samsung TV · 2.4m`}
+              <i style={{ background: "#d94f24" }} />
+              {formatBearingDeg(posTv.relDeg)} {bearingArrow(posTv.relDeg)} 85&quot; Living Room TV · 2.4 m
             </div>
           )}
 
-          {/* Ambient living-room coral/cyan wall backlight halo */}
-          <div
-            className="pi-tv-backlight"
-            aria-hidden
-            style={{ opacity: (0.48 + 0.52 * tvReveal).toFixed(3) }}
-          />
-
-          {/* Expanding Shockwave Ripple Ring when flicked artifact lands (`flickTransfer 0.65..1.0`) */}
-          {flickTarget === "tv" && flickTransfer >= 0.64 && flickTransfer < 0.99 && (
+          {/* Subtle architectural landing ripple when flicked sheet arrives */}
+          {flickTarget === "tv" && flickTransfer >= 0.66 && flickTransfer < 0.99 && (
             <div
               className="pi-tv-shockwave"
               aria-hidden
               style={{
-                opacity: ((1 - flickArrive) * 0.95).toFixed(3),
-                transform: `scale(${(0.55 + flickArrive * 0.72).toFixed(3)})`,
+                opacity: ((1 - flickArrive) * 0.72).toFixed(3),
+                transform: `scale(${(0.92 + flickArrive * 0.14).toFixed(3)})`,
               }}
             />
           )}
 
-          {/* Ultra-thin obsidian 16:9 Samsung Tizen TV Frame */}
+          {/* Matte Charcoal Gallery 85" Living Room TV Frame */}
           <div className={`pi-tv-frame${tvReceived ? " is-received" : ""}`}>
             <header className="pi-tv-topbar">
               <div className="pi-tv-brand">
                 <i className={`pi-tv-led${tvReceived ? " is-synced" : ""}`} aria-hidden />
-                <span className="pi-tv-kicker">z0live-tv · radial-atlas</span>
+                <span className="pi-tv-kicker">85&quot; LIVING ROOM TV</span>
                 <span className="pi-tv-sep">·</span>
                 <span className="pi-tv-meta">
-                  85&quot; TV · {formatBearingDeg(posTv.relDeg)} · 2.4 m
+                  {formatBearingDeg(posTv.relDeg)} · 2.4 m
                 </span>
               </div>
               <div className="pi-tv-badges">
                 {tvReceived && (
                   <span className="pi-tv-sync-pill" data-testid="tv-synced-pill">
-                    Synced from S25 Ultra · {tvSyncLatencyMs} ms
+                    Synced · {tvSyncLatencyMs} ms
                   </span>
                 )}
                 <span className="pi-tv-mode-pill" data-testid="tv-standin-pill">
@@ -1856,95 +1672,78 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
             </header>
 
             <div className="pi-tv-screen">
-              {/* Calm Living-Room Radial Atlas Ambient State (before flick) */}
+              {/* Calm Standby Living Room Wall State (before flick lands) */}
               {tvReveal < 0.98 && (
                 <div
                   className="pi-tv-ambient"
                   style={{
                     opacity: (1 - tvReveal).toFixed(3),
-                    transform: `scale(${(1 - 0.04 * tvReveal).toFixed(3)})`,
                   }}
                 >
-                  <svg className="pi-tv-radar-svg" viewBox="0 0 640 330" aria-hidden>
-                    <defs>
-                      <radialGradient id="pi-tv-core" cx="50%" cy="50%" r="50%">
-                        <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.28" />
-                        <stop offset="55%" stopColor="#9b60ff" stopOpacity="0.10" />
-                        <stop offset="100%" stopColor="#070a14" stopOpacity="0" />
-                      </radialGradient>
-                    </defs>
-                    <circle cx="320" cy="165" r="145" fill="url(#pi-tv-core)" />
-                    <circle cx="320" cy="165" r="56" fill="none" stroke="rgba(142,228,255,0.28)" strokeWidth="1.2" />
-                    <circle cx="320" cy="165" r="102" fill="none" stroke="rgba(142,228,255,0.2)" strokeWidth="1.2" strokeDasharray="6 8" />
-                    <circle cx="320" cy="165" r="144" fill="none" stroke="rgba(164,139,255,0.16)" strokeWidth="1" strokeDasharray="3 10" />
-                    <circle cx="320" cy="165" r="9" fill="#8ee4ff" />
-                    <circle cx="422" cy="165" r="5" fill="#ff9e7a" />
-                    <circle cx="238" cy="112" r="5" fill="#7fe8c8" />
-                    <circle cx="256" cy="236" r="4.5" fill="#a48bff" />
-                    <circle cx="384" cy="96" r="4.5" fill="#38bdf8" />
+                  <svg className="pi-tv-radar-svg" viewBox="0 0 480 300" aria-hidden>
+                    <circle cx="240" cy="150" r="54" fill="none" stroke="rgba(232,238,240,0.16)" strokeWidth="1" />
+                    <circle cx="240" cy="150" r="100" fill="none" stroke="rgba(232,238,240,0.10)" strokeWidth="1" strokeDasharray="4 8" />
+                    <circle cx="240" cy="150" r="144" fill="none" stroke="rgba(232,238,240,0.06)" strokeWidth="1" />
+                    <circle cx="240" cy="150" r="5" fill="#d94f24" />
                   </svg>
                   <div className="pi-tv-ambient-copy">
-                    <div className="pi-tv-ambient-kicker">RADIAL ATLAS · PORT :8793</div>
-                    <div className="pi-tv-ambient-title">Connected Spatial Wall Surface</div>
+                    <div className="pi-tv-ambient-kicker">CONNECTED WALL SURFACE</div>
+                    <div className="pi-tv-ambient-title">Living Room TV · Ready</div>
                     <div className="pi-tv-ambient-sub">
-                      Listening for flick handoff from Galaxy S25 Ultra · WireGuard Loro CRDT
+                      Flick any annotated card up from your phone to inspect full-size.
                     </div>
                   </div>
                 </div>
               )}
 
-              {/* Full-Bleed Annotated PR #89 Artifact (magically materializes on flickTransfer >= 0.65!) */}
+              {/* Tack-Sharp Full-Width Marked-Up Artifact Canvas on 85" Living Room TV */}
               {tvReveal > 0.02 && (
                 <div
                   className="pi-tv-artifact"
                   data-testid="tv-received-artifact"
                   style={{
                     opacity: tvReveal.toFixed(3),
-                    transform: `scale(${(0.92 + 0.08 * tvReveal).toFixed(3)})`,
+                    transform: `scale(${(0.96 + 0.04 * tvReveal).toFixed(3)})`,
                   }}
                 >
                   <div className="pi-tv-art-left">
-                    <AnnotatedPr89Preview
+                    <AnnotatedFeedPreview
                       ovalD={inkPaths.ovalD}
-                      calloutD={inkPaths.calloutD}
                       userInk={userInk}
                       activeStroke={activeStroke}
                       annotationProgress={annotationProgress}
-                      svgIdPrefix="pi-tv-art"
                       compact
+                      hideCallout
                     />
                   </div>
 
                   <div className="pi-tv-art-right">
-                    <div className="pi-tv-art-tags">
-                      <span className="pi-glass-pill is-coral">PR #89 · Annotated</span>
-                      <span className="pi-glass-pill">ripple.artifact/v1</span>
+                    <div className="pi-tv-art-kicker">FEED LAYOUT · MARKED UP</div>
+                    <h3 className="pi-tv-art-title">Safe-area inset fix</h3>
+
+                    <div className="pi-tv-quote">
+                      <span className="pi-tv-quote-tag">EXACT WORDS</span>
+                      <p>“Bottom bar clips on tall phones.”</p>
                     </div>
-                    <h3 className="pi-tv-art-title">Safe-Area Inset + Display-0 Guard</h3>
 
                     <div className="pi-tv-diff">
                       <div className="pi-tv-diff-head">
-                        <span>canvas/src/desk/feed.css</span>
-                        <span>kvnloo/ripple</span>
+                        <span>feed.css</span>
+                        <span>+24 px floor</span>
                       </div>
-                      <div className="pi-art-diff-line is-del">− paddingBottom: 0px;</div>
-                      <div className="pi-art-diff-line is-add">+ paddingBottom: env(safe-area-inset-bottom);</div>
-                      <div className="pi-art-diff-line is-add">+ minHeight: calc(54px + 24px);</div>
+                      <div className="pi-tv-diff-line is-del">− padding-bottom: 0px;</div>
+                      <div className="pi-tv-diff-line is-add">+ padding-bottom: max(24px,</div>
+                      <div className="pi-tv-diff-line is-add">    env(safe-area-inset-bottom));</div>
                     </div>
 
                     <div className="pi-tv-verify-box" data-testid="tv-display2-verified">
                       <i className="pi-tv-verify-dot" aria-hidden />
                       <div>
-                        <div className="pi-tv-verify-title">Display 2 · UIAutomator2 Verified</div>
+                        <div className="pi-tv-verify-title">24 px clip → 0 px clean</div>
                         <div className="pi-tv-verify-sub">
-                          0px overflow · Display 0 untouched · 14/14 checks green
+                          Off-screen verified · 0 px cold flash · main screen untouched
                         </div>
                       </div>
-                    </div>
-
-                    <div className="pi-tv-transcript">
-                      <span className="pi-tv-tr-tag">VOICE</span>
-                      <span>“{ARTIFACT_VOICE_PIN_COPY}”</span>
                     </div>
                   </div>
                 </div>
@@ -1954,7 +1753,7 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
         </section>
 
         {/* ================================================================
-            ISLAND 3: ORBITALS · 5 BYO MODELS (WebGL Jarvis Orb + State Rings + Opus Dissent)
+            ISLAND 3: EPHEMERAL CANVAS (Real WebGL Orb + Contextual Checks + Receipt Collapse)
            ================================================================ */}
         <section
           className={`pi-island pi-pose-island${!film && cam.zoom < 0.85 ? " is-clickable" : ""}${posOrbitals.facing ? " is-facing" : ""}`}
@@ -1972,8 +1771,8 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
         >
           {showIslandTags && (
             <div className={`pi-island-tag${posOrbitals.facing ? " is-facing" : ""}`} style={{ transform: `scale(${tagScale.toFixed(2)})` }}>
-              <i style={{ background: "#8ee4ff", boxShadow: "0 0 10px #8ee4ff" }} />
-              {formatBearingDeg(posOrbitals.relDeg)} {bearingArrow(posOrbitals.relDeg)} Orbitals
+              <i style={{ background: "#4e7a8c" }} />
+              {formatBearingDeg(posOrbitals.relDeg)} {bearingArrow(posOrbitals.relDeg)} Ephemeral Canvas
             </div>
           )}
 
@@ -1985,7 +1784,21 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
             data-orbitals-dissent={orbitalsSummary.dissentLaneId ?? ""}
             data-orbitals-settled={orbitalsSummary.hasChangedCard ? "1" : "0"}
           >
-            {/* Concentric Color-Coded SVG Orbital Halo Rings, Comet Trails & Council Triangle Lattice */}
+            {/* Clean Editorial Canvas Header Bar */}
+            <div className="pi-canvas-head">
+              <span className="pi-canvas-kicker">EPHEMERAL CANVAS</span>
+              <span className={`pi-canvas-pill${orbitalsRingMode === "dissent" ? " is-alert" : orbitalsRingMode === "verified" ? " is-ok" : ""}`}>
+                {collapseReveal > 0.55
+                  ? "Folded to receipts"
+                  : orbitalsRingMode === "dissent"
+                    ? "Cold-launch edge caught"
+                    : orbitalsRingMode === "verified"
+                      ? "Settled · 0 px flash"
+                      : "Only cards for this ask"}
+              </span>
+            </div>
+
+            {/* Restrained Architectural Orb Drafting Ring (zero neon rainbow) */}
             <svg
               className="pi-orb-halo-svg"
               viewBox="-140 -140 280 280"
@@ -1993,36 +1806,17 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
               aria-hidden
               data-testid="orbitals-halo-svg"
             >
-              <defs>
-                <linearGradient id="pi-orb-cyan-arc" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#8ee4ff" stopOpacity="0.92" />
-                  <stop offset="55%" stopColor="#9b60ff" stopOpacity="0.52" />
-                  <stop offset="100%" stopColor="#5bb8d4" stopOpacity="0" />
-                </linearGradient>
-                <linearGradient id="pi-orb-rose-arc" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#ff6b8f" stopOpacity="0.95" />
-                  <stop offset="60%" stopColor="#cc4466" stopOpacity="0.55" />
-                  <stop offset="100%" stopColor="#cc4466" stopOpacity="0" />
-                </linearGradient>
-                <linearGradient id="pi-orb-emerald-arc" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#4ade80" stopOpacity="0.95" />
-                  <stop offset="60%" stopColor="#22c55e" stopOpacity="0.5" />
-                  <stop offset="100%" stopColor="#22c55e" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-
-              {/* Outer atmospheric guide rings (strictly bounded inside 176px orb lane — clears COUNCIL & YOU!) */}
               <circle
                 cx="0"
                 cy="0"
-                r="88"
+                r="82"
                 fill="none"
                 stroke={
                   orbitalsRingMode === "verified"
-                    ? "rgba(34, 197, 94, 0.34)"
+                    ? "rgba(43, 122, 88, 0.45)"
                     : orbitalsRingMode === "dissent"
-                      ? "rgba(204, 68, 102, 0.34)"
-                      : "rgba(91, 184, 212, 0.28)"
+                      ? "rgba(217, 79, 36, 0.52)"
+                      : "rgba(232, 238, 240, 0.16)"
                 }
                 strokeWidth="1.2"
                 strokeDasharray="3 7"
@@ -2030,214 +1824,66 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
               <circle
                 cx="0"
                 cy="0"
-                r="72"
+                r="68"
                 fill="none"
                 stroke={
                   orbitalsRingMode === "verified"
-                    ? "rgba(74, 222, 128, 0.5)"
+                    ? "rgba(43, 122, 88, 0.72)"
                     : orbitalsRingMode === "dissent"
-                      ? "rgba(255, 107, 143, 0.45)"
-                      : "rgba(155, 96, 255, 0.36)"
+                      ? "rgba(217, 79, 36, 0.75)"
+                      : "rgba(122, 165, 184, 0.34)"
                 }
-                strokeWidth="1.4"
+                strokeWidth="1.5"
+                data-testid={orbitalsRingMode === "dissent" ? "orbitals-dissent-ring" : "orbitals-confirm-ring"}
               />
-
-              {/* Glowing orbital comet trail arcs */}
-              <path
-                d="M -66 -41 A 78 78 0 0 1 70 -31"
-                fill="none"
-                stroke={
-                  orbitalsRingMode === "verified"
-                    ? "url(#pi-orb-emerald-arc)"
-                    : orbitalsRingMode === "dissent"
-                      ? "url(#pi-orb-rose-arc)"
-                      : "url(#pi-orb-cyan-arc)"
-                }
-                strokeWidth="2.4"
-                strokeLinecap="round"
-              />
-              <path
-                d="M 69 36 A 78 78 0 0 1 -67 39"
-                fill="none"
-                stroke={orbitalsSummary.hasChangedCard ? "url(#pi-orb-emerald-arc)" : "url(#pi-orb-cyan-arc)"}
-                strokeWidth="2.0"
-                strokeLinecap="round"
-                opacity="0.85"
-              />
-
-              {/* Subtle geometric 3-seat Socratic Council triangle lattice + pulsing rose dissent ring */}
-              {orbitalsRingMode === "dissent" && (
-                <g className="pi-orb-council-lattice" data-testid="orbitals-dissent-ring">
-                  <polygon
-                    points="0,-80 69,40 -69,40"
-                    fill="rgba(204, 68, 102, 0.06)"
-                    stroke="rgba(255, 138, 166, 0.46)"
-                    strokeWidth="1.3"
-                    strokeDasharray="5 5"
-                  />
-                  <circle
-                    cx="0"
-                    cy="0"
-                    r="80"
-                    fill="none"
-                    stroke="#cc4466"
-                    strokeWidth="1.9"
-                    strokeOpacity="0.65"
-                  />
-                  <circle cx="0" cy="-80" r="3.8" fill="#ff8aa6" />
-                  <circle cx="69" cy="40" r="3.2" fill="#8ee4ff" />
-                  <circle cx="-69" cy="40" r="3.2" fill="#a48bff" />
-                </g>
-              )}
-
-              {/* Emerald confirmation pulse ring when Council settles or call reaches verified */}
-              {(orbitalsRingMode === "verified" || orbitalsSummary.hasChangedCard) && (
-                <circle
-                  cx="0"
-                  cy="0"
-                  r="94"
-                  fill="none"
-                  stroke="#22c55e"
-                  strokeWidth={orbitalsRingMode === "verified" ? "2.2" : "1.6"}
-                  strokeDasharray={orbitalsRingMode === "verified" ? undefined : "15 10"}
-                  strokeOpacity={orbitalsRingMode === "verified" ? "0.78" : "0.62"}
-                  data-testid="orbitals-confirm-ring"
-                />
-              )}
             </svg>
 
-            <div ref={orbitalsHostRef} className="pi-orbitals-host" data-testid="infinity-orbitals-host" />
-          </div>
-        </section>
-
-        {/* ================================================================
-            ISLAND 4: 6× VIRTUAL PHONE SCREENS (VirtualDisplayHost Displays 2–7)
-           ================================================================ */}
-        <section
-          className={`pi-island pi-pose-island${!film && cam.zoom < 0.85 ? " is-clickable" : ""}${posScreens.facing ? " is-facing" : ""}`}
-          data-island="screens"
-          data-testid="island-screens"
-          onClick={() => {
-            if (!film && cam.zoom < 0.85) flyToIsland("screens");
-          }}
-          style={{
-            left: posScreens.x - posScreens.w / 2,
-            top: posScreens.y - posScreens.h / 2,
-            width: posScreens.w,
-            height: posScreens.h,
-          }}
-        >
-          {showIslandTags && (
-            <div className={`pi-island-tag${posScreens.facing ? " is-facing" : ""}`} style={{ transform: `scale(${tagScale.toFixed(2)})` }}>
-              <i style={{ background: "#7fe8c8", boxShadow: "0 0 10px #7fe8c8" }} />
-              {formatBearingDeg(posScreens.relDeg)} {bearingArrow(posScreens.relDeg)} 6× Screens
+            {/* Real WebGL Orb + Contextual Checks (folds smoothly upward on `receiptCollapse: 0 -> 1`) */}
+            <div
+              className="pi-orbitals-board-wrap"
+              style={{
+                opacity: (1 - collapseReveal * 0.86).toFixed(3),
+                transform: `translate3d(0, ${(-18 * collapseReveal).toFixed(1)}px, 0) scale(${(1 - 0.03 * collapseReveal).toFixed(3)})`,
+              }}
+            >
+              <div ref={orbitalsHostRef} className="pi-orbitals-host" data-testid="infinity-orbitals-host" />
             </div>
-          )}
 
-          <div className="pi-glass-panel pi-screens-panel">
-            <div className="pi-d0-halo">
-              <div className="pi-d0-left">
-                <i className="pi-d0-beacon" aria-hidden />
-                <div>
-                  <div className="pi-d0-title">Display 0 · Protected (Fail-Closed)</div>
-                  <div className="pi-d0-sub">Agents run exclusively on Virtual Displays 2–7 · DISPLAY_0_GUARDED</div>
+            {/* Ephemeral Folded Receipt Rail (materializes cleanly as temporary working cards fold away!) */}
+            {collapseReveal > 0.02 && (
+              <div
+                className="pi-receipt-fold"
+                data-testid="orbitals-receipt-fold"
+                style={{
+                  opacity: collapseReveal.toFixed(3),
+                  transform: `translate3d(0, ${((1 - collapseReveal) * 24).toFixed(1)}px, 0)`,
+                }}
+              >
+                <div className="pi-receipt-fold-head">
+                  <span>TEMPORARY CARDS FOLDED</span>
+                  <span>3 VERIFIED RECEIPTS</span>
+                </div>
+                <div className="pi-receipt-fold-list">
+                  {EPHEMERAL_RECEIPTS.map((r) => (
+                    <div key={r.id} className="pi-receipt-row">
+                      <span className="pi-receipt-check">✓</span>
+                      <div className="pi-receipt-copy">
+                        <strong>{r.label}</strong>
+                        <span>{r.detail}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="pi-receipt-fold-note">
+                  Working cards dissolve when you leave — only these receipts carry back to Feed.
                 </div>
               </div>
-              <span className="pi-glass-pill is-standin" data-testid="screens-standin-pill">Stand-in</span>
-            </div>
-
-            <div className="pi-phones-grid">
-              {MIRROR_SLOTS.map((slot) => (
-                <article key={slot.key} className="pi-mini-phone" data-slot={slot.key}>
-                  <div className="pi-mini-notch" aria-hidden />
-                  <div className="pi-mini-head">
-                    <span className="pi-mini-did">Display {slot.displayId}</span>
-                    <i
-                      className="pi-mini-dot"
-                      style={{
-                        background: slot.accent === "#1b1b1b" ? "#8ee4ff" : slot.accent,
-                        boxShadow: `0 0 10px ${slot.accent === "#1b1b1b" ? "#8ee4ff" : slot.accent}`,
-                      }}
-                    />
-                  </div>
-                  <div className="pi-mini-app">{slot.title.replace(/^Display \d+\s*·\s*/, "")}</div>
-                  <div className="pi-mini-body">
-                    <span>{slot.taskSummary}</span>
-                    <div className="pi-mini-status">{slot.statusLine}</div>
-                  </div>
-                </article>
-              ))}
-            </div>
+            )}
           </div>
         </section>
 
         {/* ================================================================
-            ISLAND 5: ELEMENTS BYO & 15 AODL TOPOLOGIES
-           ================================================================ */}
-        <section
-          className={`pi-island pi-pose-island${!film && cam.zoom < 0.85 ? " is-clickable" : ""}${posElements.facing ? " is-facing" : ""}`}
-          data-island="elements"
-          data-testid="island-elements"
-          onClick={() => {
-            if (!film && cam.zoom < 0.85) flyToIsland("elements");
-          }}
-          style={{
-            left: posElements.x - posElements.w / 2,
-            top: posElements.y - posElements.h / 2,
-            width: posElements.w,
-            height: posElements.h,
-          }}
-        >
-          {showIslandTags && (
-            <div className={`pi-island-tag is-align-right${posElements.facing ? " is-facing" : ""}`} style={{ transform: `scale(${tagScale.toFixed(2)})` }}>
-              <i style={{ background: "#a48bff", boxShadow: "0 0 10px #a48bff" }} />
-              {formatBearingDeg(posElements.relDeg)} {bearingArrow(posElements.relDeg)} Elements
-            </div>
-          )}
-
-          <div className="pi-glass-panel pi-elements-panel">
-            <div className="pi-pearl-row">
-              <div>
-                <div className="pi-glass-kicker">Elements BYO · Zero API Markup</div>
-                <h2 className="pi-glass-title">Personal Model Mesh &amp; AODL</h2>
-              </div>
-              <span className="pi-glass-pill is-coral">TypeSafe Jev · 267.6 ms</span>
-            </div>
-
-            <div className="pi-byo-grid">
-              {BYO_PILLS.map((p) => (
-                <div key={p.name} className="pi-byo-pill">
-                  <span className="pi-byo-name">
-                    <i className="pi-byo-orb" style={{ background: p.color, color: p.color }} />
-                    {p.name}
-                  </span>
-                  <span className="pi-byo-tier">{p.tier}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="pi-aodl-hero-grid">
-              {heroAodlSvgs.map(({ spec, meta, svg }) => (
-                <div key={spec.id} className="pi-aodl-hero-tile" data-aodl={spec.id}>
-                  <div className="pi-aodl-svg-box" dangerouslySetInnerHTML={{ __html: svg }} />
-                  <span className="pi-aodl-label">{meta.symbol} · {meta.label}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="pi-aodl-strip">
-              {ALL_AODL_METAS.map((m) => (
-                <div key={m.id} className="pi-aodl-mini">
-                  <b>{m.symbol}</b>
-                  <span>{m.label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ================================================================
-            ISLAND 6: LENOVO TAB TB350FU · DESK SURFACE + TAILNET MESH
+            ISLAND 4: DESK TABLET (`-78° · 0.7 m` — Clean Real Physical Standby Surface)
            ================================================================ */}
         <section
           className={`pi-island pi-pose-island${!film && cam.zoom < 0.85 ? " is-clickable" : ""}${posTablet.facing ? " is-facing" : ""}`}
@@ -2255,178 +1901,125 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
         >
           {showIslandTags && (
             <div className={`pi-island-tag is-align-right${posTablet.facing ? " is-facing" : ""}`} style={{ transform: `scale(${tagScale.toFixed(2)})` }}>
-              <i style={{ background: "#35c9c1", boxShadow: "0 0 10px #35c9c1" }} />
-              {formatBearingDeg(posTablet.relDeg)} {bearingArrow(posTablet.relDeg)} Lenovo Tab
+              <i style={{ background: "#5b7d87" }} />
+              {formatBearingDeg(posTablet.relDeg)} {bearingArrow(posTablet.relDeg)} Desk Tablet · 0.7 m
             </div>
           )}
 
-          <div className={`pi-glass-panel pi-tailnet-panel${tabletReceived ? " is-received-panel" : ""}`}>
-            <div className="pi-pearl-row">
-              <div>
-                <div className="pi-glass-kicker">
-                  Lenovo Tab TB350FU · {formatBearingDeg(posTablet.relDeg)} · 0.7 m
-                </div>
-                <h2 className="pi-glass-title">Desk Surface &amp; Tailnet Mesh</h2>
-              </div>
-              <span className="pi-glass-pill is-emerald">
-                {tabletReceived ? "Synced · 18 ms" : "WireGuard"}
-              </span>
+          <div className={`pi-desk-tablet${tabletReceived ? " is-received-panel" : ""}`}>
+            <div className="pi-tablet-top">
+              <span className="pi-tablet-kicker">DESK TABLET · {formatBearingDeg(posTablet.relDeg)} · 0.7 m</span>
+              <span className="pi-tablet-state">{tabletReceived ? "Synced" : "Standby"}</span>
             </div>
-
-            <div className="pi-mesh-stage">
-              <svg className="pi-mesh-svg" viewBox="0 0 500 500" preserveAspectRatio="none" aria-hidden>
-                <defs>
-                  <linearGradient id="pi-wg-cyan" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#8ee4ff" />
-                    <stop offset="100%" stopColor="#35c9c1" />
-                  </linearGradient>
-                  <linearGradient id="pi-wg-coral" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#ff9e7a" />
-                    <stop offset="100%" stopColor="#a48bff" />
-                  </linearGradient>
-                </defs>
-                <path d="M 250 105 C 160 155, 130 185, 125 235" fill="none" stroke="url(#pi-wg-cyan)" strokeWidth="2.5" opacity="0.72" />
-                <path d="M 250 105 C 340 155, 370 185, 375 235" fill="none" stroke="url(#pi-wg-coral)" strokeWidth="2.5" opacity="0.72" />
-                <path d="M 125 280 C 175 330, 325 330, 375 280" fill="none" stroke="url(#pi-wg-cyan)" strokeWidth="2" opacity="0.45" />
-                <path d="M 250 110 L 250 390" fill="none" stroke="#bb80ff" strokeWidth="2" strokeDasharray="6 7" opacity="0.62" />
-              </svg>
-
-              <div className="pi-mesh-cards">
-                <article className="pi-device-tile is-hub">
-                  <div className="pi-pearl-row">
-                    <span className="pi-device-name">Lenovo Tab TB350FU</span>
-                    <span className="pi-glass-pill is-emerald">Ripple Desk + S-Pen</span>
-                  </div>
-                  <div className="pi-device-role">Desk Surface · −18° Elevation · Loro CRDT</div>
-                  <div className="pi-device-note">
-                    Tabletop tiling review surface for PR #89 triage &amp; freehand S-Pen ink.
-                  </div>
-                </article>
-
-                <article className="pi-device-tile">
-                  <div className="pi-pearl-row">
-                    <span className="pi-device-name">Galaxy S25 Ultra</span>
-                  </div>
-                  <div className="pi-device-role">Active Hub · Display 0 + 2..7</div>
-                  <div className="pi-device-note">Primary handset running TypeSafe Jev &amp; IMU pose tracking.</div>
-                </article>
-
-                <article className="pi-device-tile">
-                  <div className="pi-pearl-row">
-                    <span className="pi-device-name">85&quot; Samsung Tizen TV</span>
-                  </div>
-                  <div className="pi-device-role">z0live-tv · :8793</div>
-                  <div className="pi-device-note">Living room spatial canvas synced at 60 fps over WireGuard.</div>
-                </article>
-
-                <article className="pi-device-tile">
-                  <div className="pi-pearl-row">
-                    <span className="pi-device-name">Oura 4 / WHOOP 5.0</span>
-                  </div>
-                  <div className="pi-device-role">Biometrics · 88 / 84%</div>
-                  <div className="pi-device-note">Streams recovery &amp; HRV into Morning Brief pacing.</div>
-                </article>
-
-                <article className="pi-device-tile">
-                  <div className="pi-pearl-row">
-                    <span className="pi-device-name">Elements Local Mesh</span>
-                  </div>
-                  <div className="pi-device-role">groot JEPA · Zero Hop</div>
-                  <div className="pi-device-note">Deterministic encrypted peer sync — zero private IPs.</div>
-                </article>
-
-                <article className="pi-device-tile is-concept">
-                  <div className="pi-pearl-row">
-                    <span className="pi-device-name">Car Driving Mode</span>
-                    <span className="pi-glass-pill is-concept">Concept</span>
-                  </div>
-                  <div className="pi-device-role">Eyes-Free Voice-Only Orbitals</div>
-                  <div className="pi-device-note">
-                    Spoken summaries with barge-in; visual decisions deferred until parked.
-                  </div>
-                </article>
-              </div>
+            <div className="pi-tablet-body">
+              <div className="pi-tablet-title">Tabletop Surface</div>
+              <p className="pi-tablet-sub">
+                {tabletReceived
+                  ? "Receiving marked-up feed layout from phone."
+                  : "Quiet until you face left or flick a card here."}
+              </p>
             </div>
           </div>
         </section>
 
+        {/* Interactive-only off-stage surfaces (strictly hidden in film mode so zero clutter sits around!) */}
+        {showNonStorySurfaces && (
+          <>
+            <section
+              className={`pi-island pi-pose-island${cam.zoom < 0.85 ? " is-clickable" : ""}${posScreens.facing ? " is-facing" : ""}`}
+              data-island="screens"
+              data-testid="island-screens"
+              onClick={() => {
+                if (cam.zoom < 0.85) flyToIsland("screens");
+              }}
+              style={{
+                left: posScreens.x - posScreens.w / 2,
+                top: posScreens.y - posScreens.h / 2,
+                width: posScreens.w,
+                height: posScreens.h,
+              }}
+            >
+              <div className="pi-desk-tablet">
+                <div className="pi-tablet-top">
+                  <span className="pi-tablet-kicker">OFF-SCREEN TEST DISPLAYS</span>
+                  <span className="pi-tablet-state" data-testid="screens-standin-pill">Stand-in</span>
+                </div>
+                <div className="pi-offscreen-grid">
+                  {MIRROR_SLOTS.slice(0, 4).map((slot) => (
+                    <div key={slot.key} className="pi-offscreen-cell">
+                      <strong>Display {slot.displayId}</strong>
+                      <span>{slot.statusLine}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            <section
+              className={`pi-island pi-pose-island${cam.zoom < 0.85 ? " is-clickable" : ""}${posElements.facing ? " is-facing" : ""}`}
+              data-island="elements"
+              data-testid="island-elements"
+              onClick={() => {
+                if (cam.zoom < 0.85) flyToIsland("elements");
+              }}
+              style={{
+                left: posElements.x - posElements.w / 2,
+                top: posElements.y - posElements.h / 2,
+                width: posElements.w,
+                height: posElements.h,
+              }}
+            >
+              <div className="pi-desk-tablet">
+                <div className="pi-tablet-top">
+                  <span className="pi-tablet-kicker">SAVED RECEIPTS</span>
+                  <span className="pi-tablet-state">3 verified</span>
+                </div>
+                <div className="pi-receipt-fold-list" style={{ marginTop: 18 }}>
+                  {EPHEMERAL_RECEIPTS.map((r) => (
+                    <div key={r.id} className="pi-receipt-row">
+                      <span className="pi-receipt-check">✓</span>
+                      <div className="pi-receipt-copy">
+                        <strong>{r.label}</strong>
+                        <span>{r.detail}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+          </>
+        )}
+
         {/* ================================================================
-            BALLISTIC FLICK-UP-TO-TV COMET TRAIL & FLYING ANNOTATED ARTIFACT CARD
-            Visible during `flickTransfer ∈ (0.20, 0.74)` in connected world space!
+            PHYSICAL BALLISTIC FLICK-UP SHEET (`flickTransfer ∈ (0.18, 0.74)`)
            ================================================================ */}
         {showFlyingCard && (
           <>
-            <svg className="pi-world-svg is-front" viewBox="-2400 -2200 4800 4400" aria-hidden>
-              <defs>
-                <linearGradient
-                  id="pi-flick-beam-grad"
-                  gradientUnits="userSpaceOnUse"
-                  x1={flightStart.x}
-                  y1={flightStart.y}
-                  x2={flyingX}
-                  y2={flyingY}
-                >
-                  <stop offset="0%" stopColor="#ff5a1f" stopOpacity="0.1" />
-                  <stop offset="50%" stopColor="#ff5a1f" stopOpacity="0.88" />
-                  <stop offset="100%" stopColor="#8ee4ff" stopOpacity="1" />
-                </linearGradient>
-                <filter id="pi-flick-glow" x="-60%" y="-60%" width="220%" height="220%">
-                  <feGaussianBlur stdDeviation="14" result="blur" />
-                  <feMerge>
-                    <feMergeNode in="blur" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-              </defs>
-
-              {/* Dotted ballistic aim guide from phone bezel to target display */}
+            <svg className="pi-world-svg is-front" viewBox="-2200 -2000 4400 4000" aria-hidden>
+              {/* Clean architectural guide hairline + solid vermilion motion trace (NO neon laser bloom) */}
               <line
                 x1={flightStart.x}
                 y1={flightStart.y}
                 x2={flightEnd.x}
                 y2={flightEnd.y}
-                stroke="rgba(142, 228, 255, 0.34)"
-                strokeWidth="4"
-                strokeDasharray="10 12"
-              />
-
-              {/* Radiant Vermilion -> Cyan Comet Trail */}
-              <line
-                x1={flightStart.x}
-                y1={flightStart.y}
-                x2={flyingX}
-                y2={flyingY}
-                stroke="url(#pi-flick-beam-grad)"
-                strokeWidth="16"
-                strokeLinecap="round"
-                filter="url(#pi-flick-glow)"
-                opacity={flyingCardOpacity.toFixed(3)}
+                stroke="rgba(232, 238, 240, 0.22)"
+                strokeWidth="2"
+                strokeDasharray="6 8"
               />
               <line
                 x1={flightStart.x}
                 y1={flightStart.y}
                 x2={flyingX}
                 y2={flyingY}
-                stroke="#ffffff"
-                strokeWidth="4"
+                stroke="#d94f24"
+                strokeWidth="3.5"
                 strokeLinecap="round"
                 opacity={(flyingCardOpacity * 0.85).toFixed(3)}
               />
-
-              {/* Launch origin ring on phone top bezel */}
-              <circle cx={flightStart.x} cy={flightStart.y} r="14" fill="#ff5a1f" opacity="0.85" />
-              <circle
-                cx={flightStart.x}
-                cy={flightStart.y}
-                r={20 + flickFlight * 34}
-                fill="none"
-                stroke="#ff5a1f"
-                strokeWidth="3"
-                opacity={((1 - flickFlight) * 0.7).toFixed(2)}
-              />
+              <circle cx={flightStart.x} cy={flightStart.y} r="7" fill="#d94f24" opacity="0.85" />
             </svg>
 
-            {/* Glowing Miniature Flying PR #89 Artifact Card shooting UP into the 85" Samsung TV */}
+            {/* Warm Stone-Paper Flying Annotated Sheet */}
             <div
               className="pi-flying-card"
               data-testid="flick-flying-card"
@@ -2438,87 +2031,51 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
               }}
             >
               <div className="pi-flying-card-head">
-                <span className="pi-flying-badge">PR #89 · S-PEN + VOICE</span>
-                <span className="pi-flying-arrow">↑ {flickTarget === "tv" ? '85" TV' : flickTargetSpec.shortLabel}</span>
+                <span className="pi-flying-badge">FEED LAYOUT · MARKED UP</span>
+                <span className="pi-flying-arrow">↑ {flickTargetSpec.shortLabel}</span>
               </div>
               <div className="pi-flying-preview">
-                <AnnotatedPr89Preview
+                <AnnotatedFeedPreview
                   ovalD={inkPaths.ovalD}
-                  calloutD={inkPaths.calloutD}
                   userInk={userInk}
                   activeStroke={activeStroke}
                   annotationProgress={annotationProgress}
-                  svgIdPrefix="pi-fly-art"
                   compact
+                  hideCallout
                 />
               </div>
-              <div className="pi-flying-crdt-pill">
-                <i />
-                WireGuard Loro CRDT · {tvSyncLatencyMs} ms
+              <div className="pi-flying-foot">
+                Synced to 85&quot; Living Room TV · {tvSyncLatencyMs} ms
               </div>
             </div>
           </>
         )}
 
-        {/* Front World SVG: Automatic Navigation Glowing Bezier Arc + Travelling Comet Mote */}
+        {/* Restrained Navigation Arc */}
         {activeArc && (
-          <svg className="pi-world-svg is-front" viewBox="-2400 -2200 4800 4400" aria-hidden>
-            <defs>
-              <linearGradient id="pi-nav-arc-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#ff9e7a" />
-                <stop offset="50%" stopColor="#8ee4ff" />
-                <stop offset="100%" stopColor="#7fe8c8" />
-              </linearGradient>
-              <filter id="pi-comet-glow" x="-60%" y="-60%" width="220%" height="220%">
-                <feGaussianBlur stdDeviation="12" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-            </defs>
-
+          <svg className="pi-world-svg is-front" viewBox="-2200 -2000 4400 4000" aria-hidden>
             <path
               d={activeArc.geom.pathD}
               fill="none"
-              stroke="rgba(142, 228, 255, 0.28)"
-              strokeWidth="4"
-              strokeDasharray="10 12"
+              stroke="rgba(232, 238, 240, 0.18)"
+              strokeWidth="2"
+              strokeDasharray="6 8"
             />
-
             {activeArc.partialD && (
               <path
                 d={activeArc.partialD}
                 fill="none"
-                stroke="url(#pi-nav-arc-grad)"
-                strokeWidth="7"
+                stroke="#d94f24"
+                strokeWidth="3"
                 strokeLinecap="round"
-                filter="url(#pi-comet-glow)"
               />
             )}
-
-            <circle cx={activeArc.from.x} cy={activeArc.from.y} r="14" fill="#ff9e7a" opacity="0.85" />
-            <circle cx={activeArc.from.x} cy={activeArc.from.y} r="28" fill="none" stroke="#ff9e7a" strokeWidth="3" opacity="0.5" />
-
-            <circle cx={activeArc.comet.x} cy={activeArc.comet.y} r="26" fill="#8ee4ff" opacity="0.32" filter="url(#pi-comet-glow)" />
-            <circle cx={activeArc.comet.x} cy={activeArc.comet.y} r="13" fill="#ffffff" filter="url(#pi-comet-glow)" />
-
-            {navArc.p01 > 0.65 && (
-              <circle
-                cx={activeArc.to.x}
-                cy={activeArc.to.y}
-                r={24 + ((navArc.p01 - 0.65) / 0.35) * 64}
-                fill="none"
-                stroke="#7fe8c8"
-                strokeWidth="4"
-                opacity={((1 - (navArc.p01 - 0.65) / 0.35) * 0.85).toFixed(2)}
-              />
-            )}
+            <circle cx={activeArc.comet.x} cy={activeArc.comet.y} r="7" fill="#faf9f6" stroke="#d94f24" strokeWidth="2.5" />
           </svg>
         )}
       </div>
 
-      {/* Subtle Edge-of-Screen Directional Spatial Ticks (hints at infinite world when zoomed in) */}
+      {/* Subtle Edge-of-Screen Spatial Ticks */}
       {compassDots.map((d) => (
         <span
           key={d.id}
@@ -2528,7 +2085,7 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
         />
       ))}
 
-      {/* Ultra-minimal Auto-Nav Floating Pill (fades in ONLY during active flights) */}
+      {/* Minimal Auto-Nav Pill (interactive flights only) */}
       {activeArc && navArc.p01 > 0.01 && navArc.p01 < 0.99 && navArc.label && (
         <div className="pi-autonav-pill" data-testid="autonav-pill">
           <i className="pi-autonav-dot" aria-hidden />
@@ -2536,7 +2093,7 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
         </div>
       )}
 
-      {/* Interactive Pose Compass Pill (hidden in ?film=1 mode — lets user rotate heading -90°..+90° live!) */}
+      {/* Interactive Pose Compass Pill (hidden in ?film=1 capture mode) */}
       {!film && (
         <div className="pi-pose-pill" data-pose-ui="1" data-testid="pose-compass-pill">
           <div className="pi-pose-pill-top">
@@ -2582,16 +2139,16 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
               className={`pi-pose-snap${Math.abs(pose.headingDeg - 78) < 12 ? " is-active" : ""}`}
               onClick={() => setPose((p) => ({ ...p, headingDeg: 78 }))}
             >
-              Orb +78°
+              Canvas +78°
             </button>
           </div>
         </div>
       )}
 
-      {/* Interactive Quick-Jump Bar (strictly hidden in ?film=1 capture mode and during active nav pill) */}
+      {/* Interactive Quick-Jump Bar (strictly hidden in ?film=1) */}
       {!film && !activeArc && (
-        <nav className="pi-quickbar" aria-label="Infinite phone islands">
-          {INFINITY_ISLANDS.map((isl) => {
+        <nav className="pi-quickbar" aria-label="Connected surfaces">
+          {INFINITY_ISLANDS.filter((i) => i.id === "home" || i.id === "tv" || i.id === "orbitals" || i.id === "tablet").map((isl) => {
             const p = poseLayout.positions[isl.id];
             const active = Math.hypot(cam.x - p.x, cam.y - p.y) < 160 && cam.zoom > 0.45;
             return (
@@ -2607,23 +2164,23 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
           })}
           <button
             type="button"
-            className={`pi-quickbtn${cam.zoom < 0.4 ? " is-active" : ""}`}
+            className={`pi-quickbtn${cam.zoom < 0.42 ? " is-active" : ""}`}
             onClick={() => {
               if (flightRafRef.current) cancelAnimationFrame(flightRafRef.current);
-              const next = { x: 0, y: -120, zoom: 0.30 };
+              const next = { x: 0, y: -260, zoom: 0.36 };
               camRef.current = next;
               setCam(next);
               moodRef.current = 1;
               setMood(1);
             }}
           >
-            ∞
+            Room
           </button>
         </nav>
       )}
 
-      {/* Subtle Top Co-Brand + Live Pose Readout Glass Pill when zoomed out across Infinity */}
-      {cam.zoom < 0.48 && (
+      {/* Clean Architectural Top Brand + Live Pose Readout when zoomed out to Room view */}
+      {cam.zoom < 0.5 && (
         <div className={`pi-infinity-brand${!film ? " is-below-pose" : ""}`} data-testid="infinity-brand-pill" aria-hidden>
           <RippleTakuLockup variant="glass" />
           {film && (
@@ -2635,21 +2192,24 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
         </div>
       )}
 
-      {/* Optional Clean Glass End-Card Overlay */}
+      {/* Warm Stone-Paper Editorial Closing Lockup Overlay (strictly bright Pearl/Paper, zero dark slop) */}
       {endCard > 0.005 && (
         <div className="pi-endcard" style={{ opacity: endCard.toFixed(3) }} data-testid="infinity-endcard">
           <div
             className="pi-endcard-box"
-            style={{ transform: `scale(${(0.95 + 0.05 * endCard).toFixed(3)})` }}
+            style={{ transform: `translate3d(0, ${((1 - endCard) * 10).toFixed(1)}px, 0)` }}
           >
-            <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
-              <RippleTakuAppIcon size={52} />
+            <div className="pi-endcard-icon">
+              <RippleTakuAppIcon size={56} />
             </div>
-            <div className="pi-endcard-kicker">{RIPPLE_TAKU_BRAND.tagline}</div>
-            <h2 className="pi-endcard-title">{RIPPLE_TAKU_BRAND.name}</h2>
+            <div className="pi-endcard-kicker">RIPPLE × TAKU OS</div>
+            <h2 className="pi-endcard-title">
+              Ephemeral canvas.<br />Calm Feed.
+            </h2>
             <p className="pi-endcard-sub">
-              One connected spatial surface. Circle, talk, flick straight to your 85&quot; TV — one calm card back in your Feed.
+              Circle what matters. Check it off-screen. Flick to your TV — carry only the answer and receipts back home.
             </p>
+            <div className="pi-endcard-foot">Concept · Scripted voice</div>
           </div>
         </div>
       )}
