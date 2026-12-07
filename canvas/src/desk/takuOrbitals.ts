@@ -562,7 +562,7 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
   ev(0.7, {
     type: "ask",
     id: "q1",
-    text: "Circle that inset, ask 5 models if the bridge is safe, and fix it in the background.",
+    text: "Look at this inset bug. Circle it, ask 5 models if the bridge is safe, and fix it in the background.",
   });
 
   // Beat 2 (3.6–10s): Strictly 5 models peel off into clay sub-orb rings
@@ -706,9 +706,9 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
         0.7,
         "listening",
         {
-          heard: "Circle that inset, ask 5 models if the bridge is safe, and fix it in the background.",
+          heard: "Look at this inset bug. Circle it, ask 5 models if the bridge is safe, and fix it in the background.",
           heardAt: 0.8,
-          cps: 28,
+          cps: 32,
         },
       ],
       [3.6, "dispatching"],
@@ -717,7 +717,7 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
         6.2,
         "speaking",
         {
-          said: "Five models are orbiting now. Local draft's already in while Claude and Gemini cross-check.",
+          said: "Five models are orbiting now.",
           saidAt: 6.2,
         },
       ],
@@ -733,8 +733,8 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
         19.6,
         "council",
         {
-          said: "Five models are orbiting now. Hold on — Opus caught a Display 0 edge case. Council settled it fail-closed.",
-          saidAt: 19.0,
+          said: "Five models are orbiting now. Hold on — Opus caught a Display 0 edge case.",
+          saidAt: 18.4,
         },
       ],
       [
@@ -742,7 +742,7 @@ function buildTakuPhoneOrbitalsScenario(): OrbitalsScenario & {
         "answered",
         {
           said: "Five models are orbiting now. Hold on — Opus caught a Display 0 edge case. Council settled it fail-closed.",
-          saidAt: 19.0,
+          saidAt: 25.0,
         },
       ],
       [30.2, "working"],

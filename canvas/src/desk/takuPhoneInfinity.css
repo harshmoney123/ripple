@@ -2188,14 +2188,14 @@
   padding: 1.5px 5px;
 }
 
-/* Live Spoken Voice Annotation Callout Pin attached directly to the cyan callout leader */
+/* Live Spoken Voice Annotation Callout Pin attached cleanly over the mid skeleton card (zero overlap with SFO—NRT!) */
 .pi-voice-pin {
   position: absolute;
   right: 10px;
-  top: 44px;
+  top: 76px;
   z-index: 4;
   max-width: 212px;
-  padding: 8px 10px;
+  padding: 7px 10px;
   border-radius: 14px;
   background: rgba(11, 16, 34, 0.96);
   backdrop-filter: blur(14px);
@@ -2211,7 +2211,7 @@
 
 .pi-art-stage.is-compact .pi-voice-pin {
   right: 8px;
-  top: 38px;
+  top: 66px;
   max-width: 192px;
   padding: 6px 8px;
 }

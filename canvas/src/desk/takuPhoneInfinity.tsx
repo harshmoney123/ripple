@@ -214,16 +214,16 @@ const ARTIFACT_OVAL_PTS: [number, number, number][] = Array.from({ length: 36 },
 
 /** Hand-drawn Cyan callout leader sweeping cleanly from the coral oval right into the bottom border of the voice pin. */
 const ARTIFACT_CALLOUT_PTS: [number, number, number][] = [
-  [0.74, 0.715, 0.45],
-  [0.765, 0.65, 0.62],
-  [0.78, 0.59, 0.72],
-  [0.785, 0.535, 0.66],
-  [0.785, 0.485, 0.52],
+  [0.74, 0.72, 0.45],
+  [0.758, 0.685, 0.64],
+  [0.77, 0.648, 0.72],
+  [0.775, 0.618, 0.64],
+  [0.775, 0.595, 0.52],
 ];
 
 const ARTIFACT_VOICE_PIN_COPY = "Fix 24px bottom inset · keep Display 0 clear";
 const ARTIFACT_TRANSCRIPT =
-  "Circle that inset, ask 5 models if the bridge is safe, and fix it in the background.";
+  "Look at this inset bug. Circle it, ask 5 models if the bridge is safe, and fix it in the background.";
 
 const BYO_PILLS = [
   { name: "Claude", tier: "SUB", color: "#ff9e7a" },
@@ -422,7 +422,7 @@ function AnnotatedPr89Preview({
           <path d={calloutD} fill="#38bdf8" fillOpacity={0.96} filter={`url(#${svgIdPrefix}-cyan)`} />
         )}
         {calloutD && pinReveal > 0.2 && (
-          <circle cx="251" cy="107" r="4.5" fill="#38bdf8" filter={`url(#${svgIdPrefix}-cyan)`} />
+          <circle cx="248" cy="131" r="4.5" fill="#38bdf8" filter={`url(#${svgIdPrefix}-cyan)`} />
         )}
         {userInk.map((s) => (
           <path
@@ -1169,8 +1169,8 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
     ? formatBearingDeg(poseLayout.positions[poseLayout.facingSurfaceId].relDeg)
     : "0°";
 
-  // Ballistic flying card world coordinates (launches straight UP from phone bezel into target surface!)
-  const flightStart = { x: 0, y: -230 };
+  // Ballistic flying card world coordinates (launches cleanly off the top phone bezel into target surface!)
+  const flightStart = { x: 0, y: -420 };
   const flightEnd = { x: flickTargetPos.x, y: flickTargetPos.y };
   const flyingX = flightStart.x + (flightEnd.x - flightStart.x) * flickFlight;
   const flyingY = flightStart.y + (flightEnd.y - flightStart.y) * flickFlight;

@@ -1,6 +1,6 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-KRGaQmxJ.js","assets/protocol-CxI9IX4R.js","assets/index-biQIKCF6.js","assets/index-BR4qiAL9.css"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-tZ9R1CQI.js","assets/protocol-CxI9IX4R.js","assets/index-BG3XgX9i.js","assets/index-BR4qiAL9.css"])))=>i.map(i=>d[i]);
 import { d as __toESM, l as require_react, o as require_jsx_runtime, s as require_client } from "./protocol-CxI9IX4R.js";
-import { a as parseEnvelope, i as Sequencer, n as initToken, o as strokePath, r as withT, t as __vitePreload } from "./index-biQIKCF6.js";
+import { a as parseEnvelope, i as Sequencer, n as initToken, o as strokePath, r as withT, t as __vitePreload } from "./index-BG3XgX9i.js";
 // node_modules/@kvnloo/canvas-wm/src/types.ts
 /** What a window shows. The renderer owns the mapping from kind to component. */
 var WINDOW_KINDS = [
@@ -35268,7 +35268,7 @@ function buildTakuPhoneOrbitalsScenario() {
 	ev(.7, {
 		type: "ask",
 		id: "q1",
-		text: "Circle that inset, ask 5 models if the bridge is safe, and fix it in the background."
+		text: "Look at this inset bug. Circle it, ask 5 models if the bridge is safe, and fix it in the background."
 	});
 	ev(3.6, {
 		type: "slot",
@@ -35453,9 +35453,9 @@ function buildTakuPhoneOrbitalsScenario() {
 				.7,
 				"listening",
 				{
-					heard: "Circle that inset, ask 5 models if the bridge is safe, and fix it in the background.",
+					heard: "Look at this inset bug. Circle it, ask 5 models if the bridge is safe, and fix it in the background.",
 					heardAt: .8,
-					cps: 28
+					cps: 32
 				}
 			],
 			[3.6, "dispatching"],
@@ -35464,7 +35464,7 @@ function buildTakuPhoneOrbitalsScenario() {
 				6.2,
 				"speaking",
 				{
-					said: "Five models are orbiting now. Local draft's already in while Claude and Gemini cross-check.",
+					said: "Five models are orbiting now.",
 					saidAt: 6.2
 				}
 			],
@@ -35480,8 +35480,8 @@ function buildTakuPhoneOrbitalsScenario() {
 				19.6,
 				"council",
 				{
-					said: "Five models are orbiting now. Hold on — Opus caught a Display 0 edge case. Council settled it fail-closed.",
-					saidAt: 19
+					said: "Five models are orbiting now. Hold on — Opus caught a Display 0 edge case.",
+					saidAt: 18.4
 				}
 			],
 			[
@@ -35489,7 +35489,7 @@ function buildTakuPhoneOrbitalsScenario() {
 				"answered",
 				{
 					said: "Five models are orbiting now. Hold on — Opus caught a Display 0 edge case. Council settled it fail-closed.",
-					saidAt: 19
+					saidAt: 25
 				}
 			],
 			[30.2, "working"],
@@ -37282,7 +37282,7 @@ function TakuWindowBody({ view, slotKey, compact = false }) {
 	}
 }
 // src/desk/windows.tsx
-var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-KRGaQmxJ.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3])));
+var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-tZ9R1CQI.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3])));
 /**
 * What a window shows, by kind. `dzi` draws nothing here: its pixels come from the desk's one tile canvas,
 * which sits under the window chrome. Everything heavy is lazy or attribute-driven: `<video>` is played and
@@ -39898,32 +39898,32 @@ var ARTIFACT_OVAL_PTS = Array.from({ length: 36 }, (_, i) => {
 var ARTIFACT_CALLOUT_PTS = [
 	[
 		.74,
-		.715,
+		.72,
 		.45
 	],
 	[
-		.765,
-		.65,
-		.62
+		.758,
+		.685,
+		.64
 	],
 	[
-		.78,
-		.59,
+		.77,
+		.648,
 		.72
 	],
 	[
-		.785,
-		.535,
-		.66
+		.775,
+		.618,
+		.64
 	],
 	[
-		.785,
-		.485,
+		.775,
+		.595,
 		.52
 	]
 ];
 var ARTIFACT_VOICE_PIN_COPY = "Fix 24px bottom inset · keep Display 0 clear";
-var ARTIFACT_TRANSCRIPT = "Circle that inset, ask 5 models if the bridge is safe, and fix it in the background.";
+var ARTIFACT_TRANSCRIPT = "Look at this inset bug. Circle it, ask 5 models if the bridge is safe, and fix it in the background.";
 var BYO_PILLS = [
 	{
 		name: "Claude",
@@ -40158,8 +40158,8 @@ function AnnotatedPr89Preview({ ovalD, calloutD, userInk, activeStroke, annotati
 						filter: `url(#${svgIdPrefix}-cyan)`
 					}),
 					calloutD && pinReveal > .2 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-						cx: "251",
-						cy: "107",
+						cx: "248",
+						cy: "131",
 						r: "4.5",
 						fill: "#38bdf8",
 						filter: `url(#${svgIdPrefix}-cyan)`
@@ -40855,7 +40855,7 @@ function TakuPhoneInfinity({ film = false }) {
 	const facingBearingText = poseLayout.facingSurfaceId ? formatBearingDeg(poseLayout.positions[poseLayout.facingSurfaceId].relDeg) : "0°";
 	const flightStart = {
 		x: 0,
-		y: -230
+		y: -420
 	};
 	const flightEnd = {
 		x: flickTargetPos.x,

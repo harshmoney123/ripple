@@ -301,9 +301,16 @@ describe("TakuPhoneInfinity 5-model Orbitals & spatial world geometry", () => {
     expect(bridge?.kind).toBe("changed");
     expect(bridge?.text).toBe("Council settled · DISPLAY_0_GUARDED");
 
+    const viewEarly = takuPhoneOrbitalsScenario.viewAt(10.0);
+    expect(viewEarly.call.said).toBe("Five models are orbiting now.");
+    const viewCouncil = takuPhoneOrbitalsScenario.viewAt(20.0);
+    expect(viewCouncil.call.said).toBe(
+      "Five models are orbiting now. Hold on — Opus caught a Display 0 edge case.",
+    );
+
     const viewChanged = takuPhoneOrbitalsScenario.viewAt(TAKU_PHONE_ORBITALS_MOMENTS.changed);
     expect(viewChanged.call.heard).toBe(
-      "Circle that inset, ask 5 models if the bridge is safe, and fix it in the background.",
+      "Look at this inset bug. Circle it, ask 5 models if the bridge is safe, and fix it in the background.",
     );
     expect(viewChanged.call.said).toBe(
       "Five models are orbiting now. Hold on — Opus caught a Display 0 edge case. Council settled it fail-closed.",
