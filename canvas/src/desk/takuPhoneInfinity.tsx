@@ -1283,15 +1283,24 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
   const roomLineOpacity = Math.max(0, Math.min(1, (0.94 - cam.zoom) / 0.25));
 
   const focusReveal = easeInOutCubic(artifactFocus);
+  // Disjoint sequential dissolve (`[0, 0.45]` vs `[0.55, 1.0]`): Feed header & Artifact header NEVER double-expose!
+  const briefLayerOpacity = 1 - easeOutCubic(clamp01(focusReveal / 0.45));
+  const artifactLayerOpacity = easeOutCubic(clamp01((focusReveal - 0.55) / 0.45));
   const carryReveal = easeOutCubic(carryBack);
   const holdReveal = clamp01(mergeHold);
 
   const flickLift = clamp01(flickTransfer / 0.24);
-  const flickFlight = clamp01((flickTransfer - 0.18) / 0.54);
-  const flickArrive = clamp01((flickTransfer - 0.66) / 0.34);
+  // Staggered 3-phase handoff with ZERO overlapping text layers:
+  // 1) TV ambient copy clears completely BEFORE card leaves phone (`0.06 -> 0.20`)
+  // 2) Flying card travels & exits completely BEFORE TV received canvas blooms (`0.18 -> 0.66`)
+  // 3) TV received canvas blooms ONLY AFTER flying card has exited (`0.67 -> 1.00`)
+  const tvAmbientCopyOpacity =
+    flickTarget === "tv" ? 1 - easeOutCubic(clamp01((flickTransfer - 0.06) / 0.14)) : 1;
+  const flickFlight = clamp01((flickTransfer - 0.18) / 0.48);
+  const flickArrive = clamp01((flickTransfer - 0.67) / 0.33);
   const flickTargetPos = poseLayout.positions[flickTarget];
   const flickTargetSpec = CONNECTED_SURFACE_MAP[flickTarget];
-  const showFlyingCard = flickTransfer > 0.18 && flickTransfer < 0.74;
+  const showFlyingCard = flickTransfer > 0.18 && flickTransfer < 0.66;
 
   const flightStart = { x: posHome.x, y: posHome.y - 340 };
   const flightEnd = { x: flickTargetPos.x, y: flickTargetPos.y };
@@ -1300,11 +1309,11 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
   const flyingY = flightStart.y + (flightEnd.y - flightStart.y) * flightEased;
   const flyingScale = 0.86 + Math.sin(Math.PI * flickFlight) * 0.16;
   const flyingCardOpacity =
-    flickFlight < 0.12 ? flickFlight / 0.12 : flickFlight > 0.86 ? Math.max(0, (1 - flickFlight) / 0.14) : 1;
+    flickFlight < 0.12 ? flickFlight / 0.12 : flickFlight > 0.84 ? Math.max(0, (1 - flickFlight) / 0.16) : 1;
 
-  const tvReceived = flickTarget === "tv" && flickTransfer >= 0.68;
+  const tvReceived = flickTarget === "tv" && flickTransfer >= 0.67;
   const tvReveal = flickTarget === "tv" ? easeOutCubic(flickArrive) : 0;
-  const tabletReceived = flickTarget === "tablet" && flickTransfer >= 0.68;
+  const tabletReceived = flickTarget === "tablet" && flickTransfer >= 0.67;
 
   const tvSyncLatencyMs = tvDispatch?.latencyMs ?? 18;
   const tvIsLive = tvDispatch?.mode === "live" && tvDispatch.ok;
@@ -1442,14 +1451,14 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
               </span>
             </div>
 
-            {/* Sunlit Warm Stone-Paper Feed */}
-            {focusReveal < 0.99 && (
+            {/* Sunlit Warm Stone-Paper Feed (disjoint from Artifact layer — zero double exposure!) */}
+            {briefLayerOpacity > 0.005 && (
               <div
                 className="pi-home-brief-layer"
                 style={{
-                  opacity: (1 - focusReveal).toFixed(3),
-                  transform: `scale(${(1 - 0.03 * focusReveal).toFixed(3)})`,
-                  pointerEvents: focusReveal > 0.35 ? "none" : "auto",
+                  opacity: briefLayerOpacity.toFixed(3),
+                  transform: `scale(${(1 - 0.025 * (1 - briefLayerOpacity)).toFixed(3)})`,
+                  pointerEvents: briefLayerOpacity > 0.5 ? "auto" : "none",
                 }}
               >
                 <div className="pi-home-head">
@@ -1626,14 +1635,14 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
             {/* ============================================================
                 LIVE LAYOUT INSPECTOR: Real Feed Artboard + Vermilion S-Pen + EXACT WORDS + Flick UP
                ============================================================ */}
-            {focusReveal > 0.005 && (
+            {artifactLayerOpacity > 0.005 && (
               <div
                 className="pi-artifact-layer"
                 data-testid="home-artifact-studio"
                 style={{
-                  opacity: focusReveal.toFixed(3),
-                  transform: `translate3d(0, ${((1 - focusReveal) * 16).toFixed(1)}px, 0)`,
-                  pointerEvents: focusReveal > 0.35 ? "auto" : "none",
+                  opacity: artifactLayerOpacity.toFixed(3),
+                  transform: `translate3d(0, ${((1 - artifactLayerOpacity) * 14).toFixed(1)}px, 0)`,
+                  pointerEvents: artifactLayerOpacity > 0.5 ? "auto" : "none",
                 }}
               >
                 <div className="pi-art-brand-row">
@@ -1814,16 +1823,18 @@ export function TakuPhoneInfinity({ film = false }: { film?: boolean }) {
                     <circle cx="200" cy="200" r="118" fill="none" stroke="rgba(232,238,240,0.10)" strokeWidth="1" strokeDasharray="4 8" />
                     <circle cx="200" cy="200" r="5" fill="#d94f24" />
                   </svg>
-                  <div className="pi-tv-ambient-copy">
-                    <div className="pi-tv-ambient-kicker">CONNECTED WALL SURFACE</div>
-                    <div className="pi-tv-ambient-title">Living Room TV · Ready</div>
+                  {tvAmbientCopyOpacity > 0.01 && (
                     <div
-                      className="pi-tv-ambient-sub"
-                      style={{ opacity: flickTransfer > 0.2 ? "0" : "1" }}
+                      className="pi-tv-ambient-copy"
+                      style={{ opacity: tvAmbientCopyOpacity.toFixed(3) }}
                     >
-                      Flick the marked-up layout up from your phone to inspect full-size.
+                      <div className="pi-tv-ambient-kicker">CONNECTED WALL SURFACE</div>
+                      <div className="pi-tv-ambient-title">Living Room TV · Ready</div>
+                      <div className="pi-tv-ambient-sub">
+                        Flick the marked-up layout up from your phone to inspect full-size.
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
               )}
 

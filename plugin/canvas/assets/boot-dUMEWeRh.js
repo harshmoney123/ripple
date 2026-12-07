@@ -1,6 +1,6 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-DW6v_ccW.js","assets/protocol-CxI9IX4R.js","assets/index-csJPpNXH.js","assets/index-BR4qiAL9.css"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-ez_0d8O5.js","assets/protocol-CxI9IX4R.js","assets/index-Ce8e3NYt.js","assets/index-BR4qiAL9.css"])))=>i.map(i=>d[i]);
 import { d as __toESM, l as require_react, o as require_jsx_runtime, s as require_client } from "./protocol-CxI9IX4R.js";
-import { a as parseEnvelope, i as Sequencer, n as initToken, o as strokePath, r as withT, t as __vitePreload } from "./index-csJPpNXH.js";
+import { a as parseEnvelope, i as Sequencer, n as initToken, o as strokePath, r as withT, t as __vitePreload } from "./index-Ce8e3NYt.js";
 // node_modules/@kvnloo/canvas-wm/src/types.ts
 /** What a window shows. The renderer owns the mapping from kind to component. */
 var WINDOW_KINDS = [
@@ -37280,7 +37280,7 @@ function TakuWindowBody({ view, slotKey, compact = false }) {
 	}
 }
 // src/desk/windows.tsx
-var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-DW6v_ccW.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3])));
+var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-ez_0d8O5.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3])));
 /**
 * What a window shows, by kind. `dzi` draws nothing here: its pixels come from the desk's one tile canvas,
 * which sits under the window chrome. Everything heavy is lazy or attribute-driven: `<video>` is played and
@@ -40830,14 +40830,17 @@ function TakuPhoneInfinity({ film = false }) {
 	const isOrbitalsFullbleed = Math.hypot(cam.x - posOrbitals.x, cam.y - posOrbitals.y) < 12 && cam.zoom > .94;
 	const roomLineOpacity = Math.max(0, Math.min(1, (.94 - cam.zoom) / .25));
 	const focusReveal = easeInOutCubic(artifactFocus);
+	const briefLayerOpacity = 1 - easeOutCubic(clamp01(focusReveal / .45));
+	const artifactLayerOpacity = easeOutCubic(clamp01((focusReveal - .55) / .45));
 	const carryReveal = easeOutCubic(carryBack);
 	const holdReveal = clamp01(mergeHold);
 	const flickLift = clamp01(flickTransfer / .24);
-	const flickFlight = clamp01((flickTransfer - .18) / .54);
-	const flickArrive = clamp01((flickTransfer - .66) / .34);
+	const tvAmbientCopyOpacity = flickTarget === "tv" ? 1 - easeOutCubic(clamp01((flickTransfer - .06) / .14)) : 1;
+	const flickFlight = clamp01((flickTransfer - .18) / .48);
+	const flickArrive = clamp01((flickTransfer - .67) / .33);
 	const flickTargetPos = poseLayout.positions[flickTarget];
 	const flickTargetSpec = CONNECTED_SURFACE_MAP[flickTarget];
-	const showFlyingCard = flickTransfer > .18 && flickTransfer < .74;
+	const showFlyingCard = flickTransfer > .18 && flickTransfer < .66;
 	const flightStart = {
 		x: posHome.x,
 		y: posHome.y - 340
@@ -40850,10 +40853,10 @@ function TakuPhoneInfinity({ film = false }) {
 	const flyingX = flightStart.x + (flightEnd.x - flightStart.x) * flightEased;
 	const flyingY = flightStart.y + (flightEnd.y - flightStart.y) * flightEased;
 	const flyingScale = .86 + Math.sin(Math.PI * flickFlight) * .16;
-	const flyingCardOpacity = flickFlight < .12 ? flickFlight / .12 : flickFlight > .86 ? Math.max(0, (1 - flickFlight) / .14) : 1;
-	const tvReceived = flickTarget === "tv" && flickTransfer >= .68;
+	const flyingCardOpacity = flickFlight < .12 ? flickFlight / .12 : flickFlight > .84 ? Math.max(0, (1 - flickFlight) / .16) : 1;
+	const tvReceived = flickTarget === "tv" && flickTransfer >= .67;
 	const tvReveal = flickTarget === "tv" ? easeOutCubic(flickArrive) : 0;
-	const tabletReceived = flickTarget === "tablet" && flickTransfer >= .68;
+	const tabletReceived = flickTarget === "tablet" && flickTransfer >= .67;
 	const tvSyncLatencyMs = tvDispatch?.latencyMs ?? 18;
 	const tvIsLive = tvDispatch?.mode === "live" && tvDispatch.ok;
 	const facingSurfaceSpec = CONNECTED_SURFACE_MAP[poseLayout.facingSurfaceId ?? "tv"];
@@ -40971,12 +40974,12 @@ function TakuPhoneInfinity({ film = false }) {
 										}), "Main screen · protected"]
 									})]
 								}),
-								focusReveal < .99 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								briefLayerOpacity > .005 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "pi-home-brief-layer",
 									style: {
-										opacity: (1 - focusReveal).toFixed(3),
-										transform: `scale(${(1 - .03 * focusReveal).toFixed(3)})`,
-										pointerEvents: focusReveal > .35 ? "none" : "auto"
+										opacity: briefLayerOpacity.toFixed(3),
+										transform: `scale(${(1 - .025 * (1 - briefLayerOpacity)).toFixed(3)})`,
+										pointerEvents: briefLayerOpacity > .5 ? "auto" : "none"
 									},
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -41164,13 +41167,13 @@ function TakuPhoneInfinity({ film = false }) {
 										})
 									]
 								}),
-								focusReveal > .005 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								artifactLayerOpacity > .005 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "pi-artifact-layer",
 									"data-testid": "home-artifact-studio",
 									style: {
-										opacity: focusReveal.toFixed(3),
-										transform: `translate3d(0, ${((1 - focusReveal) * 16).toFixed(1)}px, 0)`,
-										pointerEvents: focusReveal > .35 ? "auto" : "none"
+										opacity: artifactLayerOpacity.toFixed(3),
+										transform: `translate3d(0, ${((1 - artifactLayerOpacity) * 14).toFixed(1)}px, 0)`,
+										pointerEvents: artifactLayerOpacity > .5 ? "auto" : "none"
 									},
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -41408,8 +41411,9 @@ function TakuPhoneInfinity({ film = false }) {
 													fill: "#d94f24"
 												})
 											]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										}), tvAmbientCopyOpacity > .01 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "pi-tv-ambient-copy",
+											style: { opacity: tvAmbientCopyOpacity.toFixed(3) },
 											children: [
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 													className: "pi-tv-ambient-kicker",
@@ -41421,7 +41425,6 @@ function TakuPhoneInfinity({ film = false }) {
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 													className: "pi-tv-ambient-sub",
-													style: { opacity: flickTransfer > .2 ? "0" : "1" },
 													children: "Flick the marked-up layout up from your phone to inspect full-size."
 												})
 											]
