@@ -22,12 +22,12 @@ function sharedNeighbours(ids, links) {
 /** One colour per relation so a thread's meaning is readable before any node is tapped. */
 var relationColor = (r) => {
 	return [
-		"#d7b986",
-		"#9fc5b8",
-		"#c98f86",
-		"#a8a3d6",
-		"#d9c27a",
-		"#86b3d1"
+		"#6ea8ff",
+		"#5fe8bb",
+		"#ff8e98",
+		"#bda9ff",
+		"#ffc371",
+		"#5fe0f0"
 	][[...r].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7) % 6];
 };
 var RUNNING = /running|live|active|in.?progress|wip/i;
@@ -37,13 +37,13 @@ var activityOf = (i) => {
 	return h === "flagged" ? .55 : h === "running" ? .75 : 0;
 };
 var PALETTE = [
-	["#c27c0e", "#ffbf4d"],
-	["#2b8a93", "#5fd3dc"],
-	["#c2457a", "#ff86b8"],
 	["#2f6fd6", "#6ea8ff"],
-	["#d6453d", "#ff6b5f"],
-	["#5a9a3a", "#9be36b"],
 	["#7a5ad6", "#b79cff"],
+	["#1fa89a", "#4fe3c8"],
+	["#c2457a", "#ff86b8"],
+	["#c27c0e", "#ffbf4d"],
+	["#5a9a3a", "#9be36b"],
+	["#2b8a93", "#5fd3dc"],
 	["#8a8a8a", "#c8c8c8"]
 ];
 /** Ring layout: all groups -> group > cluster > kind; one group -> cluster > kind > status. */
@@ -175,22 +175,22 @@ function buildLensAdapter(o) {
 					{
 						id: "flagged",
 						name: "Flagged",
-						color: "#d6453d",
-						night: "#ff6b5f",
+						color: "#d6384a",
+						night: "#ff5d6c",
 						ask: "flagged"
 					},
 					{
 						id: "running",
 						name: "Running",
-						color: "#c27c0e",
-						night: "#ffbf4d",
+						color: "#2f6fd6",
+						night: "#6ea8ff",
 						ask: "in flight"
 					},
 					{
 						id: "done",
 						name: "Done",
-						color: "#5a9a3a",
-						night: "#9be36b",
+						color: "#1fa87a",
+						night: "#34d6a0",
 						ask: "finished"
 					},
 					{
@@ -359,7 +359,7 @@ function buildLensAdapter(o) {
 					to: l.to,
 					alpha: .9,
 					w: 2,
-					color: "#ffbf4d",
+					color: "#6ea8ff",
 					relation: l.relation
 				}));
 			},

@@ -1,9 +1,9 @@
 const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/gestures-vLfyYed8.js","assets/rolldown-runtime-nwr4M8im.js"])))=>i.map(i=>d[i]);
 import { r as __toESM } from "./rolldown-runtime-nwr4M8im.js";
 import { f as require_jsx_runtime, h as require_react, i as setToken, o as withT } from "./auth-CS1Z3fw7.js";
-import { i as rippleSequencer, r as gateEvent, t as __vitePreload } from "./index-C8mYxj1Q.js";
-import { a as provOf, c as srcOf, d as RemoteCursors, f as RoomStrip, h as connectStageVoice, i as numOf, l as InviteSheet, m as useRoom, n as evidenceOf, o as raw, p as useFollow, r as fmtCell, s as sortRows, t as toBoard, u as PresenceBar } from "./boot-DTlA2FNq.js";
-import { a as visible, i as lensInput, o as visibleLinks, t as ALL } from "./adapter-Dp7LpBPQ.js";
+import { i as rippleSequencer, r as gateEvent, t as __vitePreload } from "./index-HuTgwVX6.js";
+import { a as provOf, c as srcOf, d as RemoteCursors, f as RoomStrip, h as connectStageVoice, i as numOf, l as InviteSheet, m as useRoom, n as evidenceOf, o as raw, p as useFollow, r as fmtCell, s as sortRows, t as toBoard, u as PresenceBar } from "./boot-1bZOh_Ro.js";
+import { a as visible, i as lensInput, o as visibleLinks, t as ALL } from "./adapter-CXpHj5f8.js";
 // src/desk/board/AtlasControls.tsx
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 var import_jsx_runtime = require_jsx_runtime();
@@ -379,7 +379,7 @@ function Chart({ b }) {
 					b.kind === "line" && b.series.map((_, si) => {
 						const sp = ok.filter((p) => p.si === si).sort((a, c) => a.x - c.x);
 						return sp.length > 1 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("polyline", {
-							className: "ln",
+							className: `ln s${si % 6}`,
 							points: sp.map((p) => `${X(p.x)},${Y(p.y)}`).join(" ")
 						}, si) : null;
 					}),
@@ -392,7 +392,7 @@ function Chart({ b }) {
 						cx: X(p.x),
 						cy: Y(p.y),
 						r: "3.4",
-						className: "pt",
+						className: `pt s${p.si % 6}`,
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: `${p.label ?? ""} · ${b.x.label} ${numOf(p.x)} · ${b.y.label} ${numOf(p.y)}` })
 					})] }, i)),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("text", {
@@ -742,7 +742,7 @@ function Graph({ b, initialSelected = null, initialFocus = null, onNode }) {
 						viewBox: `0 0 ${L.width} ${L.height}`,
 						"aria-hidden": "true",
 						children: [L.cols.map((c, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("text", {
-							className: "gx-colhead",
+							className: `gx-colhead c${i % 6}`,
 							x: PAD + i * 260,
 							y: 18,
 							children: [c.title, c.subtitle ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tspan", {
@@ -767,6 +767,7 @@ function Graph({ b, initialSelected = null, initialFocus = null, onNode }) {
 						const on = lit.nodes === null || lit.nodes.has(n.id);
 						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
+							"data-c": Math.max(0, L.cols.findIndex((c) => c.id === n.col)) % 6,
 							className: `gx-node t-${TONE_NAME[n.status]}${sel === n.id ? " sel" : ""}${on ? "" : " dim"}`,
 							style: {
 								left: x,
