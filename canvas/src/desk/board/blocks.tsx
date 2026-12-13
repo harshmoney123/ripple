@@ -90,8 +90,8 @@ export function Chart({ b }: { b: ChartBlock }) {
       <svg viewBox={`0 0 ${W} ${H}`} className="bd-chart" role="img" aria-label={b.title}>
         {[0, 0.5, 1].map((f) => <g key={f}><line x1={P.l} x2={W - P.r} y1={Y(y0 + f * (y1 - y0))} y2={Y(y0 + f * (y1 - y0))} className="grid" /><text x={P.l - 5} y={Y(y0 + f * (y1 - y0)) + 3} textAnchor="end">{+(y0 + f * (y1 - y0)).toFixed(2)}</text></g>)}
         {xt.map((t) => <g key={t}><line x1={X(t)} x2={X(t)} y1={P.t} y2={H - P.b} className="grid v" /><text x={X(t)} y={H - 14} textAnchor="middle">{tickLabel(t)}</text></g>)}
-        {b.kind === "line" && b.series.map((_, si) => { const sp = ok.filter((p) => p.si === si).sort((a, c) => a.x - c.x); return sp.length > 1 ? <polyline key={si} className="ln" points={sp.map((p) => `${X(p.x)},${Y(p.y)}`).join(" ")} /> : null; })}
-        {ok.map((p, i) => <g key={i}>{p.r ? <circle cx={X(p.x)} cy={Y(p.y)} r={4 + 8 * Math.sqrt(p.r / (maxR || 1))} className="halo" /> : null}<circle cx={X(p.x)} cy={Y(p.y)} r="3.4" className="pt"><title>{`${p.label ?? ""} · ${b.x.label} ${numOf(p.x)} · ${b.y.label} ${numOf(p.y)}`}</title></circle></g>)}
+        {b.kind === "line" && b.series.map((_, si) => { const sp = ok.filter((p) => p.si === si).sort((a, c) => a.x - c.x); return sp.length > 1 ? <polyline key={si} className={`ln s${si % 6}`} points={sp.map((p) => `${X(p.x)},${Y(p.y)}`).join(" ")} /> : null; })}
+        {ok.map((p, i) => <g key={i}>{p.r ? <circle cx={X(p.x)} cy={Y(p.y)} r={4 + 8 * Math.sqrt(p.r / (maxR || 1))} className="halo" /> : null}<circle cx={X(p.x)} cy={Y(p.y)} r="3.4" className={`pt s${p.si % 6}`}><title>{`${p.label ?? ""} · ${b.x.label} ${numOf(p.x)} · ${b.y.label} ${numOf(p.y)}`}</title></circle></g>)}
         <text x={W / 2} y={H - 1} textAnchor="middle" className="ax">{b.x.label}</text>
         <text x="9" y={H / 2} textAnchor="middle" transform={`rotate(-90 9 ${H / 2})`} className="ax">{b.y.label}</text>
       </svg>

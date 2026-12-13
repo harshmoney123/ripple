@@ -24,14 +24,14 @@ export function sharedNeighbours(ids: string[], links: AtlasLink[]): string[] {
 }
 
 /** One colour per relation so a thread's meaning is readable before any node is tapped. */
-export const relationColor = (r: string): string => { const k = [...r].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7); return ["#d7b986", "#9fc5b8", "#c98f86", "#a8a3d6", "#d9c27a", "#86b3d1"][k % 6]!; };
+export const relationColor = (r: string): string => { const k = [...r].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7); return ["#6ea8ff", "#5fe8bb", "#ff8e98", "#bda9ff", "#ffc371", "#5fe0f0"][k % 6]!; };
 
 const RUNNING = /running|live|active|in.?progress|wip/i;
 export const healthOf = (i: Pick<AtlasItem, "status" | "tone">): "flagged" | "running" | "done" | "idle" =>
   /^DONE/i.test(i.status ?? "") ? "done" : i.tone === "bad" ? "flagged" : RUNNING.test(i.status ?? "") ? "running" : "idle";
 export const activityOf = (i: Pick<AtlasItem, "status" | "tone">): number => { const h = healthOf(i); return h === "flagged" ? 0.55 : h === "running" ? 0.75 : 0; };
 
-const PALETTE: [string, string][] = [["#c27c0e", "#ffbf4d"], ["#2b8a93", "#5fd3dc"], ["#c2457a", "#ff86b8"], ["#2f6fd6", "#6ea8ff"], ["#d6453d", "#ff6b5f"], ["#5a9a3a", "#9be36b"], ["#7a5ad6", "#b79cff"], ["#8a8a8a", "#c8c8c8"]];
+const PALETTE: [string, string][] = [["#2f6fd6", "#6ea8ff"], ["#7a5ad6", "#b79cff"], ["#1fa89a", "#4fe3c8"], ["#c2457a", "#ff86b8"], ["#c27c0e", "#ffbf4d"], ["#5a9a3a", "#9be36b"], ["#2b8a93", "#5fd3dc"], ["#8a8a8a", "#c8c8c8"]];
 export interface LensInput { items: (AtlasItem & { path: [string, string][]; sort: number })[]; groups: { id: string; name: string; color: string; night: string; ask: string }[]; levels: string[] }
 
 /** Ring layout: all groups -> group > cluster > kind; one group -> cluster > kind > status. */
@@ -81,9 +81,9 @@ export function buildLensAdapter(o: LensOpts) {
     lenses: [
       { id: "path", name: "Group" },
       { id: "health", name: "Health", legend: "flagged · running · done · idle", groups: [
-        { id: "flagged", name: "Flagged", color: "#d6453d", night: "#ff6b5f", ask: "flagged" },
-        { id: "running", name: "Running", color: "#c27c0e", night: "#ffbf4d", ask: "in flight" },
-        { id: "done", name: "Done", color: "#5a9a3a", night: "#9be36b", ask: "finished" },
+        { id: "flagged", name: "Flagged", color: "#d6384a", night: "#ff5d6c", ask: "flagged" },
+        { id: "running", name: "Running", color: "#2f6fd6", night: "#6ea8ff", ask: "in flight" },
+        { id: "done", name: "Done", color: "#1fa87a", night: "#34d6a0", ask: "finished" },
         { id: "idle", name: "Idle", color: "#8a8a8a", night: "#c8c8c8", ask: "waiting" },
       ], of: (t: AtlasItem) => healthOf(t) },
       { id: "degree", name: "Connections", legend: "isolated → hub", key: "degree", bands: ["Isolated", "Linked", "Connected", "Hub"], stops: [[64, 120, 220], [95, 211, 220], [236, 232, 223], [244, 178, 90]] },
@@ -118,7 +118,7 @@ export function buildLensAdapter(o: LensOpts) {
       sharedNodes: (items: AtlasItem[]) => sharedNeighbours(items.map((i) => i.id), links),
       crossLinks: (items: AtlasItem[]) => {
         const ids = items.map((i) => i.id), shared = new Set(sharedNeighbours(ids, links));
-        return links.filter((l) => (ids.includes(l.from) && shared.has(l.to)) || (ids.includes(l.to) && shared.has(l.from))).map((l) => ({ from: l.from, to: l.to, alpha: 0.9, w: 2, color: "#ffbf4d", relation: l.relation }));
+        return links.filter((l) => (ids.includes(l.from) && shared.has(l.to)) || (ids.includes(l.to) && shared.has(l.from))).map((l) => ({ from: l.from, to: l.to, alpha: 0.9, w: 2, color: "#6ea8ff", relation: l.relation }));
       },
       render: (items: AtlasItem[], { esc = escHtml }: { esc?: (s: string) => string } = {}) => {
         if (!items.length) return `<div class="bd-dx"><h3>Compare nodes</h3><p>Shift-click nodes or tap <b>+ Dissect</b> on a card. Neighbours they share light up.</p></div>`;

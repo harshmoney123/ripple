@@ -110,7 +110,7 @@ export function Graph({ b, initialSelected = null, initialFocus = null, onNode }
       <div className="gx-scroll" data-testid="graph-scroll">
         <div className="gx-stage" style={{ width: L.width, height: L.height }}>
           <svg className="gx-edges" width={L.width} height={L.height} viewBox={`0 0 ${L.width} ${L.height}`} aria-hidden="true">
-            {L.cols.map((c, i) => <text key={c.id} className="gx-colhead" x={PAD + i * (COL_W + GAP_X)} y={18}>{c.title}{c.subtitle ? <tspan className="gx-colsub" x={PAD + i * (COL_W + GAP_X)} dy={15}>{c.subtitle}</tspan> : null}</text>)}
+            {L.cols.map((c, i) => <text key={c.id} className={`gx-colhead c${i % 6}`} x={PAD + i * (COL_W + GAP_X)} y={18}>{c.title}{c.subtitle ? <tspan className="gx-colsub" x={PAD + i * (COL_W + GAP_X)} dy={15}>{c.subtitle}</tspan> : null}</text>)}
             {edges.map((e, i) => {
               const on = lit.nodes === null || lit.edges(e);
               const w = 1.2 + Math.max(0, Math.min(1, e.weight ?? 0.3)) * 3.2;
@@ -120,7 +120,7 @@ export function Graph({ b, initialSelected = null, initialFocus = null, onNode }
           {[...L.places.values()].map(({ n, x, y }) => {
             const on = lit.nodes === null || lit.nodes.has(n.id);
             return (
-              <button key={n.id} type="button" className={`gx-node t-${TONE_NAME[n.status]}${sel === n.id ? " sel" : ""}${on ? "" : " dim"}`} style={{ left: x, top: y, width: COL_W, height: NODE_H }}
+              <button key={n.id} type="button" data-c={Math.max(0, L.cols.findIndex((c) => c.id === n.col)) % 6} className={`gx-node t-${TONE_NAME[n.status]}${sel === n.id ? " sel" : ""}${on ? "" : " dim"}`} style={{ left: x, top: y, width: COL_W, height: NODE_H }}
                 aria-pressed={sel === n.id} data-testid={`graph-node-${n.id}`} data-lit={on ? "1" : "0"} onClick={() => pick(n.id)}>
                 <span className="gx-n1"><i className="gx-pip" aria-hidden="true" /><b>{n.label}</b></span>
                 {n.sub && <span className="gx-n2">{n.sub}</span>}

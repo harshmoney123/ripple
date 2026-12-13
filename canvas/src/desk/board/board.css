@@ -5,14 +5,20 @@
 @font-face { font-family: "Cormorant Garamond"; src: url("../ui/fonts/cormorant-garamond-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 
 .bd {
-  --bg: #0c0c0a; --ink: #ece8df; --mute: #928d82; --line: rgba(236, 232, 223, .09); --line2: rgba(236, 232, 223, .17);
-  --glass: rgba(236, 232, 223, .045); --glass2: rgba(236, 232, 223, .075); --menu: rgba(24, 23, 20, .94);
-  --gold: #d7b986; --acc: #d7b986; --ok: #5fc9b4; --warn: #e8b24a; --bad: #ff7a66; --pilot: #d7b986; --pending: #e8b24a;
-  --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif; --sans: "Hanken Grotesk", system-ui, -apple-system, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --bg: #0b0d12; --ink: #f4efe4; --ink2: #cfcabd; --mute: #9b9ca3; --line: rgba(244, 239, 228, .10); --line2: rgba(244, 239, 228, .2);
+  --glass: rgba(244, 239, 228, .05); --glass2: rgba(244, 239, 228, .09); --menu: rgba(20, 23, 31, .95);
+  /* one meaning per hue. primary: live / the main series · ok: proven · explore: pilot, cross-model · warn: pending, caution · bad: critical · gold: selection + the headline. *-hi = text-safe on the ground */
+  --primary: #4c8dff; --primary-hi: #8db8ff; --ok: #34d6a0; --ok-hi: #5fe8bb; --explore: #9b7cff; --explore-hi: #bda9ff;
+  --warn: #ffab3d; --warn-hi: #ffc371; --bad: #ff5d6c; --bad-hi: #ff8e98; --gold: #e3c48c; --acc: var(--primary); --pilot: var(--explore); --pending: var(--warn);
+  /* categorical series (bars, chart series, graph columns), ordered so neighbours never share a hue family */
+  --cat0: #4c8dff; --cat1: #2fd2e6; --cat2: #9b7cff; --cat3: #f59fc4; --cat4: #ffab3d; --cat5: #8ae06a;
+  --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif; --sans: "Hanken Grotesk", system-ui, -apple-system, sans-serif; --mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace;
+  --display: var(--serif); --fig: var(--sans);
   --ease: cubic-bezier(.2, .8, .2, 1); --spring: cubic-bezier(.34, 1.4, .5, 1);
   --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
   --dock: calc(64px + var(--sab));
-  position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--bg); color: var(--ink);
+  position: fixed; inset: 0; display: flex; flex-direction: column; color: var(--ink);
+  background: radial-gradient(1100px 520px at 10% -10%, rgba(76, 141, 255, .14), transparent 60%), radial-gradient(900px 460px at 100% 0%, rgba(155, 124, 255, .09), transparent 60%), var(--bg);
   font: 14px/1.4 var(--sans); overflow: hidden; -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased;
 }
 .bd *, .bd *::before, .bd *::after { box-sizing: border-box; }
@@ -264,3 +270,98 @@
   .bd-main { padding-right: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .bd *, .bd *::before, .bd *::after { transition: none !important; animation: none !important; } }
+
+/* ===== Attention system: hue = meaning, weight/size = reading order =====
+   1 the headline banner (display 600, tone-lit)  2 key figures (sans 650, tone-coloured)  3 live charts + graph (category hues)  4 evidence (ink2/mute, no hue) */
+.bd { --tone: var(--gold); --tone-hi: var(--gold); }
+.bd .t-ok { --tone: var(--ok); --tone-hi: var(--ok-hi); } .bd .t-warn, .bd .t-pending { --tone: var(--warn); --tone-hi: var(--warn-hi); }
+.bd .t-bad { --tone: var(--bad); --tone-hi: var(--bad-hi); } .bd .t-pilot { --tone: var(--explore); --tone-hi: var(--explore-hi); }
+.bd-title { font: 600 28px/1.1 var(--display); letter-spacing: .005em; }
+.bd-live { color: var(--ink2); border-color: rgba(52, 214, 160, .4); background: rgba(52, 214, 160, .08); }
+
+/* 1 · banner: the one lit surface */
+.bd-banner { padding: 22px 24px 20px 28px; border-color: color-mix(in srgb, var(--tone) 55%, transparent);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--tone) 20%, transparent), color-mix(in srgb, var(--tone) 4%, transparent) 62%), var(--glass);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 0 0 1px color-mix(in srgb, var(--tone) 12%, transparent), 0 16px 48px color-mix(in srgb, var(--tone) 18%, transparent); }
+.bd-banner::before { top: 0; bottom: 0; left: 0; width: 5px; border-radius: 0; background: var(--tone); }
+.bd-banner .bd-kick { display: inline-block; padding: 3px 9px; border-radius: 999px; background: color-mix(in srgb, var(--tone) 22%, transparent); color: var(--tone-hi); font-weight: 700; margin-bottom: 10px; }
+.bd-banner h2 { font: 600 clamp(28px, 3.9vw, 46px)/1.06 var(--display); letter-spacing: -.005em; color: var(--ink); }
+.bd-banner p { color: var(--ink2); font-size: 14px; }
+.bd-bfacts .bd-fact dt { color: var(--ink2); }
+.bd-bfacts .bd-fact dd { font: 650 22px/1.1 var(--fig); letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.bd-bfacts .bd-fact:first-child dd { color: var(--tone-hi); }
+.bd-bfacts .bd-fact.hollow dd { color: var(--mute); }
+
+/* 2 · key figures: toneless = live telemetry (cobalt rule), toned = state */
+.bd-kpi { position: relative; overflow: hidden; --tone: var(--primary); --tone-hi: var(--primary-hi); padding: 14px 16px 12px; }
+.bd-kpi::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--tone); opacity: .85; }
+.bd-kpi.hollow::before { opacity: .0; }
+.bd-kpi .sk { color: var(--ink2); }
+.bd-kpi b { font: 650 clamp(28px, 2.6vw, 36px)/1.05 var(--fig); letter-spacing: -.025em; font-variant-numeric: tabular-nums lining-nums; color: var(--ink); }
+.bd-kpi.t-ok b, .bd-kpi.t-warn b, .bd-kpi.t-bad b, .bd-kpi.t-pilot b { color: var(--tone-hi); }
+.bd-kpi small { color: var(--mute); }
+.bd-kpi.hollow b { color: var(--mute); }
+.bd-kpi.t-bad, .bd-kpi.t-warn { background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 12%, transparent), var(--glass) 70%); }
+
+/* cards: titles are the human voice; counts and figures are measured */
+.bd-card h2, .bd-note h2 { font: 600 22px/1.15 var(--display); color: var(--ink); }
+.bd-card h2 small { font-family: var(--mono); color: var(--ink2); background: var(--glass2); padding: 2px 8px; border-radius: 999px; font-size: 10.5px; }
+.bd-sub, .bd-none { color: var(--mute); }
+.bd-kick { color: var(--gold); }
+.bd-dot.t-pilot { background: var(--explore); border-color: var(--explore); } .bd-dot.t-pending { border-color: var(--warn); }
+
+/* bars: category hue by position, tone overrides (a state outranks a category) */
+.bd-bars li .bt { height: 7px; border-radius: 4px; }
+.bd-bars li .bt i { border-radius: 4px; background: var(--cat0); }
+.bd-bars li:nth-child(6n+2) .bt i { background: var(--cat1); } .bd-bars li:nth-child(6n+3) .bt i { background: var(--cat2); } .bd-bars li:nth-child(6n+4) .bt i { background: var(--cat3); }
+.bd-bars li:nth-child(6n+5) .bt i { background: var(--cat4); } .bd-bars li:nth-child(6n+6) .bt i { background: var(--cat5); }
+.bd-bars li.t-ok .bt i { background: var(--ok); } .bd-bars li.t-warn .bt i { background: var(--warn); } .bd-bars li.t-bad .bt i { background: var(--bad); }
+.bd-bars .bl { color: var(--ink); font-weight: 500; } .bd-bars .bv { font-weight: 600; color: var(--ink); }
+.bd-bars .bv small { color: var(--ink2); }
+
+/* chart: series carry category hues */
+.bd-chart text { fill: var(--ink2); }
+.bd-chart .pt { fill: var(--cat0); stroke: var(--bg); stroke-width: 1.2; } .bd-chart .halo { stroke: var(--cat0); opacity: .55; } .bd-chart .ln { stroke: var(--cat0); stroke-width: 2; }
+.bd-chart .pt.s1 { fill: var(--cat1); } .bd-chart .pt.s2 { fill: var(--cat2); } .bd-chart .pt.s3 { fill: var(--cat3); } .bd-chart .pt.s4 { fill: var(--cat4); } .bd-chart .pt.s5 { fill: var(--cat5); }
+.bd-chart .ln.s1 { stroke: var(--cat1); } .bd-chart .ln.s2 { stroke: var(--cat2); } .bd-chart .ln.s3 { stroke: var(--cat3); } .bd-chart .ln.s4 { stroke: var(--cat4); } .bd-chart .ln.s5 { stroke: var(--cat5); }
+
+/* table + rows: first column is the name, numbers are measured */
+.bd-tbl th { color: var(--ink2); } .bd-tbl td:first-child { font-weight: 600; color: var(--ink); } .bd-tbl td { color: var(--ink2); }
+.bd-tbl td.num { color: var(--ink); font-family: var(--mono); font-size: 12.5px; }
+.bd-tbl tbody tr:hover { background: color-mix(in srgb, var(--primary) 9%, transparent); }
+.bd-rows .l1 b { color: var(--ink); } .bd-rows .l2 small { color: var(--ink2); }
+
+/* decisions: the badge states the tone, chips act in cobalt */
+.bd-dec { border-top: 3px solid var(--tone, var(--line2)); --tone: var(--explore); --tone-hi: var(--explore-hi); }
+.bd-dec.t-bad { --tone: var(--bad); --tone-hi: var(--bad-hi); } .bd-dec.t-warn { --tone: var(--warn); --tone-hi: var(--warn-hi); } .bd-dec.t-ok { --tone: var(--ok); --tone-hi: var(--ok-hi); }
+.bd-dec.t-bad { border-color: color-mix(in srgb, var(--bad) 55%, transparent); border-top-width: 3px; }
+.bd-badge { color: var(--tone-hi); border-color: color-mix(in srgb, var(--tone) 55%, transparent); background: color-mix(in srgb, var(--tone) 14%, transparent); }
+.bd-dec h3 { font: 600 21px/1.2 var(--display); } .bd-dec p { color: var(--ink2); }
+.bd .chip { background: var(--menu); } .bd .chip.on { border-color: var(--primary); color: var(--primary-hi); background: color-mix(in srgb, var(--primary) 16%, var(--menu)); }
+.bd .chip.x { color: var(--primary-hi); border-color: color-mix(in srgb, var(--primary) 50%, transparent); }
+.bd .sortmenu button.on b::after { color: var(--primary-hi); }
+.bd .views button.on { color: var(--ink); } .bd .views .vk { background: color-mix(in srgb, var(--primary) 22%, transparent); border-color: color-mix(in srgb, var(--primary) 55%, transparent); }
+.bd-note.t-warn { border-color: color-mix(in srgb, var(--warn) 50%, transparent); } .bd-note.t-bad { border-color: color-mix(in srgb, var(--bad) 50%, transparent); } .bd-note.t-ok { border-color: color-mix(in srgb, var(--ok) 50%, transparent); }
+
+/* 4 · evidence: secondary, hueless */
+.bd-drawer { background: rgba(244, 239, 228, .03); } .bd-drawer header h3 { font: 600 17px var(--sans); color: var(--ink2); }
+.bd-sheet header h3 { font: 600 20px var(--display); }
+.bd-access button[type="submit"] { background: var(--primary); color: #06101f; }
+.bd-access input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(76, 141, 255, .22); }
+
+/* graph: each layer owns a hue (header rule + node edge); tone stays on the pip + status word */
+.gx-colhead { font: 600 19px var(--display); fill: var(--ink); } .gx-colsub { fill: var(--ink2); }
+.gx-colhead.c0 { fill: var(--cat0); } .gx-colhead.c1 { fill: var(--cat1); } .gx-colhead.c2 { fill: var(--cat2); } .gx-colhead.c3 { fill: var(--cat3); } .gx-colhead.c4 { fill: var(--cat4); } .gx-colhead.c5 { fill: var(--cat5); }
+.gx-node { border-top: 3px solid var(--cl, var(--line2)); background: rgba(244, 239, 228, .06); }
+.gx-node[data-c="0"] { --cl: var(--cat0); } .gx-node[data-c="1"] { --cl: var(--cat1); } .gx-node[data-c="2"] { --cl: var(--cat2); } .gx-node[data-c="3"] { --cl: var(--cat3); } .gx-node[data-c="4"] { --cl: var(--cat4); } .gx-node[data-c="5"] { --cl: var(--cat5); }
+.gx-node .gx-n1 b { font-weight: 650; color: var(--ink); } .gx-n2 { color: var(--ink2); } .gx-m { font-weight: 600; }
+.gx-edge { stroke: rgba(244, 239, 228, .38); } .gx-edge.t-pilot { stroke: var(--explore); }
+.gx-node.t-pilot .gx-pip { background: var(--explore); box-shadow: 0 0 8px var(--explore); } .gx-node.t-pilot .gx-st { color: var(--explore-hi); }
+.gx-node.t-ok .gx-st { color: var(--ok-hi); } .gx-node.t-warn .gx-st, .gx-node.t-pending .gx-st { color: var(--warn-hi); } .gx-node.t-bad .gx-st { color: var(--bad-hi); }
+.gx-insp { border-left-width: 4px; background: linear-gradient(110deg, color-mix(in srgb, var(--tone, var(--mute)) 14%, transparent), rgba(244, 239, 228, .04) 60%); }
+.gx-insp.t-pilot { border-left-color: var(--explore); } .gx-insp h3 { font: 600 26px/1.1 var(--display); } .gx-insp .gx-metric { font: 650 28px/1.1 var(--fig); letter-spacing: -.02em; }
+.gx-insp.t-ok .gx-badge { color: var(--ok-hi); } .gx-insp.t-warn .gx-badge, .gx-insp.t-pending .gx-badge { color: var(--warn-hi); } .gx-insp.t-bad .gx-badge { color: var(--bad-hi); } .gx-insp.t-pilot .gx-badge { color: var(--explore-hi); border-color: rgba(155, 124, 255, .55); }
+.gx-rank h4, .gx-excl h4 { font: 600 19px var(--display); } .gx-rl { color: var(--ink); } .gx-rv { color: var(--ink2); }
+.gx-bar i.t-pilot { background: var(--explore); } .gx-rank li > button.on { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, transparent); }
+.gx-links li button:hover { text-decoration-color: var(--primary); } .gx-excl li em { color: var(--warn-hi); }
+.gx-focus .chip.on { border-color: var(--primary); }
