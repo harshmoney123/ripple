@@ -156,6 +156,12 @@ class MainActivity : AppCompatActivity(), BridgeHost {
             "getHostInfo:function(){return r.getHostInfo(n);}" +
             "});" +
             "Object.defineProperty(window,'__rippleAndroid',{value:a,configurable:false,writable:false});" +
+            "if(typeof window.__rippleStylus!=='function'){" +
+            "window.__rippleStylus=function(s){if(s&&typeof s.kind==='string')window.dispatchEvent(new CustomEvent('ripple:android-stylus',{detail:s}));};" +
+            "}" +
+            "if(typeof window.__rippleIncomingShare!=='function'){" +
+            "window.__rippleIncomingShare=function(p){if(p&&typeof p.text==='string')window.dispatchEvent(new CustomEvent('ripple:android-share',{detail:p}));};" +
+            "}" +
             "})($quoted);"
     }
 

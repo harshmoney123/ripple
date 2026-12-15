@@ -8,7 +8,6 @@ import { ask } from "./host/frame";
 import { hermesAuthority, hostedByHermes, linkHermes } from "./ripple/hermes";
 import { channelOf, openServed, servedByReview } from "./ripple/served";
 import { TalkBar } from "./ripple/TalkBar";
-import { installAndroidBridgeListeners } from "./androidBridge";
 
 /**
  * The Ripple page. Default transport: sync's RoomSession (P2P, host authority).
@@ -24,7 +23,6 @@ import { installAndroidBridgeListeners } from "./androidBridge";
  *   ?t=bc|mem&room=<id>&peer=<id> local BroadcastChannel / in-memory transports (tests, one machine)
  *   ?bridge=mock                  a stand-in for the owner's Hermes; ?test=1 exposes window.__room/__ripple
  */
-installAndroidBridgeListeners();
 const q = new URLSearchParams(location.search);
 const o = optionsFromUrl();
 const rootEl = document.getElementById("root")!;
