@@ -8,14 +8,14 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.RemoteViews
 
-/** Home-screen widget: two tap targets that deep-link into MainActivity (`ripple://room`, `ripple://desk/hq`). */
+/** Home-screen widget: two tap targets that deep-link into MainActivity (`ripple://room`, `ripple://desk/taku`). */
 class RippleWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         for (id in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.widget_ripple)
             views.setOnClickPendingIntent(R.id.widget_room, link(context, 1, "ripple://room"))
-            views.setOnClickPendingIntent(R.id.widget_desk, link(context, 2, "ripple://desk/hq"))
+            views.setOnClickPendingIntent(R.id.widget_desk, link(context, 2, "ripple://desk/taku"))
             appWidgetManager.updateAppWidget(id, views)
         }
     }

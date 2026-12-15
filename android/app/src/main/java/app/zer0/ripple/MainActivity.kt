@@ -74,9 +74,11 @@ class MainActivity : AppCompatActivity(), BridgeHost {
         setContentView(root)
         attachWebView()
 
-        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            // Keep top/bottom system bars, camera cutout, and IME clear of the web canvas on Android 15+ edge-to-edge.
+            v.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
             val d = resources.displayMetrics.density
             insetsScript = RippleRouter.insetsScript(bars.top / d, bars.bottom / d, bars.left / d, bars.right / d, ime.bottom / d)
             pushInsets()
