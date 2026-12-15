@@ -23,3 +23,10 @@ infra/gcp/terraform/*.tfstate
 infra/gcp/terraform/*.tfstate.*
 infra/gcp/terraform/*.tfplan
 infra/studio/*.plist
+
+# Android shell: web bundle is copied in by CI, Gradle output stays out of git
+android/app/src/main/assets/www/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties

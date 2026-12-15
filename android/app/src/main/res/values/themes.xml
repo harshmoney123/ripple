@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Ripple" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">@color/ripple_bg</item>
+        <item name="android:statusBarColor">@color/transparent</item>
+        <item name="android:navigationBarColor">@color/transparent</item>
+        <item name="colorPrimary">@color/ripple_accent</item>
+    </style>
+</resources>

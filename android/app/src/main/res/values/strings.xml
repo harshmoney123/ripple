@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ripple</string>
+    <string name="widget_description">Open the Ripple room or the Taku spatial desk</string>
+    <string name="widget_title">Ripple × Taku</string>
+    <string name="widget_room">Room</string>
+    <string name="widget_desk">Desk</string>
+    <string name="settings_title">Ripple server</string>
+    <string name="settings_hint">https://ripple.example.com (blank = offline bundle)</string>
+    <string name="settings_save">Save</string>
+    <string name="settings_reset">Use offline bundle</string>
+    <string name="settings_cancel">Cancel</string>
+    <string name="settings_invalid">That server URL is not allowed</string>
+    <string name="connect_title">Switch Ripple server?</string>
+    <string name="connect_confirm">Switch</string>
+    <string name="link_invalid">Unsupported Ripple link</string>
+    <string name="share_title">Share Ripple room</string>
+    <string name="renderer_restarted">Ripple view restarted</string>
+</resources>

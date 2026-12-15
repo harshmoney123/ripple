@@ -1,0 +1,64 @@
+name: Android APK
+'on':
+  push:
+    paths: ['android/**', 'canvas/**', 'sync/**', '.github/workflows/android-apk.yml']
+  pull_request:
+    paths: ['android/**', 'canvas/**', 'sync/**', '.github/workflows/android-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    name: unit tests + debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      # canvas depends on the private kvnloo/canvas-wm (github: ssh URL); read-only deploy key.
+      - uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.CANVAS_WM_DEPLOY_KEY }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '26'
+      - uses: oven-sh/setup-bun@v2
+      # the canvas vite alias reaches ../src/review and ../web
+      - run: bun install --frozen-lockfile
+      - run: npm ci
+        working-directory: sync
+      - run: npm ci
+        working-directory: canvas
+      - run: npm run build
+        working-directory: canvas
+      - name: Bundle the web build into the app
+        run: |
+          rm -rf android/app/src/main/assets/www
+          mkdir -p android/app/src/main/assets/www
+          cp -R canvas/dist/. android/app/src/main/assets/www/
+          test -f android/app/src/main/assets/www/index.html
+          find android/app/src/main/assets/www -name '*.wasm' > wasm.txt
+          test -s wasm.txt
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.11.1
+      - name: Unit tests and debug APK
+        run: gradle --no-daemon testDebugUnitTest assembleDebug
+        working-directory: android
+      - name: Verify the APK
+        run: |
+          apk=$(ls android/app/build/outputs/apk/debug/*.apk | sed -n 1p)
+          ls -l "$apk"
+          unzip -l "$apk" > apk-list.txt
+          grep -c 'assets/www/index.html' apk-list.txt
+          grep -c '\.wasm' apk-list.txt
+          "$ANDROID_HOME"/build-tools/*/aapt2 dump badging "$apk" > badging.txt
+          grep -c "package: name='app.zer0.ripple'" badging.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ripple-android-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
