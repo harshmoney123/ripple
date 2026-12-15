@@ -30,7 +30,12 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.webkit.ScriptHandler
 import androidx.webkit.WebViewAssetLoader
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
+import java.util.UUID
+import org.json.JSONObject
 
 class MainActivity : AppCompatActivity(), BridgeHost {
 
@@ -44,6 +49,8 @@ class MainActivity : AppCompatActivity(), BridgeHost {
     private var pendingShare: RippleRouter.SharedContent? = null
     private var pendingPermission: PermissionRequest? = null
     private var insetsScript = ""
+    private val sessionNonce: String = UUID.randomUUID().toString()
+    private var bridgeScriptHandler: ScriptHandler? = null
 
     /** Origin of the top-level page; written on the UI thread, read by the bridge's background thread. */
     @Volatile private var currentOrigin: String? = null
@@ -112,10 +119,44 @@ class MainActivity : AppCompatActivity(), BridgeHost {
             settings.setSupportMultipleWindows(false)
             webViewClient = RippleClient()
             webChromeClient = RippleChrome()
-            addJavascriptInterface(TakuBridge(this@MainActivity, this@MainActivity), "__rippleAndroid")
+            addJavascriptInterface(TakuBridge(this@MainActivity, this@MainActivity), "__rippleNative")
         }
+        installBridgeWrapper()
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
         root.addView(webView)
+    }
+
+    /** Exposes a frozen top-frame-only `window.__rippleAndroid` wrapper closed over [sessionNonce] on trusted origins. */
+    private fun installBridgeWrapper() {
+        bridgeScriptHandler?.remove()
+        bridgeScriptHandler = null
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
+        val origins = buildSet {
+            add(RippleRouter.ASSET_ORIGIN)
+            serverOrigin()?.let { add(it) }
+        }
+        bridgeScriptHandler = WebViewCompat.addDocumentStartJavaScript(webView, bridgeBootstrapScript(), origins)
+    }
+
+    private fun bridgeBootstrapScript(): String {
+        val quoted = JSONObject.quote(sessionNonce)
+        return "(function(n){" +
+            "if(window!==window.top)return;" +
+            "var r=window.__rippleNative;" +
+            "if(!r||window.__rippleAndroid)return;" +
+            "var a=Object.freeze({" +
+            "isTakuAvailable:function(){return r.isTakuAvailable(n);}," +
+            "callFeed:function(m,p){return r.callFeed(n,m,p);}," +
+            "callWorkspace:function(m,p){return r.callWorkspace(n,m,p);}," +
+            "shareRoomLink:function(u,t){return r.shareRoomLink(n,u,t);}," +
+            "setServerUrl:function(u){return r.setServerUrl(n,u);}," +
+            "getServerUrl:function(){return r.getServerUrl(n);}," +
+            "openMode:function(m){return r.openMode(n,m);}," +
+            "openSettings:function(){return r.openSettings(n);}," +
+            "getHostInfo:function(){return r.getHostInfo(n);}" +
+            "});" +
+            "Object.defineProperty(window,'__rippleAndroid',{value:a,configurable:false,writable:false});" +
+            "})($quoted);"
     }
 
     private inner class RippleClient : WebViewClient() {
@@ -131,6 +172,9 @@ class MainActivity : AppCompatActivity(), BridgeHost {
         override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
             pageLoaded = false
             currentOrigin = RippleRouter.originOf(url)
+            if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) && isTrustedCaller()) {
+                webView.evaluateJavascript(bridgeBootstrapScript(), null)
+            }
         }
 
         override fun onPageFinished(view: WebView?, url: String?) {
@@ -309,11 +353,14 @@ class MainActivity : AppCompatActivity(), BridgeHost {
 
     override fun isTrustedCaller(): Boolean = RippleRouter.isTrustedOrigin(currentOrigin, serverOrigin())
 
+    override fun bridgeNonce(): String = sessionNonce
+
     override fun serverUrl(): String = prefs.getString(KEY_SERVER, "").orEmpty()
 
     override fun applyServerUrl(origin: String) {
         runOnUiThread {
             prefs.edit().putString(KEY_SERVER, origin).apply()
+            installBridgeWrapper()
             loadRoute()
         }
     }

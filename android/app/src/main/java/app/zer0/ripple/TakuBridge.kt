@@ -14,6 +14,8 @@ import org.json.JSONObject
 interface BridgeHost {
     /** True only while the top-level page is the bundled origin or the configured server. */
     fun isTrustedCaller(): Boolean
+    /** Per-session random token bound into the top-frame document-start wrapper; blocks sandboxed iframes. */
+    fun bridgeNonce(): String
     fun serverUrl(): String
     fun applyServerUrl(origin: String)
     fun openMode(mode: RippleRouter.Mode)
@@ -22,34 +24,35 @@ interface BridgeHost {
 }
 
 /**
- * Exposed to the page as `window.__rippleAndroid`. JavascriptInterface methods run on a WebView background
- * thread; every call returns a JSON string and never throws into the page.
+ * Bound internally as `window.__rippleNative` and wrapped into a frozen top-frame-only `window.__rippleAndroid`
+ * closure via `WebViewCompat.addDocumentStartJavaScript`. Every call verifies the per-session nonce and returns
+ * a JSON string without throwing into the page.
  */
 class TakuBridge(private val context: Context, private val host: BridgeHost) {
 
     @JavascriptInterface
-    fun isTakuAvailable(): String = guarded {
+    fun isTakuAvailable(nonce: String?): String = guarded(nonce) {
         val feed = providerPresent(TakuGuard.FEED_AUTHORITY)
         val open = providerPresent(TakuGuard.WORKSPACE_AUTHORITY)
         JSONObject().put("available", feed || open).put("homeFeed", feed).put("openAccess", open).toString()
     }
 
     @JavascriptInterface
-    fun callFeed(method: String?, payloadJson: String?): String = guarded {
+    fun callFeed(nonce: String?, method: String?, payloadJson: String?): String = guarded(nonce) {
         val v = TakuGuard.checkFeed(method, payloadJson)
         if (!v.ok) TakuGuard.errorJson(v.error ?: "rejected")
         else call(TakuGuard.FEED_AUTHORITY, method!!, payloadJson)
     }
 
     @JavascriptInterface
-    fun callWorkspace(method: String?, payloadJson: String?): String = guarded {
+    fun callWorkspace(nonce: String?, method: String?, payloadJson: String?): String = guarded(nonce) {
         val v = TakuGuard.checkWorkspace(method, payloadJson)
         if (!v.ok) TakuGuard.errorJson(v.error ?: "rejected")
         else call(TakuGuard.WORKSPACE_AUTHORITY, method!!, payloadJson)
     }
 
     @JavascriptInterface
-    fun shareRoomLink(url: String?, title: String?): String = guarded {
+    fun shareRoomLink(nonce: String?, url: String?, title: String?): String = guarded(nonce) {
         val safe = RippleRouter.validateShareUrl(url) ?: return@guarded TakuGuard.errorJson("invalid_url")
         val label = title?.take(200)?.takeIf { it.isNotBlank() } ?: context.getString(R.string.share_title)
         val send = Intent(Intent.ACTION_SEND).apply {
@@ -62,7 +65,7 @@ class TakuBridge(private val context: Context, private val host: BridgeHost) {
     }
 
     @JavascriptInterface
-    fun setServerUrl(url: String?): String = guarded {
+    fun setServerUrl(nonce: String?, url: String?): String = guarded(nonce) {
         val trimmed = url?.trim().orEmpty()
         if (trimmed.isEmpty()) {
             host.applyServerUrl("")
@@ -74,23 +77,24 @@ class TakuBridge(private val context: Context, private val host: BridgeHost) {
     }
 
     @JavascriptInterface
-    fun getServerUrl(): String = if (host.isTrustedCaller()) host.serverUrl() else ""
+    fun getServerUrl(nonce: String?): String =
+        if (nonce == host.bridgeNonce() && host.isTrustedCaller()) host.serverUrl() else ""
 
     @JavascriptInterface
-    fun openMode(mode: String?): String = guarded {
+    fun openMode(nonce: String?, mode: String?): String = guarded(nonce) {
         val m = RippleRouter.Mode.parse(mode) ?: return@guarded TakuGuard.errorJson("unknown_mode")
         host.openMode(m)
         TakuGuard.okJson(JSONObject().put("mode", m.key))
     }
 
     @JavascriptInterface
-    fun openSettings(): String = guarded {
+    fun openSettings(nonce: String?): String = guarded(nonce) {
         host.openSettings()
         TakuGuard.okJson(null)
     }
 
     @JavascriptInterface
-    fun getHostInfo(): String = guarded {
+    fun getHostInfo(nonce: String?): String = guarded(nonce) {
         JSONObject()
             .put("platform", "android")
             .put("appId", BuildConfig.APPLICATION_ID)
@@ -101,7 +105,8 @@ class TakuBridge(private val context: Context, private val host: BridgeHost) {
             .toString()
     }
 
-    private inline fun guarded(block: () -> String): String {
+    private inline fun guarded(nonce: String?, block: () -> String): String {
+        if (nonce != host.bridgeNonce()) return TakuGuard.errorJson("untrusted_frame")
         if (!host.isTrustedCaller()) return TakuGuard.errorJson("untrusted_origin")
         return try {
             block()

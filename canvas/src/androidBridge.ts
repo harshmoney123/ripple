@@ -7,14 +7,15 @@
  */
 
 export interface AndroidBridge {
-  isTakuAvailable(): boolean;
+  /** Native TakuBridge returns JSON `{"available":bool,"homeFeed":bool,"openAccess":bool}`; booleans accepted in mocks. */
+  isTakuAvailable(): string | boolean;
   callFeed(method: string, payloadJson: string): string;
   callWorkspace(method: string, payloadJson: string): string;
-  shareRoomLink(url: string, title: string): void;
-  setServerUrl?(url: string): boolean;
+  shareRoomLink(url: string, title: string): string | void;
+  setServerUrl?(url: string): string | boolean;
   getServerUrl?(): string;
-  openMode?(mode: string, board: string): void;
-  openSettings?(): void;
+  openMode?(mode: string): string | void;
+  openSettings?(): string | void;
   getHostInfo?(): string;
 }
 
@@ -59,7 +60,13 @@ export const isAndroidApp = (): boolean => getAndroidBridge() !== null;
 
 export function isTakuHost(): boolean {
   try {
-    return getAndroidBridge()?.isTakuAvailable() === true;
+    const raw = getAndroidBridge()?.isTakuAvailable();
+    if (typeof raw === "boolean") return raw;
+    if (typeof raw === "string") {
+      const parsed = JSON.parse(raw) as { available?: unknown };
+      return parsed?.available === true;
+    }
+    return false;
   } catch {
     return false;
   }
@@ -106,7 +113,8 @@ export function shareRoomLink(url: string, title = "Ripple room"): boolean {
   const b = getAndroidBridge();
   if (!b) return false;
   try {
-    b.shareRoomLink(url, title);
+    const raw = b.shareRoomLink(url, title);
+    if (typeof raw === "string") return parse(raw).ok;
     return true;
   } catch {
     return false;

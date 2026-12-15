@@ -55,7 +55,8 @@ jobs:
           unzip -l "$apk" > apk-list.txt
           grep -c 'assets/www/index.html' apk-list.txt
           grep -c '\.wasm' apk-list.txt
-          "$ANDROID_HOME"/build-tools/*/aapt2 dump badging "$apk" > badging.txt
+          aapt2=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)
+          "$aapt2" dump badging "$apk" > badging.txt
           grep -c "package: name='app.zer0.ripple'" badging.txt
       - uses: actions/upload-artifact@v4
         with:

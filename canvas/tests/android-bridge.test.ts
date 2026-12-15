@@ -17,10 +17,10 @@ type W = EventTarget & Record<string, unknown>;
 const g = globalThis as unknown as { window?: W };
 
 const bridge = (over: Partial<AndroidBridge> = {}): AndroidBridge => ({
-  isTakuAvailable: () => true,
+  isTakuAvailable: () => JSON.stringify({ available: true, homeFeed: true, openAccess: true }),
   callFeed: vi.fn(() => JSON.stringify({ ok: true, result: { published: true } })),
   callWorkspace: vi.fn(() => JSON.stringify({ ok: true, result: [1] })),
-  shareRoomLink: vi.fn(),
+  shareRoomLink: vi.fn(() => JSON.stringify({ ok: true, result: { url: "https://r/#s" } })),
   ...over,
 });
 
@@ -49,9 +49,15 @@ describe("browser fallback", () => {
 });
 
 describe("bridge calls", () => {
-  it("detects the app and taku", () => {
-    g.window!.__rippleAndroid = bridge({ isTakuAvailable: () => false });
+  it("detects the app and taku (JSON string and boolean)", () => {
+    g.window!.__rippleAndroid = bridge();
     expect(isAndroidApp()).toBe(true);
+    expect(isTakuHost()).toBe(true);
+    g.window!.__rippleAndroid = bridge({ isTakuAvailable: () => JSON.stringify({ available: false, homeFeed: false, openAccess: false }) });
+    expect(isTakuHost()).toBe(false);
+    g.window!.__rippleAndroid = bridge({ isTakuAvailable: () => false });
+    expect(isTakuHost()).toBe(false);
+    g.window!.__rippleAndroid = bridge({ isTakuAvailable: () => "not json" });
     expect(isTakuHost()).toBe(false);
     g.window!.__rippleAndroid = bridge({ isTakuAvailable: () => { throw new Error("x"); } });
     expect(isTakuHost()).toBe(false);
@@ -81,11 +87,13 @@ describe("bridge calls", () => {
     expect(takuCallWorkspace("workspaces/list")).toEqual({ ok: false, error: "bridge_error" });
   });
 
-  it("shares a room link", () => {
+  it("shares a room link and respects native rejection", () => {
     const b = bridge();
     g.window!.__rippleAndroid = b;
     expect(shareRoomLink("https://r/#s", "Room")).toBe(true);
     expect(b.shareRoomLink).toHaveBeenCalledWith("https://r/#s", "Room");
+    g.window!.__rippleAndroid = bridge({ shareRoomLink: () => JSON.stringify({ ok: false, error: "invalid_url" }) });
+    expect(shareRoomLink("javascript:alert(1)")).toBe(false);
   });
 });
 
