@@ -40,7 +40,7 @@ describe("dependency licences (ripple is MIT)", () => {
   });
   it("direct dependencies are the decided stack", () => {
     const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-    expect(Object.keys(pkg.dependencies).sort()).toEqual(["@kvnloo/canvas-wm", "@kvnloo/ripple-sync", "@xyflow/react", "atlas-engine", "loro-crdt", "perfect-freehand", "react", "react-dom", "three"]);
+    expect(Object.keys(pkg.dependencies).sort()).toEqual(["@kvnloo/canvas-wm", "@kvnloo/ripple-sync", "@mediapipe/tasks-vision", "@xyflow/react", "atlas-engine", "loro-crdt", "perfect-freehand", "react", "react-dom", "three"]);
     expect(pkg.dependencies["@xyflow/react"]).toMatch(/^\^13\./);
     expect(pkg.dependencies["@kvnloo/ripple-sync"]).toBe("file:../sync");
     // sync (P2P transport, host authority) brings only Loro and Trystero

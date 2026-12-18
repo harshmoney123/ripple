@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { HAND_3D_EVENT, type Hand3DDetail } from "./cameraTracking/events";
 
 /**
  * A GLB in a window: three.js (MIT), loaded on first use so the desk bundle stays small. One WebGL context per
@@ -32,6 +33,20 @@ export function GlbView({ src, title, spin = 0.6 }: { src?: string; title: strin
       const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(3, 5, 4); scene.add(key);
       const controls = new OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
+      // Cam 3D (webcam hand tracking) orbits and dollies through a DOM event; the turntable waits while a hand holds the model.
+      let handUntil = 0;
+      const onHand = (e: Event) => {
+        const { yaw, pitch, dolly } = (e as CustomEvent<Hand3DDetail>).detail;
+        const offset = camera.position.clone().sub(controls.target);
+        const s = new THREE.Spherical().setFromVector3(offset);
+        s.theta += yaw;
+        s.phi = Math.min(Math.PI - 0.05, Math.max(0.05, s.phi + pitch));
+        s.radius /= dolly;
+        camera.position.copy(controls.target).add(offset.setFromSpherical(s));
+        controls.update();
+        handUntil = performance.now() + 1500;
+      };
+      el.addEventListener(HAND_3D_EVENT, onHand);
       const size = () => {
         const w = Math.max(1, el.clientWidth), h = Math.max(1, el.clientHeight);
         renderer.setSize(w, h, false);
@@ -60,13 +75,14 @@ export function GlbView({ src, title, spin = 0.6 }: { src?: string; title: strin
         if (dead || !visible) return; // off screen: no frames, no GPU
         raf = requestAnimationFrame(tick);
         const dt = clock.getDelta();
-        if (model && spin) model.rotation.y += dt * spin;
+        if (model && spin && performance.now() > handUntil) model.rotation.y += dt * spin;
         controls.update();
         renderer.render(scene, camera);
       }
       tick();
       cleanup = () => {
         cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); controls.dispose();
+        el.removeEventListener(HAND_3D_EVENT, onHand);
         scene.traverse((o) => { const m = o as InstanceType<typeof THREE.Mesh>; if (m.isMesh) { m.geometry.dispose(); [m.material].flat().forEach((x) => x.dispose()); } });
         renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove();
       };

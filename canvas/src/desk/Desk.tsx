@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   activeWorkspace, bind, keymap, LAYOUTS, onScreen, reduce, resolve, screenToWorld, TITLEBAR, worldToScreen, zoomAt,
   type Board, type Camera, type Command, type Placement, type Win,
@@ -19,7 +19,12 @@ import { TakuWidget } from "./takuWidget";
 import { Button, IconButton, Kbd, Menu, Segmented, Sheet, StatusPill } from "./ui/kit";
 import { useRoom } from "./multiplayer";
 import { InviteSheet, PresenceBar, RemoteCursors, RoomStrip, useFollow } from "./RoomUI";
+import { HAND_POINTER_ID } from "./cameraTracking/events";
+import type { DeskActions } from "./cameraTracking/domHost";
 import "./desk.css";
+
+/** Webcam hand tracking (experimental): its code, and MediaPipe, load only once "Cam 3D" is switched on. */
+const CameraOverlay = lazy(() => import("./cameraTracking/CameraOverlay"));
 
 /** A camera move longer than this many ms is a tween; panning and wheel zoom set the camera directly. */
 const TWEEN_MS = 800;
@@ -295,6 +300,7 @@ export function Desk({ initial, store, test, film = false }: { initial: Board; s
     const rel = (e: { clientX: number; clientY: number }) => { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
     const set = (c: Camera) => { tween.current = null; cam.current = c; boardRef.current = { ...boardRef.current, camera: c }; dirty.current = true; persist(); };
     const down = (e: PointerEvent) => {
+      if (e.pointerId === HAND_POINTER_ID) return; // synthetic hand click: nothing to capture or drag
       if ((e.target as HTMLElement).closest("[data-chrome]")) return;
       el.setPointerCapture(e.pointerId);
       el.classList.add("is-dragging"); // shields iframes so a pan that crosses one keeps its pointer
@@ -453,6 +459,17 @@ export function Desk({ initial, store, test, film = false }: { initial: Board; s
   // multiplayer room: presence, follow, ghost cards and transcripts (never on the private hq board)
   const { room, state: rs } = useRoom(board.id, { hq: hasHq || board.id === "hq" });
   const [invite, setInvite] = useState(false);
+  const [camOn, setCamOn] = useState(false);
+  // stable identity: the overlay restarts the webcam whenever this object changes
+  const camActions = useMemo<DeskActions>(() => {
+    const set = (c: Camera) => { tween.current = null; cam.current = c; boardRef.current = { ...boardRef.current, camera: c }; dirty.current = true; persist(); };
+    return {
+      pan: (dx, dy) => { const c = cam.current; set({ ...c, x: c.x - dx / c.zoom, y: c.y - dy / c.zoom }); },
+      zoom: (factor, clientX, clientY) => { const r = host.current!.getBoundingClientRect(); set(zoomAt(cam.current, factor, clientX - r.left, clientY - r.top)); },
+      focus: (id) => dispatch({ t: "focus", to: { id } }),
+      presence: (at) => room.cursor(at),
+    };
+  }, [dispatch, persist, room]);
   useEffect(() => { room.where({ focusedNodeId: ws.focus ?? null }); }, [room, ws.focus]);
   const followWin = useCallback((w: { focusedNodeId?: string | null }) => {
     const id = w.focusedNodeId;
@@ -565,6 +582,9 @@ export function Desk({ initial, store, test, film = false }: { initial: Board; s
               <Button title="Alt+F" onClick={() => dispatch({ t: "view", to: "window" })}>{hasTaku ? "Fit" : "Fit window"}</Button>
             </>
           )}
+          {!phone && (
+            <Button data-testid="toggle-cam3d" on={camOn} aria-pressed={camOn} title="Hand tracking with your webcam (experimental)" onClick={() => setCamOn((v) => !v)}>Cam 3D</Button>
+          )}
           <StatusPill state={saveState} testid="save" />
           {!phone && (
             <Menu label="Look" align="end" width={hasTaku ? 116 : 136} head="Look" trigger={themeName} items={THEMES.map((t) => ({ id: t.id, label: t.name, hint: t.id.toUpperCase(), active: t.id === theme }))} onPick={(t) => setTheme(t as Theme)} />
@@ -576,6 +596,7 @@ export function Desk({ initial, store, test, film = false }: { initial: Board; s
               ...(boardList.length > 1 ? boardList.filter((b) => b.id !== board.id).slice(0, 6).map((b) => ({ id: `bd:${b.id}`, label: `Board · ${b.name}`, hint: b.id })) : []),
               { id: "fit", label: "Fit this window" }, { id: "overview", label: "See everything" }, { id: "layout", label: "Next layout", hint: ws.layout },
               ...(hasTaku ? [{ id: "widget", label: "Home Widget Mode" }] : []),
+              { id: "cam", label: camOn ? "Turn Cam 3D off" : "Cam 3D", hint: "webcam" },
               { id: "look", label: `Look · ${themeName}`, hint: "A B C T" }, { id: "help", label: "Help" },
             ]} onPick={(id) => {
               if (id.startsWith("ws")) gotoWs(Number(id.slice(2)));
@@ -584,6 +605,7 @@ export function Desk({ initial, store, test, film = false }: { initial: Board; s
               else if (id === "overview") dispatch({ t: "view", to: "overview" });
               else if (id === "layout") dispatch({ t: "layout", to: "next" });
               else if (id === "widget") setWidget(true);
+              else if (id === "cam") setCamOn((v) => !v);
               else if (id === "look") setTheme(THEMES[(THEMES.findIndex((t) => t.id === theme) + 1) % THEMES.length]!.id);
               else setHelp(true);
             }} />
@@ -613,6 +635,11 @@ export function Desk({ initial, store, test, film = false }: { initial: Board; s
         )}
       </div>
       {rs.enabled && <RemoteCursors room={room} state={rs} />}
+      {camOn && (
+        <Suspense fallback={null}>
+          <CameraOverlay desk={camActions} onClose={() => setCamOn(false)} />
+        </Suspense>
+      )}
       <div data-chrome><InviteSheet room={room} open={invite} onClose={() => setInvite(false)} /></div>
 
       <Sheet open={help} onClose={() => setHelp(false)} title="Move around the desk">

@@ -23,6 +23,7 @@
   "dependencies": {
     "@kvnloo/canvas-wm": "github:kvnloo/canvas-wm#667bb5506c764d702377264f184d2637d3198546",
     "@kvnloo/ripple-sync": "file:../sync",
+    "@mediapipe/tasks-vision": "0.10.35",
     "@xyflow/react": "^13.0.3",
     "atlas-engine": "github:kvnloo/radial-atlas#3e9ba239bfdef716ce18d69b102ce276102ee29b",
     "loro-crdt": "^1.20.0",
