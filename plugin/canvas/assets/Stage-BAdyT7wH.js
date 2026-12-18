@@ -1,6 +1,6 @@
 import { r as __toESM } from "./rolldown-runtime-nwr4M8im.js";
 import { f as require_jsx_runtime, h as require_react, m as require_react_dom } from "./auth-CS1Z3fw7.js";
-import { g as prRef, h as connectStageVoice } from "./boot-DTlA2FNq.js";
+import { _ as connectStageVoice, v as prRef } from "./boot-BlZ0XpSv.js";
 // src/desk/attention/bus.ts
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 var import_react_dom = require_react_dom();

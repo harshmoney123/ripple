@@ -162,6 +162,13 @@ export function declareEvent(seq: Sequencer, captureId: string, text: string): E
   });
 }
 
+export function riftIntent(seq: Sequencer, action: string, target: string): Envelope {
+  return seq.make("card_intent", "rift", {
+    doc: "rift.html", app: "rift", kind: "window", eui_action: action,
+    ids: [target], label: action, authority: "none",
+  });
+}
+
 export function gateEvent(seq: Sequencer, cardId: string, pick: string): Envelope {
   return seq.make("decision_pick", cardId, { card_id: cardId, pick });
 }

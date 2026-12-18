@@ -1,7 +1,8 @@
 const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/GLTFLoader-CadX6W0S.js","assets/three.module-bvNbXiRX.js","assets/OrbitControls-syj0c4fX.js"])))=>i.map(i=>d[i]);
 import { r as __toESM } from "./rolldown-runtime-nwr4M8im.js";
 import { f as require_jsx_runtime, h as require_react } from "./auth-CS1Z3fw7.js";
-import { t as __vitePreload } from "./index-C8mYxj1Q.js";
+import { t as HAND_3D_EVENT } from "./boot-BlZ0XpSv.js";
+import { t as __vitePreload } from "./index-Dt98jng6.js";
 // src/desk/glb.tsx
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 var import_jsx_runtime = require_jsx_runtime();
@@ -48,6 +49,19 @@ function GlbView({ src, title, spin = .6 }) {
 			scene.add(key);
 			const controls = new OrbitControls(camera, renderer.domElement);
 			controls.enableDamping = true;
+			let handUntil = 0;
+			const onHand = (e) => {
+				const { yaw, pitch, dolly } = e.detail;
+				const offset = camera.position.clone().sub(controls.target);
+				const s = new THREE.Spherical().setFromVector3(offset);
+				s.theta += yaw;
+				s.phi = Math.min(Math.PI - .05, Math.max(.05, s.phi + pitch));
+				s.radius /= dolly;
+				camera.position.copy(controls.target).add(offset.setFromSpherical(s));
+				controls.update();
+				handUntil = performance.now() + 1500;
+			};
+			el.addEventListener(HAND_3D_EVENT, onHand);
 			const size = () => {
 				const w = Math.max(1, el.clientWidth), h = Math.max(1, el.clientHeight);
 				renderer.setSize(w, h, false);
@@ -92,7 +106,7 @@ function GlbView({ src, title, spin = .6 }) {
 				if (dead || !visible) return;
 				raf = requestAnimationFrame(tick);
 				const dt = clock.getDelta();
-				if (model && spin) model.rotation.y += dt * spin;
+				if (model && spin && performance.now() > handUntil) model.rotation.y += dt * spin;
 				controls.update();
 				renderer.render(scene, camera);
 			}
@@ -102,6 +116,7 @@ function GlbView({ src, title, spin = .6 }) {
 				ro.disconnect();
 				io.disconnect();
 				controls.dispose();
+				el.removeEventListener(HAND_3D_EVENT, onHand);
 				scene.traverse((o) => {
 					const m = o;
 					if (m.isMesh) {

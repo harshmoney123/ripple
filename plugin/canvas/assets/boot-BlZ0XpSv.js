@@ -1,7 +1,7 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-CM7M5Lop.js","assets/rolldown-runtime-nwr4M8im.js","assets/auth-CS1Z3fw7.js","assets/index-C8mYxj1Q.js","assets/modulepreload-polyfill-DIeKMq_K.js","assets/index-BR4qiAL9.css","assets/BoardApp-DNVzwjKG.js","assets/adapter-Dp7LpBPQ.js","assets/adapter-ylhOHsOp.css","assets/BoardApp-6h-f0wHT.css","assets/Stage-pgOgeiaL.js","assets/Stage-h5ONc-xc.css"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-Bj3R6tUp.js","assets/rolldown-runtime-nwr4M8im.js","assets/auth-CS1Z3fw7.js","assets/index-Dt98jng6.js","assets/modulepreload-polyfill-DIeKMq_K.js","assets/index-BR4qiAL9.css","assets/Rift-CH1cD_3_.js","assets/jarvis-DrtkHHXa.js","assets/CameraOverlay-DtFrG8_O.js","assets/CameraOverlay-DSabYR6U.css","assets/BoardApp-CnhDu-Hi.js","assets/adapter-Dp7LpBPQ.js","assets/adapter-ylhOHsOp.css","assets/BoardApp-6h-f0wHT.css","assets/Stage-BAdyT7wH.js","assets/Stage-h5ONc-xc.css"])))=>i.map(i=>d[i]);
 import { r as __toESM } from "./rolldown-runtime-nwr4M8im.js";
 import { a as stored, f as require_jsx_runtime, h as require_react, o as withT, p as require_client, r as initToken, t as currentToken } from "./auth-CS1Z3fw7.js";
-import { a as Sequencer, c as AppCardNode, l as CARD_CSP, n as servedByReview, o as parseEnvelope, s as strokePath, t as __vitePreload } from "./index-C8mYxj1Q.js";
+import { c as strokePath, l as AppCardNode, n as servedByReview, o as Sequencer, s as parseEnvelope, t as __vitePreload, u as CARD_CSP } from "./index-Dt98jng6.js";
 // src/desk/voiceBridge.ts
 var import_client = require_client();
 var import_jsx_runtime = require_jsx_runtime();
@@ -21621,7 +21621,7 @@ function AppWindow({ app, title }) {
 	});
 }
 // src/desk/windows.tsx
-var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-CM7M5Lop.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3,4,5])));
+var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-Bj3R6tUp.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3,4,5])));
 /**
 * What a window shows, by kind. `dzi` draws nothing here: its pixels come from the desk's one tile canvas,
 * which sits under the window chrome. Everything heavy is lazy or attribute-driven: `<video>` is played and
@@ -22355,7 +22355,15 @@ function TakuWidget({ onExpand }) {
 		})
 	});
 }
+// src/desk/cameraTracking/events.ts
+/** The DOM event a 3D (GLB) window listens for. Kept apart so the window does not import the tracking engine. */
+var HAND_3D_EVENT = "ripple:hand-3d";
+/** `pointerId` of the pointer events a hand pinch-click synthesizes; the desk's own drag handler skips them. */
+var HAND_POINTER_ID = 0x68616e64;
 // src/desk/Desk.tsx
+var Rift = (0, import_react.lazy)(() => __vitePreload(() => import("./Rift-CH1cD_3_.js"), __vite__mapDeps([6,1,2,3,4,5,7])));
+/** Webcam hand tracking (experimental): its code, and MediaPipe, load only once "Cam 3D" is switched on. */
+var CameraOverlay = (0, import_react.lazy)(() => __vitePreload(() => import("./CameraOverlay-DtFrG8_O.js"), __vite__mapDeps([8,1,2,3,4,5,7,9])));
 /** A camera move longer than this many ms is a tween; panning and wheel zoom set the camera directly. */
 var TWEEN_MS = 800;
 var ease = (t) => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
@@ -22741,6 +22749,7 @@ function Desk({ initial, store, test, film = false }) {
 			persist();
 		};
 		const down = (e) => {
+			if (e.pointerId === 0x68616e64) return;
 			if (e.target.closest("[data-chrome]")) return;
 			el.setPointerCapture(e.pointerId);
 			el.classList.add("is-dragging");
@@ -22991,6 +23000,43 @@ function Desk({ initial, store, test, film = false }) {
 	const focusWin = ws.focus ? board.windows[ws.focus] : Object.values(board.windows).find((w) => ws.order.includes(w.id));
 	const { room, state: rs } = useRoom(board.id, { hq: hasHq || board.id === "hq" });
 	const [invite, setInvite] = (0, import_react.useState)(false);
+	const [jarvis, connect] = (0, import_react.useState)("");
+	const [camOn, setCamOn] = (0, import_react.useState)(false);
+	const camActions = (0, import_react.useMemo)(() => {
+		const set = (c) => {
+			tween.current = null;
+			cam.current = c;
+			boardRef.current = {
+				...boardRef.current,
+				camera: c
+			};
+			dirty.current = true;
+			persist();
+		};
+		return {
+			pan: (dx, dy) => {
+				const c = cam.current;
+				set({
+					...c,
+					x: c.x - dx / c.zoom,
+					y: c.y - dy / c.zoom
+				});
+			},
+			zoom: (factor, clientX, clientY) => {
+				const r = host.current.getBoundingClientRect();
+				set(zoomAt(cam.current, factor, clientX - r.left, clientY - r.top));
+			},
+			focus: (id) => dispatch({
+				t: "focus",
+				to: { id }
+			}),
+			presence: (at) => room.cursor(at)
+		};
+	}, [
+		dispatch,
+		persist,
+		room
+	]);
 	(0, import_react.useEffect)(() => {
 		room.where({ focusedNodeId: ws.focus ?? null });
 	}, [room, ws.focus]);
@@ -23240,6 +23286,21 @@ function Desk({ initial, store, test, film = false }) {
 											children: hasTaku ? "Fit" : "Fit window"
 										})
 									] }),
+									!phone && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+										"data-testid": "toggle-cam3d",
+										on: camOn,
+										"aria-pressed": camOn,
+										title: "Hand tracking with your webcam (experimental)",
+										onClick: () => setCamOn((v) => !v),
+										children: "Cam 3D"
+									}),
+									!phone && location.hostname === "127.0.0.1" && !jarvis && window.top === window && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+										onClick: () => {
+											const key = prompt("Local Jarvis token");
+											if (key && /^[a-f0-9]{64}$/.test(key)) connect(key);
+										},
+										children: "Rift"
+									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusPill, {
 										state: saveState,
 										testid: "save"
@@ -23299,6 +23360,11 @@ function Desk({ initial, store, test, film = false }) {
 												label: "Home Widget Mode"
 											}] : [],
 											{
+												id: "cam",
+												label: camOn ? "Turn Cam 3D off" : "Cam 3D",
+												hint: "webcam"
+											},
+											{
 												id: "look",
 												label: `Look · ${themeName}`,
 												hint: "A B C T"
@@ -23324,6 +23390,7 @@ function Desk({ initial, store, test, film = false }) {
 												to: "next"
 											});
 											else if (id === "widget") setWidget(true);
+											else if (id === "cam") setCamOn((v) => !v);
 											else if (id === "look") setTheme(THEMES[(THEMES.findIndex((t) => t.id === theme) + 1) % THEMES.length].id);
 											else setHelp(true);
 										}
@@ -23393,6 +23460,27 @@ function Desk({ initial, store, test, film = false }) {
 					rs.enabled && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RemoteCursors, {
 						room,
 						state: rs
+					}),
+					jarvis && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_react.Suspense, {
+						fallback: null,
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Rift, {
+							world: world.current,
+							left: ws.frame.x,
+							top: Math.max(...board.workspaces.map((w) => w.frame.y + w.frame.h)) + 48,
+							token: jarvis,
+							disconnect: () => {
+								setCamOn(false);
+								connect("");
+							}
+						})
+					}),
+					camOn && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_react.Suspense, {
+						fallback: null,
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CameraOverlay, {
+							token: jarvis,
+							desk: camActions,
+							onClose: () => setCamOn(false)
+						})
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						"data-chrome": true,
@@ -23783,9 +23871,9 @@ async function mountDesk(root) {
 	const want = q.get("board");
 	if (want && (want === "physics" || await isDataBoard(want))) {
 		const { BoardApp } = await __vitePreload(async () => {
-			const { BoardApp } = await import("./BoardApp-DNVzwjKG.js");
+			const { BoardApp } = await import("./BoardApp-CnhDu-Hi.js");
 			return { BoardApp };
-		}, __vite__mapDeps([6,1,2,3,4,5,7,8,9]));
+		}, __vite__mapDeps([10,1,2,3,4,5,11,12,13]));
 		(0, import_client.createRoot)(root).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BoardApp, {
 			boardId: want,
 			test: q.has("test")
@@ -23796,9 +23884,9 @@ async function mountDesk(root) {
 	const board = await openBoard(store, q.get("board") ?? "pretotypes");
 	if (isHqBoard(board) && q.get("view") !== "windows") {
 		const { AttentionStage } = await __vitePreload(async () => {
-			const { AttentionStage } = await import("./Stage-pgOgeiaL.js");
+			const { AttentionStage } = await import("./Stage-BAdyT7wH.js");
 			return { AttentionStage };
-		}, __vite__mapDeps([10,1,2,11]));
+		}, __vite__mapDeps([14,1,2,15]));
 		const theme = pickTheme(board.id);
 		(0, import_client.createRoot)(root).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttentionStage, {
 			boardId: board.id,
@@ -23830,4 +23918,4 @@ async function isDataBoard(id) {
 function isHqBoard(board) {
 	return Object.values(board.windows).some((w) => typeof w.props?.hqView === "string");
 }
-export { provOf as a, srcOf$1 as c, RemoteCursors as d, RoomStrip as f, prRef as g, connectStageVoice as h, numOf as i, InviteSheet as l, useRoom as m, mountDesk, evidenceOf as n, raw$1 as o, useFollow as p, fmtCell as r, sortRows as s, toBoard as t, PresenceBar as u };
+export { connectStageVoice as _, fmtCell as a, raw$1 as c, InviteSheet as d, PresenceBar as f, useRoom as g, useFollow as h, evidenceOf as i, sortRows as l, RoomStrip as m, mountDesk, HAND_POINTER_ID as n, numOf as o, RemoteCursors as p, toBoard as r, provOf as s, HAND_3D_EVENT as t, srcOf$1 as u, prRef as v };

@@ -23,6 +23,7 @@ import { HAND_POINTER_ID } from "./cameraTracking/events";
 import type { DeskActions } from "./cameraTracking/domHost";
 import "./desk.css";
 
+const Rift = lazy(() => import("./cameraTracking/Rift"));
 /** Webcam hand tracking (experimental): its code, and MediaPipe, load only once "Cam 3D" is switched on. */
 const CameraOverlay = lazy(() => import("./cameraTracking/CameraOverlay"));
 
@@ -459,6 +460,7 @@ export function Desk({ initial, store, test, film = false }: { initial: Board; s
   // multiplayer room: presence, follow, ghost cards and transcripts (never on the private hq board)
   const { room, state: rs } = useRoom(board.id, { hq: hasHq || board.id === "hq" });
   const [invite, setInvite] = useState(false);
+  const [jarvis, connect] = useState("");
   const [camOn, setCamOn] = useState(false);
   // stable identity: the overlay restarts the webcam whenever this object changes
   const camActions = useMemo<DeskActions>(() => {
@@ -585,6 +587,11 @@ export function Desk({ initial, store, test, film = false }: { initial: Board; s
           {!phone && (
             <Button data-testid="toggle-cam3d" on={camOn} aria-pressed={camOn} title="Hand tracking with your webcam (experimental)" onClick={() => setCamOn((v) => !v)}>Cam 3D</Button>
           )}
+          {!phone && location.hostname === '127.0.0.1' && !jarvis && window.top === window &&
+            <Button onClick={() => {
+              const key = prompt('Local Jarvis token');
+              if (key && /^[a-f0-9]{64}$/.test(key)) connect(key);
+            }}>Rift</Button>}
           <StatusPill state={saveState} testid="save" />
           {!phone && (
             <Menu label="Look" align="end" width={hasTaku ? 116 : 136} head="Look" trigger={themeName} items={THEMES.map((t) => ({ id: t.id, label: t.name, hint: t.id.toUpperCase(), active: t.id === theme }))} onPick={(t) => setTheme(t as Theme)} />
@@ -635,9 +642,11 @@ export function Desk({ initial, store, test, film = false }: { initial: Board; s
         )}
       </div>
       {rs.enabled && <RemoteCursors room={room} state={rs} />}
+      {jarvis && <Suspense fallback={null}><Rift world={world.current} left={ws.frame.x}
+        top={Math.max(...board.workspaces.map(w => w.frame.y + w.frame.h)) + 48} token={jarvis} disconnect={() => { setCamOn(false); connect(''); }} /></Suspense>}
       {camOn && (
         <Suspense fallback={null}>
-          <CameraOverlay desk={camActions} onClose={() => setCamOn(false)} />
+          <CameraOverlay token={jarvis} desk={camActions} onClose={() => setCamOn(false)} />
         </Suspense>
       )}
       <div data-chrome><InviteSheet room={room} open={invite} onClose={() => setInvite(false)} /></div>

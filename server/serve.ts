@@ -295,11 +295,17 @@ function guard(req: Request): Response | null {
   return null;
 }
 
+import { jarvis } from './jarvis';
+
 async function handle(req: Request): Promise<Response> {
   const url = new URL(req.url);
   const g = guard(req);
   if (g) return g;
   const path = url.pathname;
+  if (path.startsWith('/api/desk/jarvis/')) {
+    if (HOST !== '127.0.0.1' || PUBLIC_ORIGIN) return new Response(null, {status:404});
+    return jarvis(req, path.slice('/api/desk/jarvis/'.length), `${SCHEME}://${HOST}:${PORT}`);
+  }
   // Liveness for the proxy / Docker HEALTHCHECK / load balancer: no session data, no token.
   if (path === '/healthz' && (req.method === 'GET' || req.method === 'HEAD')) return json({ ok: true });
   const size = url.searchParams.get('mode');

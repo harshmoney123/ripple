@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/boot-DTlA2FNq.js","assets/rolldown-runtime-nwr4M8im.js","assets/auth-CS1Z3fw7.js","assets/boot-6a_g2d-8.css"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/boot-BlZ0XpSv.js","assets/rolldown-runtime-nwr4M8im.js","assets/auth-CS1Z3fw7.js","assets/boot-6a_g2d-8.css"])))=>i.map(i=>d[i]);
 import { r as __toESM$1, t as __commonJSMin } from "./rolldown-runtime-nwr4M8im.js";
 import "./modulepreload-polyfill-DIeKMq_K.js";
 import { a as stored, d as parseHostReply, f as require_jsx_runtime, h as require_react, m as require_react_dom, p as require_client, r as initToken } from "./auth-CS1Z3fw7.js";
@@ -36803,6 +36803,17 @@ function declareEvent(seq, captureId, text) {
 		rule: false
 	});
 }
+function riftIntent(seq, action, target) {
+	return seq.make("card_intent", "rift", {
+		doc: "rift.html",
+		app: "rift",
+		kind: "window",
+		eui_action: action,
+		ids: [target],
+		label: action,
+		authority: "none"
+	});
+}
 function gateEvent(seq, cardId, pick) {
 	return seq.make("decision_pick", cardId, {
 		card_id: cardId,
@@ -38115,7 +38126,7 @@ var withApps = async (boot, plugin = true) => {
 	boot.apps = await attachApps(boot, role, plugin);
 	return boot;
 };
-(q.get("mode") === "desk" || !q.has("mode") && q.has("board") ? __vitePreload(() => import("./boot-DTlA2FNq.js").then((m) => m.mountDesk(rootEl)), __vite__mapDeps([0,1,2,3])) : servedByReview() ? openServed({
+(q.get("mode") === "desk" || !q.has("mode") && q.has("board") ? __vitePreload(() => import("./boot-BlZ0XpSv.js").then((m) => m.mountDesk(rootEl)), __vite__mapDeps([0,1,2,3])) : servedByReview() ? openServed({
 	...o,
 	roomLink: void 0,
 	...hostedByHermes() ? {
@@ -38155,4 +38166,4 @@ var withApps = async (boot, plugin = true) => {
 	rootEl.setAttribute("role", "alert");
 	rootEl.textContent = `Ripple could not open the room: ${String(e?.message ?? e)}`;
 });
-export { Sequencer as a, AppCardNode as c, rippleSequencer as i, CARD_CSP as l, servedByReview as n, parseEnvelope as o, gateEvent as r, strokePath as s, __vitePreload as t };
+export { rippleSequencer as a, strokePath as c, riftIntent as i, AppCardNode as l, servedByReview as n, Sequencer as o, gateEvent as r, parseEnvelope as s, __vitePreload as t, CARD_CSP as u };

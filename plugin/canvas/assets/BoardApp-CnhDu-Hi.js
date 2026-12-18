@@ -1,8 +1,8 @@
 const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/gestures-vLfyYed8.js","assets/rolldown-runtime-nwr4M8im.js"])))=>i.map(i=>d[i]);
 import { r as __toESM } from "./rolldown-runtime-nwr4M8im.js";
 import { f as require_jsx_runtime, h as require_react, i as setToken, o as withT } from "./auth-CS1Z3fw7.js";
-import { i as rippleSequencer, r as gateEvent, t as __vitePreload } from "./index-C8mYxj1Q.js";
-import { a as provOf, c as srcOf, d as RemoteCursors, f as RoomStrip, h as connectStageVoice, i as numOf, l as InviteSheet, m as useRoom, n as evidenceOf, o as raw, p as useFollow, r as fmtCell, s as sortRows, t as toBoard, u as PresenceBar } from "./boot-DTlA2FNq.js";
+import { a as rippleSequencer, r as gateEvent, t as __vitePreload } from "./index-Dt98jng6.js";
+import { _ as connectStageVoice, a as fmtCell, c as raw, d as InviteSheet, f as PresenceBar, g as useRoom, h as useFollow, i as evidenceOf, l as sortRows, m as RoomStrip, o as numOf, p as RemoteCursors, r as toBoard, s as provOf, u as srcOf } from "./boot-BlZ0XpSv.js";
 import { a as visible, i as lensInput, o as visibleLinks, t as ALL } from "./adapter-Dp7LpBPQ.js";
 // src/desk/board/AtlasControls.tsx
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
