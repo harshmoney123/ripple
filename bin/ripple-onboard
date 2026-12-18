@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Put this machine's Hermes in a hosted Ripple desk in one step: install + enable the Ripple plugin,
+# allow the link's origin, set owner_only (asks once; --yes skips the question) and join the room.
+#
+#   bin/ripple-onboard '<desk link>'            # or: HERMES_ROOM_LINK='<desk link>' bin/ripple-onboard
+#
+# A desk link is `https://<host>/?mode=desk&board=<board>#t=<token>` (Desk → Invite → Share). Hermes uses the
+# token once to mint a scoped bot token for that board (ingest + state only) and proposes ghosts, never live
+# cards. The link is passed through the environment, so it never shows in the process list, and this script
+# never prints it. Extra arguments go to `hermes ripple join` (for example --yes).
+set -euo pipefail
+
+link="${HERMES_ROOM_LINK:-}"
+if [[ $# -gt 0 && "$1" != -* ]]; then link="$1"; shift; fi
+[[ -n "$link" ]] || { echo "usage: bin/ripple-onboard '<desk link>' [--yes]   (or set HERMES_ROOM_LINK)" >&2; exit 2; }
+command -v hermes >/dev/null || { echo "hermes not found on PATH: install Hermes first" >&2; exit 2; }
+
+if ! hermes plugins list 2>/dev/null | grep -qw ripple; then
+  hermes plugins install kvnloo/ripple#plugin --enable
+else
+  hermes plugins enable ripple >/dev/null
+fi
+HERMES_ROOM_LINK="$link" exec hermes ripple join - --setup "$@"

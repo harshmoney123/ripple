@@ -9,12 +9,19 @@ plus two routes for talking to Hermes (``canvas/src/ripple/hermes.ts``):
   GET  /app.html            the web app host (widgets, split, fullscreen) around that canvas; public
   GET  /manifest.json       {session_id}
   GET  /api/room            {secret, relay}: the room every pane joins (first POST wins)
+  POST /api/host/claim      {peerId} → {granted, hostPeerId, epoch, leaseUntil}: hold the room's host lease
+  POST /api/host/beat       {peerId, epoch} → the same: renew it; refused once another pane took over
+  GET  /api/snapshot        the host's latest Loro snapshot (204 when none); PUT (host only,
+                            ``?peerId=&epoch=``): replace it. A new host starts from it.
   GET  /api/events          stored Ripple envelopes;   POST: append (deduped by device/generation/sequence)
   POST /api/turn            {id, text}: the owner's typed or spoken turn → the active Hermes session
   GET  /api/agent?after=N   the agent's replies, ``{items: [{seq, text, turn}]}``
 
 ``/api/*`` needs ``Authorization: Bearer <token>`` (the page takes it from ``#t=``); writes also
 need ``x-ripple: 1``. The token is new per launch and lives in ``<state>/launch.json`` (0600).
+Any pane holding the token may host the room. The host lease (``host.json``, HOST_LEASE seconds,
+renewed by beats, fenced by ``epoch``) lets a later pane take over once the hosting pane is gone,
+starting from the snapshot the host kept uploading (``snapshot.bin``).
 State is files under ``$HERMES_HOME/ripple/`` so the agent's tools and hooks, which may run in
 another process, read and write the same room.
 """
@@ -40,6 +47,8 @@ from urllib.parse import parse_qs, urlparse
 
 HERE = Path(__file__).resolve().parent
 MAX_BODY = 1 << 20
+MAX_SNAPSHOT = 64 << 20
+HOST_LEASE = 15.0
 MAX_TEXT = 8000
 EVENT_KEYS = ("session_id", "source_device", "generation", "sequence", "event_type")
 
@@ -176,6 +185,54 @@ class Store:
                 return current
             self.write("room.json", {"secret": secret, "at": time.time()})
             return secret
+
+    # host lease ---------------------------------------------------------
+    def host(self) -> dict:
+        """``{hostPeerId, epoch, leaseUntil}``: who hosts the room, which term, until when (unix s)."""
+        return {"hostPeerId": None, "epoch": 0, "leaseUntil": 0.0, **self.read("host.json", {})}
+
+    def claim_host(self, peer_id: str, now: float | None = None) -> dict:
+        """Grant the lease when nobody holds it, it lapsed, or ``peer_id`` already holds it. A new
+        holder bumps ``epoch``, which fences the previous holder's beats and snapshot uploads."""
+        now = time.time() if now is None else now
+        with self.lock:
+            h = self.host()
+            granted = h["hostPeerId"] in (None, peer_id) or h["leaseUntil"] <= now
+            if granted:
+                if h["hostPeerId"] != peer_id:
+                    h = {"hostPeerId": peer_id, "epoch": h["epoch"] + 1}
+                h["leaseUntil"] = now + HOST_LEASE
+                self.write("host.json", h)
+            return {"granted": granted, **h}
+
+    def beat_host(self, peer_id: str, epoch: int, now: float | None = None) -> dict:
+        """Renew the lease for its holder in this epoch only (also after it lapsed, if nobody took over)."""
+        now = time.time() if now is None else now
+        with self.lock:
+            h = self.host()
+            granted = h["hostPeerId"] == peer_id and h["epoch"] == epoch
+            if granted:
+                h["leaseUntil"] = now + HOST_LEASE
+                self.write("host.json", h)
+            return {"granted": granted, **h}
+
+    def snapshot(self) -> bytes | None:
+        try:
+            return (self.root / "snapshot.bin").read_bytes() or None
+        except OSError:
+            return None
+
+    def put_snapshot(self, peer_id: str, epoch: int, data: bytes) -> bool:
+        """Replace the room's snapshot, for the current lease holder only."""
+        with self.lock:
+            h = self.host()
+            if h["hostPeerId"] != peer_id or h["epoch"] != epoch:
+                return False
+            tmp = self.root / ".snapshot.bin.tmp"
+            tmp.write_bytes(data)
+            os.chmod(tmp, 0o600)
+            tmp.replace(self.root / "snapshot.bin")
+            return True
 
     # events -------------------------------------------------------------
     def events(self) -> list[dict]:
@@ -363,7 +420,27 @@ class _Handler(BaseHTTPRequestHandler):
         if u.path == "/api/agent":
             after = int((parse_qs(u.query).get("after") or ["-1"])[0])
             return self._json({"items": self.app.store.replies(after)})
+        if u.path == "/api/snapshot":
+            snap = self.app.store.snapshot()
+            return self._send(200, snap, "application/octet-stream") if snap else self._send(204, b"", "text/plain")
         return self._json({"error": "not found"}, 404)
+
+    def do_PUT(self):
+        """``PUT /api/snapshot?peerId=&epoch=``: the lease holder's latest snapshot (409 once fenced)."""
+        u = urlparse(self.path)
+        if not self._authed():
+            return self._json({"error": "token"}, 401)
+        if self.headers.get("x-ripple") != "1":
+            return self._json({"error": "x-ripple header required"}, 403)
+        if u.path != "/api/snapshot":
+            return self._json({"error": "not found"}, 404)
+        q = parse_qs(u.query)
+        peer, epoch = (q.get("peerId") or [""])[0], (q.get("epoch") or [""])[0]
+        n = int(self.headers.get("content-length") or 0)
+        if not peer or not epoch.isdigit() or not 0 < n <= MAX_SNAPSHOT:
+            return self._json({"error": "bad snapshot"}, 400)
+        stored = self.app.store.put_snapshot(peer, int(epoch), self.rfile.read(n))
+        return self._json({"stored": stored}, 200 if stored else 409)
 
     def do_POST(self):
         u = urlparse(self.path)
@@ -393,6 +470,16 @@ class _Handler(BaseHTTPRequestHandler):
                 if text:
                     self.app.on_turn(store.add_turn(f"ev-{e['source_device']}-{e['generation']}-{e['sequence']}", text, "dock"))
             return self._json({"inserted": inserted, "duplicates": len(good) - inserted, "errors": len(batch) - len(good)})
+        if u.path in ("/api/host/claim", "/api/host/beat"):
+            b = body if isinstance(body, dict) else {}
+            peer, epoch = b.get("peerId"), b.get("epoch")
+            if not isinstance(peer, str) or not 1 <= len(peer) <= 128:
+                return self._json({"error": "peerId"}, 400)
+            if u.path == "/api/host/claim":
+                return self._json(store.claim_host(peer))
+            if not isinstance(epoch, int):
+                return self._json({"error": "epoch"}, 400)
+            return self._json(store.beat_host(peer, epoch))
         if u.path == "/api/turn":
             text = (body or {}).get("text") if isinstance(body, dict) else None
             turn_id = str((body or {}).get("id") or secrets.token_hex(4))[:64]

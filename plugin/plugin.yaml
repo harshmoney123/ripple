@@ -12,6 +12,8 @@ provides_tools:
   - ripple_split
   - ripple_close
   - ripple_put
+  - room_join
+  - room_leave
   - room_context
   - room_propose_card
   - room_propose_patch

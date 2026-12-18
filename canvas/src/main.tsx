@@ -5,7 +5,7 @@ import { attachApps } from "./apps";
 import { openRoom, optionsFromUrl, type RoomBoot } from "./ripple/boot";
 import { Ripple } from "./ripple/Ripple";
 import { ask } from "./host/frame";
-import { hostedByHermes, linkHermes } from "./ripple/hermes";
+import { hermesAuthority, hostedByHermes, linkHermes } from "./ripple/hermes";
 import { channelOf, openServed, servedByReview } from "./ripple/served";
 import { TalkBar } from "./ripple/TalkBar";
 
@@ -37,10 +37,10 @@ const role = mode === "dock" || fit ? "dock" : "room";
 // a page ripple-review serves has no plugin config (no sandbox, no bridge): its app cards are labels only
 const withApps = async <B extends RoomBoot>(boot: B, plugin = true) => { boot.apps = await attachApps(boot, role, plugin); return boot; };
 
-const start = q.get("mode") === "desk"
+const start = q.get("mode") === "desk" || (!q.has("mode") && q.has("board"))
   ? import("./desk/boot").then((m) => m.mountDesk(rootEl))
   : servedByReview()
-  ? openServed({ ...o, roomLink: undefined, agent: hostedByHermes() ? "hermes" : undefined }).then(async (s) => {
+  ? openServed({ ...o, roomLink: undefined, ...(hostedByHermes() ? { agent: "hermes", authority: hermesAuthority() } : {}) }).then(async (s) => {
     await withApps(s.boot, false);
     const link = hostedByHermes() ? linkHermes(s.boot, channelOf(location.search)) : null;
     // A dock answered (declare or gate): an ephemeral Hermes widget closes itself.

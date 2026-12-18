@@ -1,6 +1,2363 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-CzK-EPgs.js","assets/protocol-CxI9IX4R.js","assets/index-DVMUzcZp.js","assets/index-BR4qiAL9.css"])))=>i.map(i=>d[i]);
-import { d as __toESM, l as require_react, o as require_jsx_runtime, s as require_client } from "./protocol-CxI9IX4R.js";
-import { a as parseEnvelope, i as Sequencer, n as initToken, o as strokePath, r as withT, t as __vitePreload } from "./index-DVMUzcZp.js";
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/glb-BM3HIG2k.js","assets/rolldown-runtime-nwr4M8im.js","assets/auth-CS1Z3fw7.js","assets/index-Cx-FXQtx.js","assets/modulepreload-polyfill-DIeKMq_K.js","assets/index-BR4qiAL9.css","assets/BoardApp-CYBDWwyI.js","assets/adapter-Dp7LpBPQ.js","assets/adapter-ylhOHsOp.css","assets/BoardApp-6h-f0wHT.css","assets/Stage-DxD8OjlD.js","assets/Stage-h5ONc-xc.css"])))=>i.map(i=>d[i]);
+import { r as __toESM } from "./rolldown-runtime-nwr4M8im.js";
+import { a as stored, f as require_jsx_runtime, h as require_react, o as withT, p as require_client, r as initToken, t as currentToken } from "./auth-CS1Z3fw7.js";
+import { a as Sequencer, c as AppCardNode, l as CARD_CSP, n as servedByReview, o as parseEnvelope, s as strokePath, t as __vitePreload } from "./index-Cx-FXQtx.js";
+// src/desk/voiceBridge.ts
+var import_client = require_client();
+var import_jsx_runtime = require_jsx_runtime();
+var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
+var VOICE_WS = "ws-voice";
+var norm$1 = (s) => s.toLowerCase().replace(/[^a-z0-9#]+/g, " ").trim();
+/** Spoken names for HQ's fixed windows ("open agent logs" -> the transcript reader). */
+var ALIASES = [
+	[/\b(agent )?logs?\b|\btranscripts?\b|\breader\b/, "hq-reader"],
+	[/\bchats?\b|\binbox\b/, "hq-inbox"],
+	[/\bprs?\b|\bpull requests?\b|\bshipyard\b/, "hq-shipyard"],
+	[/\bfinish( line)?\b|\battention\b|\bneeds you\b/, "hq-finish"],
+	[/\bpulse\b|\bright now\b/, "hq-pulse"],
+	[/\bstreams?\b|\btracks?\b/, "hq-streams"],
+	[/\bboards?\b/, "hq-boards"]
+];
+/** "PR 26", "elements PR 12", "pr:kvnloo/ripple#26", a github url -> repo + number. Mirrors server/voice.ts parsePrRef. */
+function prRef(target = "", url = "") {
+	const m = /github\.com\/([\w.-]+\/[\w.-]+)\/pull\/(\d+)/i.exec(url) ?? /github\.com\/([\w.-]+\/[\w.-]+)\/pull\/(\d+)/i.exec(target) ?? /^(?:pr:)?([\w.-]+\/[\w.-]+)#(\d+)$/i.exec(target.trim());
+	if (m) return {
+		repo: m[1],
+		number: Number(m[2])
+	};
+	const s = /^(?:pr:)?([\w.-]+)#(\d+)$/i.exec(target.trim());
+	if (s) return {
+		repo: `kvnloo/${s[1]}`,
+		number: Number(s[2])
+	};
+	const w = /(?:([\w.-]+)\s+)?(?:pr|pull request)\s*#?\s*(\d+)\b/i.exec(target);
+	if (w) return {
+		repo: w[1] && !/^(the|open|show|put|on|to|focus|diff)$/i.test(w[1]) ? `kvnloo/${w[1].toLowerCase()}` : "kvnloo/ripple",
+		number: Number(w[2])
+	};
+	return null;
+}
+/** Find a window by id, spoken alias, HQ view, or title words. */
+function findWindow(board, target) {
+	const t = target.trim();
+	if (!t) return void 0;
+	const byId = board.windows[t] ?? board.windows[t.replace(/^(card|win|window):/, "")];
+	if (byId) return byId;
+	const n = norm$1(t);
+	const wins = Object.values(board.windows);
+	const pr = prRef(t);
+	if (pr) {
+		const hit = wins.find((w) => w.id === prWinId(pr.repo, pr.number, "pr") || w.id === prWinId(pr.repo, pr.number, "diff"));
+		if (hit) return hit;
+	}
+	for (const [re, id] of ALIASES) if (re.test(n) && board.windows[id]) return board.windows[id];
+	const hv = wins.find((w) => typeof w.props?.hqView === "string" && norm$1(String(w.props.hqView)) === n);
+	if (hv) return hv;
+	const words = n.split(" ").filter((x) => x.length > 1 && ![
+		"the",
+		"on",
+		"ripple",
+		"card",
+		"window",
+		"show",
+		"open"
+	].includes(x));
+	if (!words.length) return void 0;
+	let best;
+	for (const w of wins) {
+		const title = norm$1(`${w.title} ${w.src ?? ""}`);
+		const score = words.filter((x) => title.includes(x)).length / words.length;
+		if (score > (best?.score ?? 0)) best = {
+			w,
+			score
+		};
+	}
+	return best && best.score >= .5 ? best.w : void 0;
+}
+var prWinId = (repo, n, kind) => `voice-${kind}-${repo.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-${n}`;
+var wsIndex$1 = (board, winId) => board.workspaces.findIndex((w) => w.order.includes(winId));
+/** Go to the window's workspace, focus it, fill the screen with it. */
+function show(board, id) {
+	const i = wsIndex$1(board, id);
+	return [
+		...i >= 0 ? [{
+			t: "goto",
+			ws: i + 1
+		}] : [],
+		{
+			t: "focus",
+			to: { id }
+		},
+		{
+			t: "view",
+			to: "window"
+		}
+	];
+}
+/** Put a new window in the Voice workspace (made on first use) and show it; an existing one is just shown. */
+function pin(board, win) {
+	if (board.windows[win.id]) return show(board, win.id);
+	const has = board.workspaces.some((w) => w.id === VOICE_WS);
+	const n = board.workspaces.length;
+	return [
+		...has ? [] : [{
+			t: "newWorkspace",
+			id: VOICE_WS,
+			name: "Voice",
+			kind: "review",
+			layout: "master-stack"
+		}],
+		{
+			t: "goto",
+			ws: has ? board.workspaces.findIndex((w) => w.id === VOICE_WS) + 1 : n + 1
+		},
+		{
+			t: "open",
+			win,
+			ws: VOICE_WS
+		},
+		{
+			t: "focus",
+			to: { id: win.id }
+		},
+		{
+			t: "view",
+			to: "window"
+		}
+	];
+}
+var KIND_BY_EXT = {
+	png: "image",
+	jpg: "image",
+	jpeg: "image",
+	webp: "image",
+	gif: "image",
+	svg: "image",
+	mp4: "video",
+	webm: "video",
+	mov: "video",
+	pdf: "pdf",
+	md: "markdown",
+	glb: "glb",
+	mp3: "audio",
+	ts: "code",
+	tsx: "code",
+	py: "code",
+	json: "code",
+	txt: "code",
+	diff: "code",
+	patch: "code"
+};
+function artifactWin(url, title) {
+	const ext = /\.([a-z0-9]+)(?:[?#].*)?$/i.exec(url)?.[1]?.toLowerCase() ?? "";
+	const kind = KIND_BY_EXT[ext] ?? "web";
+	return {
+		id: `voice-pin-${url.replace(/^https?:\/\//, "").replace(/[^a-z0-9]+/gi, "-").toLowerCase().slice(-48)}`,
+		kind,
+		title: title ?? url.split("/").filter(Boolean).pop() ?? url,
+		src: url,
+		props: kind === "code" ? { lang: ext === "patch" ? "diff" : ext } : {}
+	};
+}
+/**
+* Pure: one voice verb -> canvas-wm commands (+ the sentence to speak). `boards` are the saved boards
+* (GET /api/boards) plus the seeds, for switch_board.
+*/
+function planVoiceCommand(c, board, boards = []) {
+	const no = (said) => ({
+		ok: false,
+		commands: [],
+		said
+	});
+	switch (c.verb) {
+		case "zoom": {
+			const to = c.level === "overview" ? "overview" : c.level === "detail" ? "window" : "workspace";
+			const w = c.target && c.level !== "overview" ? findWindow(board, c.target) : void 0;
+			if (c.target && c.level !== "overview" && !w) return no(`I couldn't find ${c.target} on this board.`);
+			if (w) return {
+				ok: true,
+				commands: [...show(board, w.id).slice(0, -1), {
+					t: "view",
+					to
+				}],
+				said: `Zoomed into ${w.title}.`
+			};
+			return {
+				ok: true,
+				commands: [{
+					t: "view",
+					to
+				}],
+				said: c.level === "overview" ? "Zoomed out to everything." : c.level === "detail" ? "Zoomed into the focused card." : "Fitted the workspace."
+			};
+		}
+		case "focus_card": {
+			const w = findWindow(board, c.target ?? "");
+			if (w) return {
+				ok: true,
+				commands: show(board, w.id),
+				said: `Focused ${w.title}.`
+			};
+			const ws = board.workspaces.findIndex((x) => norm$1(x.name) === norm$1(c.target ?? "") || norm$1(c.target ?? "").includes(norm$1(x.name)));
+			if (ws >= 0) return {
+				ok: true,
+				commands: [{
+					t: "goto",
+					ws: ws + 1
+				}, {
+					t: "view",
+					to: "workspace"
+				}],
+				said: `Showing ${board.workspaces[ws].name}.`
+			};
+			if (prRef(c.target ?? "", c.url)) return planVoiceCommand({
+				...c,
+				verb: "open_pr"
+			}, board, boards);
+			return no(`I couldn't find ${c.target} on this board.`);
+		}
+		case "open_pr":
+		case "open_diff": {
+			const pr = prRef(c.target, c.url);
+			if (!pr) return no(`I couldn't tell which PR ${c.target ?? ""} is.`);
+			const kind = c.verb === "open_diff" ? "diff" : "pr";
+			const name = `${pr.repo.split("/")[1]} PR ${pr.number}`;
+			return {
+				ok: true,
+				commands: pin(board, kind === "diff" ? {
+					id: prWinId(pr.repo, pr.number, "diff"),
+					kind: "code",
+					title: `${name} · diff`,
+					src: `/api/desk/pr?repo=${encodeURIComponent(pr.repo)}&n=${pr.number}&view=diff`,
+					props: { lang: "diff" }
+				} : {
+					id: prWinId(pr.repo, pr.number, "pr"),
+					kind: "markdown",
+					title: name,
+					src: `/api/desk/pr?repo=${encodeURIComponent(pr.repo)}&n=${pr.number}&view=summary`
+				}),
+				said: kind === "diff" ? `The ${name} diff is up.` : `${name} is up.`
+			};
+		}
+		case "pin_artifact": {
+			const url = c.url ?? (/^(https:\/\/|\/)/.test(c.target ?? "") ? c.target : "");
+			if (!url) {
+				const w = findWindow(board, c.target ?? "");
+				return w ? {
+					ok: true,
+					commands: show(board, w.id),
+					said: `${w.title} is up.`
+				} : no(`I couldn't find ${c.target}.`);
+			}
+			const win = artifactWin(url, c.title);
+			return {
+				ok: true,
+				commands: pin(board, win),
+				said: `Pinned ${win.title}.`
+			};
+		}
+		case "dismiss_card": {
+			const ws = board.workspaces.find((w) => w.id === board.active);
+			const w = c.target ? findWindow(board, c.target) : ws?.focus ? board.windows[ws.focus] : void 0;
+			if (!w) return no(c.target ? `I couldn't find ${c.target}.` : "Nothing is focused to dismiss.");
+			return {
+				ok: true,
+				commands: [{
+					t: "close",
+					id: w.id
+				}],
+				said: `Dismissed ${w.title}.`
+			};
+		}
+		case "switch_board": {
+			const want = norm$1(c.board ?? c.target ?? "");
+			const ws = board.workspaces.findIndex((x) => norm$1(x.name) === want || want.includes(norm$1(x.name)) && norm$1(x.name).length > 2);
+			if (ws >= 0) return {
+				ok: true,
+				commands: [{
+					t: "goto",
+					ws: ws + 1
+				}, {
+					t: "view",
+					to: "workspace"
+				}],
+				said: `Showing ${board.workspaces[ws].name}.`
+			};
+			const slug = want.replace(/ /g, "-");
+			const hit = boards.find((b) => b.id === slug || norm$1(b.name) === want) ?? boards.find((b) => b.id.includes(slug) || norm$1(b.name).includes(want) || want.split(" ").every((x) => norm$1(`${b.id} ${b.name}`).includes(x)));
+			if (!hit) return no(`There's no board called ${c.board ?? c.target}.`);
+			if (hit.id === board.id) return {
+				ok: true,
+				commands: [{
+					t: "view",
+					to: "overview"
+				}],
+				said: `Already on ${hit.name}.`
+			};
+			const u = new URL(location.href);
+			u.searchParams.set("mode", "desk");
+			u.searchParams.set("board", hit.id);
+			return {
+				ok: true,
+				commands: [],
+				href: u.toString(),
+				said: `Switching to ${hit.name}.`
+			};
+		}
+		case "spotlight_next_attention": {
+			const pr = prRef("", c.url);
+			if (pr) return {
+				...planVoiceCommand({
+					...c,
+					verb: "open_pr",
+					target: `${pr.repo}#${pr.number}`
+				}, board, boards),
+				said: `Next up: ${c.title ?? `PR ${pr.number}`}.`
+			};
+			const finish = board.windows["hq-finish"];
+			if (finish) return {
+				ok: true,
+				commands: show(board, finish.id),
+				said: c.title ? `Next up: ${c.title}.` : "Here's what needs you."
+			};
+			return no("Nothing is waiting on you.");
+		}
+		case "show_controls": return {
+			ok: true,
+			commands: [],
+			said: "Controls are up."
+		};
+	}
+}
+/** Post a JSON body the way the desk's other writes do (CSRF header; bearer comes from the patched fetch). */
+var post = (path, body) => fetch(path, {
+	method: "POST",
+	headers: {
+		"content-type": "application/json",
+		"x-ripple": "1"
+	},
+	body: JSON.stringify(body)
+}).catch(() => void 0);
+/** Run one command: the stage first (if mounted), the bridge's own plan otherwise. Resolves with the ack sent. */
+function runVoiceCommand(cmd, o, w = window) {
+	return new Promise((done) => {
+		let settled = false;
+		const finish = (r) => {
+			if (settled) return;
+			settled = true;
+			w.removeEventListener("ripple:voice-ack", onAck);
+			done(r);
+		};
+		const onAck = (e) => {
+			const d = e.detail ?? {};
+			if (d.id ? d.id !== cmd.id : d.verb !== cmd.verb) return;
+			finish({
+				ok: !!d.ok,
+				said: d.said ?? (d.ok ? "Done." : "Ripple could not do that."),
+				by: "stage"
+			});
+		};
+		w.addEventListener("ripple:voice-ack", onAck);
+		w.dispatchEvent(new CustomEvent("ripple:voice-command", { detail: { ...cmd } }));
+		const self = () => {
+			const plan = planVoiceCommand(cmd, o.board(), o.boards?.() ?? []);
+			for (const c of plan.commands) o.dispatch(c);
+			finish({
+				ok: plan.ok,
+				said: plan.said,
+				by: "bridge",
+				href: plan.href
+			});
+		};
+		if (!w.__rippleStage) queueMicrotask(self);
+		else setTimeout(self, o.stageWaitMs ?? 600);
+	});
+}
+/** Subscribe the desk to the voice bus. Returns the live call state for the edge ribbon. */
+function useVoiceBridge(o) {
+	const [status, setStatus] = (0, import_react.useState)({ phase: "offline" });
+	const [connected, setConnected] = (0, import_react.useState)(false);
+	const opts = (0, import_react.useRef)(o);
+	opts.current = o;
+	(0, import_react.useEffect)(() => {
+		if (!o.enabled || typeof EventSource === "undefined") return;
+		const es = new EventSource(withT("/api/desk/voice-events"));
+		const queue = [];
+		let busy = false;
+		const pump = async () => {
+			if (busy) return;
+			busy = true;
+			while (queue.length) {
+				const cmd = queue.shift();
+				const r = await runVoiceCommand(cmd, opts.current);
+				await post("/api/desk/voice-ack", {
+					id: cmd.id,
+					ok: r.ok,
+					said: r.said,
+					by: r.by
+				});
+				if (r.href) {
+					location.href = r.href;
+					break;
+				}
+			}
+			busy = false;
+		};
+		es.onopen = () => setConnected(true);
+		es.onerror = () => setConnected(false);
+		es.addEventListener("state", (e) => {
+			const s = JSON.parse(e.data);
+			setStatus(s);
+			window.dispatchEvent(new CustomEvent("ripple:voice-status", { detail: {
+				...s,
+				at: s.at ?? Date.now()
+			} }));
+		});
+		es.addEventListener("command", (e) => {
+			const c = JSON.parse(e.data);
+			if (Date.now() - (c.at ?? Date.now()) > 3e4) return;
+			queue.push(c);
+			pump();
+		});
+		return () => {
+			es.close();
+			setConnected(false);
+		};
+	}, [o.enabled]);
+	return {
+		...status,
+		connected
+	};
+}
+/**
+* Stage-side subscription: the Attention stage (board=hq) has no `<Desk>`, so it never mounted `useVoiceBridge`
+* and the server saw `clients: 0`. This opens the same SSE bus, republishes `state` as `ripple:voice-status`,
+* runs each fresh `command` through the stage's own `run` and posts the ack (`by: "stage"`). Returns a closer.
+*/
+function connectStageVoice(run, onConnection) {
+	if (typeof EventSource === "undefined") return () => void 0;
+	const es = new EventSource(withT("/api/desk/voice-events"));
+	es.onopen = () => onConnection?.(true);
+	es.onerror = () => onConnection?.(false);
+	es.addEventListener("state", (e) => {
+		try {
+			const s = JSON.parse(e.data);
+			window.dispatchEvent(new CustomEvent("ripple:voice-status", { detail: {
+				...s,
+				at: s.at ?? Date.now()
+			} }));
+		} catch {}
+	});
+	es.addEventListener("command", (e) => {
+		let c;
+		try {
+			c = JSON.parse(e.data);
+		} catch {
+			return;
+		}
+		if (Date.now() - (c.at ?? Date.now()) > 3e4) return;
+		let r;
+		try {
+			r = run(c);
+		} catch (err) {
+			r = {
+				ok: false,
+				said: err instanceof Error ? err.message : "Ripple could not do that."
+			};
+		}
+		post("/api/desk/voice-ack", {
+			id: c.id,
+			ok: r.ok,
+			said: r.said,
+			by: "stage"
+		});
+	});
+	return () => {
+		es.close();
+		onConnection?.(false);
+	};
+}
+// src/desk/multiplayer.ts
+/**
+* Multiplayer Room client for the Spatial Desk (server/room.ts, `/api/room/:board/*`).
+*
+* One board = one room. This tab joins with the review token it already holds (web/auth.ts), then:
+* - streams `/events` (SSE): presence, cursors, transcripts, ghost cards, drops, decisions, sync, snapshot_updated;
+* - heartbeats presence every 10s (the server forgets a peer after 25s) and leaves on pagehide;
+* - sends its cursor at most every 60ms, as fractions of the stage (0..1), so peers at other sizes line up;
+* - reconnects with exponential backoff and resumes from the last event id (`?after=`).
+*
+* Inert (no network at all) unless the page is served by `bin/ripple-review`, the board is not the private `hq`
+* board, there is no `?solo`, and the browser has EventSource. Agents and bots never act through this client:
+* they only propose ghost cards via `/ingest`; a human drops or dismisses them here.
+*/
+var H$2 = {
+	"content-type": "application/json",
+	"x-ripple": "1"
+};
+var PALETTE = [
+	"#5fd3dc",
+	"#ffbf4d",
+	"#9be36b",
+	"#ff8fa3",
+	"#b49cff",
+	"#7aa2f7",
+	"#f7a072",
+	"#6ee7b7"
+];
+var ADJ = [
+	"Amber",
+	"Cobalt",
+	"Quiet",
+	"Swift",
+	"Lunar",
+	"Coral",
+	"Moss",
+	"Ivory"
+];
+var NOUN = [
+	"Heron",
+	"Fox",
+	"Lark",
+	"Otter",
+	"Wren",
+	"Lynx",
+	"Finch",
+	"Hare"
+];
+var pickOf = (a) => a[Math.floor(Math.random() * a.length)];
+var HEARTBEAT_MS = 1e4;
+var CURSOR_MS = 60;
+var NAME_MAX = 40;
+/** Whether this page may join a room for `board` (see the header). */
+function roomEnabled(board, opts = {}) {
+	if (typeof window === "undefined" || typeof EventSource === "undefined") return false;
+	if (opts.hq || board === "hq" || !/^[a-z0-9][a-z0-9-]{0,63}$/i.test(board)) return false;
+	if (new URLSearchParams(location.search).has("solo")) return false;
+	return servedByReview();
+}
+function loadSelf() {
+	const peerId = stored("ripple.room.peer", () => `h-${Math.random().toString(36).slice(2, 10)}`);
+	const name = stored("ripple.room.name", () => `${pickOf(ADJ)} ${pickOf(NOUN)}`).slice(0, NAME_MAX);
+	const raw = stored("ripple.room.color", () => pickOf(PALETTE));
+	return {
+		peerId,
+		name,
+		color: /^#[0-9a-f]{6}$/i.test(raw) ? raw : PALETTE[0]
+	};
+}
+var RoomClient = class {
+	board;
+	s;
+	subs = /* @__PURE__ */ new Set();
+	es = null;
+	lastSeq = 0;
+	backoff = 1e3;
+	timers = [];
+	retry = 0;
+	cursorAt = 0;
+	cursorPending;
+	cursorTimer = 0;
+	stopped = true;
+	offPagehide = null;
+	constructor(board, enabled) {
+		this.board = board;
+		this.s = {
+			enabled,
+			connected: false,
+			self: loadSelf(),
+			peers: [],
+			ghosts: [],
+			transcripts: [],
+			decisions: {},
+			dropped: [],
+			layer: null,
+			focusedNodeId: null,
+			presenterPeerId: null,
+			rev: 0,
+			snapshotSeq: 0,
+			agentStatus: null,
+			askOpen: false
+		};
+	}
+	get = () => this.s;
+	subscribe = (f) => {
+		this.subs.add(f);
+		return () => {
+			this.subs.delete(f);
+		};
+	};
+	set(p) {
+		this.s = {
+			...this.s,
+			...p
+		};
+		for (const f of this.subs) f();
+	}
+	url(op) {
+		return `/api/room/${encodeURIComponent(this.board)}/${op}`;
+	}
+	start() {
+		if (!this.s.enabled || !this.stopped) return;
+		this.stopped = false;
+		this.connect();
+		this.heartbeat();
+		this.timers.push(window.setInterval(() => void this.heartbeat(), HEARTBEAT_MS));
+		const leave = () => {
+			fetch(this.url("presence"), {
+				method: "POST",
+				headers: H$2,
+				body: JSON.stringify({
+					peerId: this.s.self.peerId,
+					leave: true
+				}),
+				keepalive: true
+			}).catch(() => {});
+		};
+		window.addEventListener("pagehide", leave);
+		this.offPagehide = () => window.removeEventListener("pagehide", leave);
+	}
+	stop() {
+		if (this.stopped) return;
+		this.stopped = true;
+		this.es?.close();
+		this.es = null;
+		for (const t of this.timers) window.clearInterval(t);
+		this.timers = [];
+		window.clearTimeout(this.retry);
+		window.clearTimeout(this.cursorTimer);
+		this.offPagehide?.();
+		this.offPagehide = null;
+		this.post("presence", {
+			peerId: this.s.self.peerId,
+			leave: true
+		});
+		this.set({ connected: false });
+	}
+	connect() {
+		if (this.stopped) return;
+		const after = this.lastSeq ? `?after=${this.lastSeq}` : "";
+		const es = new EventSource(withT(this.url("events") + after));
+		this.es = es;
+		const on = (name, f) => es.addEventListener(name, (e) => {
+			const m = e;
+			const id = Number(m.lastEventId);
+			if (Number.isFinite(id) && id > this.lastSeq) this.lastSeq = id;
+			let d;
+			try {
+				d = JSON.parse(m.data);
+			} catch {
+				return;
+			}
+			f(d);
+		});
+		es.onopen = () => {
+			this.backoff = 1e3;
+			this.set({ connected: true });
+		};
+		es.onerror = () => {
+			this.set({ connected: false });
+			if (es.readyState === EventSource.CLOSED) {
+				es.close();
+				if (this.es === es) this.es = null;
+				window.clearTimeout(this.retry);
+				this.retry = window.setTimeout(() => this.connect(), this.backoff);
+				this.backoff = Math.min(3e4, this.backoff * 2);
+			}
+		};
+		on("init", (d) => this.applyState(d));
+		on("presence", (d) => this.set({
+			peers: Array.isArray(d.peers) ? d.peers : this.s.peers,
+			...d.presenterPeerId !== void 0 ? { presenterPeerId: d.presenterPeerId } : {}
+		}));
+		on("cursor", (d) => this.set({ peers: this.s.peers.map((p) => p.peerId === d.peerId ? {
+			...p,
+			cursor: d.cursor
+		} : p) }));
+		on("transcript", (t) => {
+			const rest = this.s.transcripts.filter((x) => x.id !== t.id);
+			this.set({ transcripts: [...rest, t].slice(-200) });
+		});
+		on("ghost", (g) => {
+			const i = this.s.ghosts.findIndex((x) => x.id === g.id);
+			this.set({ ghosts: i < 0 ? [...this.s.ghosts, g] : this.s.ghosts.map((x) => x.id === g.id ? g : x) });
+		});
+		on("ghost_drop", (d) => this.set({
+			ghosts: this.s.ghosts.filter((x) => x.id !== d.ghostId),
+			dropped: [...this.s.dropped.filter((x) => x.id !== d.ghostId), d.card],
+			rev: d.rev ?? this.s.rev
+		}));
+		on("ghost_dismiss", (d) => this.set({
+			ghosts: this.s.ghosts.filter((x) => x.id !== d.ghostId),
+			rev: d.rev ?? this.s.rev
+		}));
+		on("decision", (d) => this.set({
+			decisions: {
+				...this.s.decisions,
+				[d.decisionId]: {
+					pick: d.pick,
+					by: d.by,
+					peerId: d.peerId,
+					ts: d.ts
+				}
+			},
+			rev: d.rev ?? this.s.rev
+		}));
+		on("sync", (d) => {
+			if (d.board && typeof d.board === "object") this.set({
+				layer: d.board.layer ?? null,
+				focusedNodeId: d.board.focusedNodeId ?? null,
+				rev: d.rev ?? this.s.rev
+			});
+		});
+		on("snapshot_updated", () => this.set({ snapshotSeq: this.s.snapshotSeq + 1 }));
+		on("agent_status", (d) => {
+			if (d && typeof d.state === "string") this.set({ agentStatus: {
+				bot: String(d.bot ?? "ripple"),
+				state: d.state,
+				...typeof d.detail === "string" ? { detail: d.detail } : {},
+				ts: Number(d.ts) || Date.now()
+			} });
+		});
+	}
+	applyState(d) {
+		if (!d || typeof d !== "object") return;
+		const b = d.board ?? {};
+		this.set({
+			peers: Array.isArray(d.peers) ? d.peers : [],
+			ghosts: Array.isArray(d.ghosts) ? d.ghosts : [],
+			transcripts: Array.isArray(d.transcripts) ? d.transcripts : [],
+			decisions: b.decisions && typeof b.decisions === "object" ? b.decisions : {},
+			dropped: Array.isArray(b.droppedCards) ? b.droppedCards : [],
+			layer: b.layer ?? null,
+			focusedNodeId: b.focusedNodeId ?? null,
+			presenterPeerId: b.presenterPeerId ?? null,
+			rev: Number(d.rev) || 0
+		});
+	}
+	async post(op, body) {
+		try {
+			const r = await fetch(this.url(op), {
+				method: "POST",
+				headers: H$2,
+				body: JSON.stringify(body),
+				keepalive: op === "presence"
+			});
+			const j = await r.json().catch(() => ({}));
+			return r.ok ? j : {
+				error: j?.error ?? `HTTP ${r.status}`,
+				status: r.status
+			};
+		} catch (e) {
+			return { error: String(e) };
+		}
+	}
+	heartbeat() {
+		const { peerId, name, color } = this.s.self;
+		return this.post("presence", {
+			peerId,
+			name,
+			color,
+			role: "human",
+			...this.here
+		});
+	}
+	here = {};
+	/** Where this human is looking (layer, lens, zoom depth, focused node). Shared through presence so others can Follow. */
+	where(w) {
+		const next = {
+			...this.here,
+			...w
+		};
+		const h = this.here;
+		if (next.layer === h.layer && next.focusedNodeId === h.focusedNodeId && next.lens === h.lens && next.zoom === h.zoom) return;
+		this.here = next;
+		if (this.s.enabled && !this.stopped) this.heartbeat();
+	}
+	/** Cursor as fractions of the shared stage, or null when it leaves. Throttled to one POST per 60ms. */
+	cursor(c) {
+		if (!this.s.enabled || this.stopped) return;
+		this.cursorPending = c;
+		const wait = this.cursorAt + CURSOR_MS - Date.now();
+		if (wait > 0) {
+			if (!this.cursorTimer) this.cursorTimer = window.setTimeout(() => {
+				this.cursorTimer = 0;
+				this.flushCursor();
+			}, wait);
+			return;
+		}
+		this.flushCursor();
+	}
+	flushCursor() {
+		if (this.cursorPending === void 0) return;
+		const cursor = this.cursorPending;
+		this.cursorPending = void 0;
+		this.cursorAt = Date.now();
+		this.post("presence", {
+			peerId: this.s.self.peerId,
+			cursor
+		});
+	}
+	setName(raw) {
+		const name = raw.replace(/\s+/g, " ").trim().slice(0, NAME_MAX);
+		if (!name) return;
+		try {
+			localStorage.setItem("ripple.room.name", name);
+		} catch {}
+		this.set({ self: {
+			...this.s.self,
+			name
+		} });
+		if (this.s.enabled && !this.stopped) this.heartbeat();
+	}
+	sync(action, extra) {
+		return this.post("sync", {
+			peerId: this.s.self.peerId,
+			name: this.s.self.name,
+			action,
+			...extra
+		});
+	}
+	pick(decisionId, pick) {
+		return this.s.enabled ? this.sync("decision_pick", {
+			decisionId,
+			pick
+		}) : Promise.resolve(null);
+	}
+	drop(ghostId) {
+		return this.sync("drop_ghost", { ghostId });
+	}
+	dismiss(ghostId) {
+		return this.sync("dismiss_ghost", { ghostId });
+	}
+	setFocus(focusedNodeId) {
+		return this.s.enabled ? this.sync("set_focus", { focusedNodeId }) : Promise.resolve(null);
+	}
+	setLayer(layer) {
+		return this.s.enabled ? this.sync("set_layer", { layer }) : Promise.resolve(null);
+	}
+	setAskOpen(open) {
+		this.set({ askOpen: open });
+	}
+	toggleAsk() {
+		this.set({ askOpen: !this.s.askOpen });
+	}
+	/** Ask the sandboxed Shared Room Agent ("Ripple"). Canvas + chat only; replies arrive as Ghost Cards. */
+	ask(prompt) {
+		const clean = prompt.trim().slice(0, 2e3);
+		if (!clean || !this.s.enabled) return Promise.resolve({ error: "prompt required" });
+		return this.post("ask", {
+			peerId: this.s.self.peerId,
+			name: this.s.self.name,
+			prompt: clean
+		});
+	}
+	/** Mint a scoped bot token (ingest + state of this board only). Shown once in the sheet; never logged. */
+	async mintBot(name) {
+		const r = await this.post("bots", { name });
+		return r?.token ? { token: r.token } : { error: r?.error ?? "could not mint a token" };
+	}
+	/** The webhook path end to end: a harmless note ghost proposed through /ingest, as a bot would. */
+	testGhost() {
+		return this.post("ingest", {
+			type: "ghost",
+			kind: "note",
+			bot: "webhook",
+			title: "Test ghost",
+			body: "Sent from the invite sheet. Drop it to reveal it on everyone's desk, or dismiss it."
+		});
+	}
+	origin() {
+		return location.origin;
+	}
+	ingestUrl() {
+		return `${location.origin}${this.url("ingest")}`;
+	}
+	shareLink() {
+		const t = currentToken();
+		return `${location.origin}/?mode=desk&board=${encodeURIComponent(this.board)}${t ? `#t=${t}` : ""}`;
+	}
+	hasToken() {
+		return !!currentToken();
+	}
+};
+/** One RoomClient per mounted board; started on mount, stopped (leave) on unmount. */
+function useRoom(board, opts = {}) {
+	const enabled = roomEnabled(board, opts);
+	const room = (0, import_react.useMemo)(() => new RoomClient(board, enabled), [board, enabled]);
+	(0, import_react.useEffect)(() => {
+		room.start();
+		return () => room.stop();
+	}, [room]);
+	return {
+		room,
+		state: (0, import_react.useSyncExternalStore)(room.subscribe, room.get, room.get)
+	};
+}
+// src/desk/RoomUI.tsx
+/**
+* Multiplayer Room UI: presence bar, invite / connect-a-bot sheet, remote cursors, Ghost Tray, dropped cards and
+* the live transcript. Pure views over `RoomClient` (multiplayer.ts); every value comes from tokens.css.
+*
+* Safety: bot cards arrive as untrusted ghosts. Their text renders as text; their HTML only ever renders inside
+* `<iframe sandbox="allow-scripts">` (no allow-same-origin, so an opaque origin with no cookies, storage or
+* parent access) behind the same no-network CSP the review cards use. Only a human can Drop or Dismiss.
+*/
+var initials = (n) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "?";
+var sh$1 = (s) => `'${s.replace(/'/g, `'\\''`)}'`;
+function PresenceBar({ room, state, following, onFollow, onInvite }) {
+	const others = state.peers.filter((p) => p.peerId !== state.self.peerId);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "rm-presence rm-scope",
+		"data-testid": "room-presence",
+		"data-connected": state.connected ? "1" : "0",
+		"aria-label": "People in this room",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "rm-live",
+				title: state.connected ? "Connected" : "Reconnecting",
+				"aria-hidden": true,
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelfPill, {
+				room,
+				state
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "rm-peers",
+				"data-testid": "room-peers",
+				"data-count": others.length,
+				children: others.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PeerPill, {
+					p,
+					following: following === p.peerId,
+					onFollow
+				}, p.peerId))
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				type: "button",
+				className: `rm-btn${state.askOpen ? " is-active" : ""}`,
+				"aria-pressed": state.askOpen,
+				"data-testid": "room-ask-toggle",
+				onClick: () => room.toggleAsk(),
+				children: "@ripple"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				type: "button",
+				className: "rm-btn rm-primary",
+				"data-testid": "room-invite",
+				onClick: onInvite,
+				children: "Invite"
+			})
+		]
+	});
+}
+function SelfPill({ room, state }) {
+	const [edit, setEdit] = (0, import_react.useState)(false);
+	const [v, setV] = (0, import_react.useState)(state.self.name);
+	(0, import_react.useEffect)(() => {
+		if (!edit) setV(state.self.name);
+	}, [state.self.name, edit]);
+	const done = () => {
+		room.setName(v);
+		setEdit(false);
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+		className: "rm-pill is-self",
+		style: { "--rm-c": state.self.color },
+		"data-testid": "room-self",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", {
+			className: "rm-av",
+			"aria-hidden": true,
+			children: initials(state.self.name)
+		}), edit ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+			autoFocus: true,
+			"aria-label": "Your name",
+			"data-testid": "room-name-input",
+			value: v,
+			maxLength: 40,
+			onChange: (e) => setV(e.target.value),
+			onBlur: done,
+			onKeyDown: (e) => {
+				if (e.key === "Enter") done();
+				if (e.key === "Escape") {
+					setV(state.self.name);
+					setEdit(false);
+				}
+			}
+		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+			type: "button",
+			className: "rm-name",
+			title: "Change your name",
+			"data-testid": "room-name",
+			onClick: () => setEdit(true),
+			children: [
+				state.self.name,
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "(you)" })
+			]
+		})]
+	});
+}
+function PeerPill({ p, following, onFollow }) {
+	const bot = p.role === "agent";
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+		className: `rm-pill${following ? " is-following" : ""}`,
+		style: { "--rm-c": p.color },
+		"data-testid": "room-peer",
+		"data-role": p.role,
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", {
+				className: "rm-av",
+				"aria-hidden": true,
+				children: bot ? "◇" : initials(p.name)
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "rm-pname",
+				children: p.name
+			}),
+			bot && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "rm-badge",
+				"data-testid": "room-bot-badge",
+				children: "bot"
+			}),
+			!bot && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				type: "button",
+				className: "rm-follow",
+				"aria-pressed": following,
+				title: following ? `Stop following ${p.name}` : `Follow ${p.name}`,
+				"data-testid": "room-follow",
+				onClick: () => onFollow(following ? null : p.peerId),
+				children: following ? "Following" : "Follow"
+			})
+		]
+	});
+}
+/** Mirror a followed peer's layer and focused node into this view. Stops if they leave. */
+function useFollow(state, apply) {
+	const [following, setFollowing] = (0, import_react.useState)(null);
+	const target = following ? state.peers.find((p) => p.peerId === following) : void 0;
+	const last = (0, import_react.useRef)("");
+	(0, import_react.useEffect)(() => {
+		if (following && !target) setFollowing(null);
+	}, [following, target]);
+	(0, import_react.useEffect)(() => {
+		if (!target) {
+			last.current = "";
+			return;
+		}
+		const key = `${target.layer ?? ""}|${target.focusedNodeId ?? ""}|${target.lens ?? ""}|${target.zoom ?? ""}`;
+		if (key === last.current) return;
+		last.current = key;
+		apply({
+			layer: target.layer,
+			focusedNodeId: target.focusedNodeId ?? null,
+			lens: target.lens,
+			zoom: target.zoom
+		});
+	}, [target, apply]);
+	return [following, setFollowing];
+}
+/** Shares this pointer (viewport fractions) and draws everyone else's. The overlay never takes a click. */
+function RemoteCursors({ room, state }) {
+	(0, import_react.useEffect)(() => {
+		if (!state.enabled) return;
+		const move = (e) => room.cursor({
+			x: +(e.clientX / innerWidth).toFixed(4),
+			y: +(e.clientY / innerHeight).toFixed(4)
+		});
+		const out = (e) => {
+			if (!e.relatedTarget) room.cursor(null);
+		};
+		window.addEventListener("pointermove", move, { passive: true });
+		document.documentElement.addEventListener("pointerleave", out);
+		return () => {
+			window.removeEventListener("pointermove", move);
+			document.documentElement.removeEventListener("pointerleave", out);
+		};
+	}, [room, state.enabled]);
+	const others = state.peers.filter((p) => p.peerId !== state.self.peerId && p.cursor);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "rm-cursors rm-scope",
+		"aria-hidden": true,
+		"data-testid": "room-cursors",
+		children: others.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+			className: "rm-cursor",
+			"data-testid": "room-cursor",
+			style: {
+				left: `${p.cursor.x * 100}%`,
+				top: `${p.cursor.y * 100}%`,
+				"--rm-c": p.color
+			},
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+				width: "16",
+				height: "16",
+				viewBox: "0 0 16 16",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M1 1l5.5 13 2-5.5L14 6.5z" })
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: p.name })]
+		}, p.peerId))
+	});
+}
+function InviteSheet({ room, open, onClose }) {
+	const [tab, setTab] = (0, import_react.useState)("share");
+	const [bot, setBot] = (0, import_react.useState)("meet");
+	const [token, setToken] = (0, import_react.useState)("");
+	const [note, setNote] = (0, import_react.useState)("");
+	const box = (0, import_react.useRef)(null);
+	(0, import_react.useEffect)(() => {
+		if (!open) return;
+		const k = (e) => {
+			if (e.key === "Escape") onClose();
+		};
+		window.addEventListener("keydown", k);
+		box.current?.querySelector("[role=tab][aria-selected=true]")?.focus();
+		return () => window.removeEventListener("keydown", k);
+	}, [open, onClose]);
+	(0, import_react.useEffect)(() => {
+		if (!open) {
+			setToken("");
+			setNote("");
+		}
+	}, [open]);
+	if (!open) return null;
+	const link = room.shareLink();
+	const ingest = room.ingestUrl();
+	const auth = token ? ` \\\n  -H ${sh$1(`Authorization: Bearer ${token}`)}` : room.hasToken() ? ` \\\n  -H 'Authorization: Bearer <bot token>'` : "";
+	const curlT = `curl -X POST ${sh$1(ingest)} \\\n  -H 'content-type: application/json' -H 'x-ripple: 1'${auth} \\\n  -d '{"type":"transcript","speaker":"Ada","text":"Hello room","final":true}'`;
+	const curlG = `curl -X POST ${sh$1(ingest)} \\\n  -H 'content-type: application/json' -H 'x-ripple: 1'${auth} \\\n  -d '{"type":"ghost","kind":"note","title":"Idea from the meeting","bot":"meet"}'`;
+	const hermes = `hermes plugins install kvnloo/ripple#plugin --enable && hermes ripple join ${sh$1(link)} --setup`;
+	const mint = async () => {
+		setNote("");
+		const r = await room.mintBot(bot.trim().toLowerCase());
+		if (r.token) {
+			setToken(r.token);
+			setNote("Copy it now: it is shown once. It can only post to this board's ingest and read its state.");
+		} else setNote(r.error ?? "Could not mint a token.");
+	};
+	const test = async () => {
+		const r = await room.testGhost();
+		setNote(r?.ok ? "Test ghost sent: it is in the Ghost Tray for everyone in the room." : `Not sent: ${r?.error ?? "unknown error"}`);
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "rm-modal rm-scope",
+		"data-testid": "room-invite-sheet",
+		onPointerDown: (e) => {
+			if (e.target === e.currentTarget) onClose();
+		},
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			role: "dialog",
+			"aria-modal": "true",
+			"aria-labelledby": "rm-invite-h",
+			ref: box,
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+					id: "rm-invite-h",
+					children: "Invite to this desk"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: "rm-x",
+					"aria-label": "Close",
+					"data-testid": "room-invite-close",
+					onClick: onClose,
+					children: "×"
+				})] }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "rm-tabs",
+					role: "tablist",
+					"aria-label": "Invite",
+					children: [
+						["share", "Share link"],
+						["bot", "Meet bot / webhook"],
+						["hermes", "Hermes"]
+					].map(([id, l]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						role: "tab",
+						"aria-selected": tab === id,
+						className: tab === id ? "is-on" : "",
+						"data-testid": `room-tab-${id}`,
+						onClick: () => setTab(id),
+						children: l
+					}, id))
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "rm-body",
+					role: "tabpanel",
+					children: [
+						tab === "share" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: ["Anyone with this link joins this desk live: presence, cursors, decisions and the Ghost Tray.", room.hasToken() ? " It carries this room's token, so share it only with people you trust." : ""] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, {
+							label: "Room link",
+							value: link,
+							testid: "room-share-link"
+						})] }),
+						tab === "bot" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
+								"Point a Google Meet bot or any webhook at this board. It can post live transcript lines and propose ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: "ghost" }),
+								" cards; a person drops or dismisses them. Bots never edit people's cards or decisions."
+							] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, {
+								label: "Ingest URL",
+								value: ingest,
+								testid: "room-ingest-url"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "rm-row",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+										className: "rm-field",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Bot name" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											value: bot,
+											maxLength: 32,
+											onChange: (e) => setBot(e.target.value),
+											"data-testid": "room-bot-name"
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										className: "rm-btn",
+										"data-testid": "room-mint",
+										onClick: () => void mint(),
+										children: "Mint bot token"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										className: "rm-btn rm-primary",
+										"data-testid": "room-test-ghost",
+										onClick: () => void test(),
+										children: "Send test ghost"
+									})
+								]
+							}),
+							token && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, {
+								label: "Bot token (shown once)",
+								value: token,
+								testid: "room-bot-token",
+								secret: true
+							}),
+							note && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "rm-note",
+								role: "status",
+								"data-testid": "room-note",
+								children: note
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, {
+								label: "Transcript line",
+								value: curlT,
+								testid: "room-curl",
+								multiline: true
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, {
+								label: "Ghost card",
+								value: curlG,
+								multiline: true
+							})
+						] }),
+						tab === "hermes" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
+								"Bring a Hermes agent into this desk. It joins as a bot, reads the room over live SSE, and proposes ghost cards. In an active Hermes chat, paste the desk link and ask Hermes to call ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "room_join" }),
+								", or run the CLI one-liner below (",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("code", { children: "--setup" }),
+								" turns on owner-only mode after you confirm)."
+							] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, {
+								label: "In-chat prompt (room_join)",
+								value: `Join this Ripple room: ${link}`,
+								testid: "room-hermes-chat"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, {
+								label: "CLI one-liner",
+								value: hermes,
+								testid: "room-hermes-cmd",
+								multiline: true
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "rm-muted",
+								children: "Details: docs/JOIN.md in the ripple repo."
+							})
+						] })
+					]
+				})
+			]
+		})
+	});
+}
+function Copy({ label, value, testid, multiline, secret }) {
+	const [ok, setOk] = (0, import_react.useState)(false);
+	const copy = async () => {
+		try {
+			await navigator.clipboard.writeText(value);
+			setOk(true);
+			setTimeout(() => setOk(false), 1400);
+		} catch {}
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: `rm-copy${secret ? " is-secret" : ""}`,
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: "rm-copy-l",
+			children: label
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [multiline ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("pre", {
+			"data-testid": testid,
+			tabIndex: 0,
+			children: value
+		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+			readOnly: true,
+			value,
+			"data-testid": testid,
+			onFocus: (e) => e.currentTarget.select()
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+			type: "button",
+			className: "rm-btn",
+			onClick: () => void copy(),
+			children: ok ? "Copied" : "Copy"
+		})] })]
+	});
+}
+function srcdoc(html) {
+	return `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${CARD_CSP}"><style>body{margin:8px;font:13px system-ui;color:#ece8df;background:#16150f}</style>${html}`;
+}
+function CardBody({ g }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		g.body && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			className: "rm-gbody",
+			children: g.body
+		}),
+		g.url && /^https?:\/\//i.test(g.url) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+			className: "rm-glink",
+			href: g.url,
+			target: "_blank",
+			rel: "noopener noreferrer nofollow",
+			children: g.url
+		}),
+		g.html && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("iframe", {
+			className: "rm-frame",
+			title: `${g.title} preview`,
+			sandbox: "allow-scripts",
+			referrerPolicy: "no-referrer",
+			srcDoc: srcdoc(g.html),
+			"data-testid": "room-ghost-frame"
+		})
+	] });
+}
+function Checks({ g }) {
+	if (!g.checks) return null;
+	const all = g.checks.total > 0 && g.checks.passed === g.checks.total;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+		className: `rm-checks${all ? " is-ok" : ""}`,
+		"data-testid": "room-ghost-checks",
+		children: [
+			"checks ",
+			g.checks.passed,
+			"/",
+			g.checks.total
+		]
+	});
+}
+function GhostTray({ room, state }) {
+	const [openDropped, setOpenDropped] = (0, import_react.useState)(false);
+	if (!state.ghosts.length && !state.dropped.length) return null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "rm-tray",
+		"data-testid": "room-ghost-tray",
+		children: [
+			state.ghosts.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+				className: "rm-tray-h",
+				children: ["Ghost Tray ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: state.ghosts.length })]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "rm-ghosts",
+				children: state.ghosts.map((g) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+					className: "rm-ghost",
+					"data-testid": "room-ghost",
+					"data-kind": g.kind,
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "rm-badge",
+								title: g.source,
+								children: ["bot · ", g.bot]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: g.kind }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Checks, { g }),
+							g.done && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "rm-done",
+								children: "done"
+							})
+						] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", { children: g.title }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardBody, { g }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("footer", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							className: "rm-btn rm-primary",
+							"data-testid": "room-ghost-drop",
+							onClick: () => void room.drop(g.id),
+							children: "Drop"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							className: "rm-btn",
+							"data-testid": "room-ghost-dismiss",
+							onClick: () => void room.dismiss(g.id),
+							children: "Dismiss"
+						})] })
+					]
+				}, g.id))
+			}),
+			state.dropped.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "rm-dropped",
+				"data-testid": "room-dropped",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					className: "rm-btn",
+					"aria-expanded": openDropped,
+					onClick: () => setOpenDropped((o) => !o),
+					"data-testid": "room-dropped-toggle",
+					children: ["On the desk ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", {
+						"data-testid": "room-dropped-count",
+						children: state.dropped.length
+					})]
+				}), openDropped && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", { children: state.dropped.slice().reverse().map((c) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+					"data-testid": "room-dropped-card",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: c.title }),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("small", { children: [c.bot, c.revealedBy ? ` · dropped by ${c.revealedBy}` : ""] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CardBody, { g: c })
+					]
+				}, c.id)) })]
+			})
+		]
+	});
+}
+function TranscriptStrip({ state }) {
+	const [open, setOpen] = (0, import_react.useState)(false);
+	const end = (0, import_react.useRef)(null);
+	const lines = state.transcripts;
+	(0, import_react.useEffect)(() => {
+		if (open) end.current?.lastElementChild?.scrollIntoView({ block: "nearest" });
+	}, [open, lines.length]);
+	if (!lines.length) return null;
+	const last = lines[lines.length - 1];
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: `rm-transcript${open ? " is-open" : ""}`,
+		"data-testid": "room-transcript",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+			type: "button",
+			className: "rm-tline",
+			"aria-expanded": open,
+			onClick: () => setOpen((o) => !o),
+			"data-testid": "room-transcript-toggle",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "rm-tdot",
+					"aria-hidden": true
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+					className: "rm-tlast",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: last.speaker }),
+						" ",
+						last.text
+					]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: open ? "Hide" : `Transcript · ${lines.length}` })
+			]
+		}), open && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ol", {
+			ref: end,
+			children: lines.map((t) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+				className: t.final ? "" : "is-partial",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: t.speaker }),
+					" ",
+					t.text
+				]
+			}, t.id))
+		})]
+	});
+}
+function AskRippleBar({ room, state }) {
+	const [prompt, setPrompt] = (0, import_react.useState)("");
+	const [busy, setBusy] = (0, import_react.useState)(false);
+	const [err, setErr] = (0, import_react.useState)("");
+	const inputRef = (0, import_react.useRef)(null);
+	const st = state.agentStatus;
+	const thinking = busy || st?.state === "thinking";
+	(0, import_react.useEffect)(() => {
+		if (state.askOpen) inputRef.current?.focus();
+	}, [state.askOpen]);
+	const showStatus = st && (st.state === "thinking" || st.state === "capped" || st.state === "error");
+	if (!state.askOpen && !showStatus && !err) return null;
+	const submit = async (e) => {
+		e.preventDefault();
+		const text = prompt.trim();
+		if (!text || thinking) return;
+		setBusy(true);
+		setErr("");
+		const r = await room.ask(text);
+		setBusy(false);
+		if (r?.error) setErr(r.error);
+		else setPrompt("");
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "rm-ask",
+		"data-testid": "room-ask",
+		children: [state.askOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+			className: "rm-ask-form",
+			onSubmit: (e) => void submit(e),
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "rm-badge",
+					children: "@ripple"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+					ref: inputRef,
+					value: prompt,
+					maxLength: 2e3,
+					disabled: thinking,
+					placeholder: "Ask the shared room agent (canvas ghost card only, never audio)…",
+					"aria-label": "Ask @ripple",
+					"data-testid": "room-ask-input",
+					onChange: (e) => setPrompt(e.target.value),
+					onKeyDown: (e) => {
+						if (e.key === "Escape") room.setAskOpen(false);
+					}
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "submit",
+					className: "rm-btn rm-primary",
+					disabled: thinking || !prompt.trim(),
+					"data-testid": "room-ask-send",
+					children: thinking ? "Thinking…" : "Ask"
+				})
+			]
+		}), (showStatus || err) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			className: `rm-ask-status is-${err ? "error" : st?.state ?? "idle"}`,
+			role: "status",
+			"data-testid": "room-agent-status",
+			children: err || (st?.state === "thinking" ? "Ripple is drafting a ghost card…" : st?.detail || "")
+		})]
+	});
+}
+/** The room strip below a board's header: Ask @ripple, Ghost Tray, dropped cards, transcript. Renders nothing when empty. */
+function RoomStrip({ room, state, children }) {
+	if (!state.enabled) return null;
+	if (!(state.askOpen || state.agentStatus && state.agentStatus.state !== "idle") && !state.ghosts.length && !state.dropped.length && !state.transcripts.length && !children) return null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		className: "rm-strip rm-scope",
+		"aria-label": "Room",
+		"data-testid": "room-strip",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AskRippleBar, {
+				room,
+				state
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TranscriptStrip, { state }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GhostTray, {
+				room,
+				state
+			}),
+			children
+		]
+	});
+}
+// src/desk/board/contract.ts
+var isObj$1 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+var isBoard = (v) => isObj$1(v) && v.schema === "board/1" && typeof v.title === "string" && Array.isArray(v.views) && v.views.every((w) => isObj$1(w) && typeof w.id === "string" && typeof w.title === "string" && Array.isArray(w.blocks));
+var isLeaf = (x) => isObj$1(x) && "v" in x;
+/** The raw value of a cell, or null when hollow. */
+var raw$1 = (c) => isLeaf(c) ? c.v ?? null : c ?? null;
+var numOf = (c) => {
+	const r = raw$1(c);
+	return typeof r === "number" && Number.isFinite(r) ? r : null;
+};
+var provOf = (c) => isLeaf(c) ? c.v == null ? "unknown" : c.prov ?? "measured" : c == null ? "unknown" : "measured";
+var srcOf$1 = (c) => isLeaf(c) && c.src ? c.src : null;
+var grp = (n, d) => n.toLocaleString("en-US", {
+	minimumFractionDigits: d,
+	maximumFractionDigits: d
+});
+function fmtCell(c, f = "text") {
+	const r = raw$1(c);
+	if (r == null || r === "") return "—";
+	if (typeof r === "string") return r;
+	switch (f) {
+		case "int": return grp(Math.round(r), 0);
+		case "num": return grp(r, 1);
+		case "num2": return grp(r, 2);
+		case "num4": return r.toFixed(4);
+		case "pct": return `${grp(r, 1)}%`;
+		case "usd": return `$${grp(r, 0)}`;
+		case "usd2": return `$${grp(r, 2)}`;
+		default: return Number.isInteger(r) ? grp(r, 0) : grp(r, 2);
+	}
+}
+function sortRows(rows, col, dir) {
+	const s = dir === "asc" ? 1 : -1;
+	return [...rows].sort((a, b) => {
+		const x = raw$1(a.cells[col]), y = raw$1(b.cells[col]);
+		if (x == null && y == null) return a.id.localeCompare(b.id);
+		if (x == null) return 1;
+		if (y == null) return -1;
+		return typeof x === "number" && typeof y === "number" ? s * (x - y) : s * String(x).localeCompare(String(y));
+	});
+}
+/** Every figure of a view with its provenance: the Evidence sheet. */
+function evidenceOf(v) {
+	const out = [];
+	for (const b of v.blocks) {
+		if (b.t === "kpis") for (const k of b.items) out.push({
+			label: k.label,
+			value: fmtCell(k.value, k.fmt),
+			prov: provOf(k.value),
+			src: srcOf$1(k.value) ?? ""
+		});
+		if (b.t === "banner" || b.t === "note") for (const f of b.facts ?? []) out.push({
+			label: f.label,
+			value: fmtCell(f.value, f.fmt),
+			prov: provOf(f.value),
+			src: srcOf$1(f.value) ?? ""
+		});
+		if (b.t === "bars") for (const i of b.items) out.push({
+			label: `${b.title} · ${i.label}`,
+			value: fmtCell(i.value, i.fmt),
+			prov: provOf(i.value),
+			src: srcOf$1(i.value) ?? ""
+		});
+		if (b.t === "graph") for (const n of b.nodes) out.push({
+			label: n.label,
+			value: n.metric ?? n.statusLabel,
+			prov: "measured",
+			src: n.evidence?.[0] ?? ""
+		});
+		if (b.t === "table") {
+			for (const r of b.rows) for (const c of b.columns) if (isLeaf(r.cells[c.id])) out.push({
+				label: `${fmtCell(r.cells[b.columns[0].id])} · ${c.label}`,
+				value: fmtCell(r.cells[c.id], c.fmt),
+				prov: provOf(r.cells[c.id]),
+				src: srcOf$1(r.cells[c.id]) ?? ""
+			});
+		}
+	}
+	return out;
+}
+// src/desk/board/compat/physicsSnapshot.ts
+var obj = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+var arr = (v) => Array.isArray(v) ? v.filter(obj) : [];
+var leaf = (v) => obj(v) && "v" in v ? v : null;
+var num$1 = (v) => {
+	const l = leaf(v);
+	const x = l ? l.v : v;
+	return typeof x === "number" && Number.isFinite(x) ? x : null;
+};
+var cellOf = (v) => leaf(v) ?? (typeof v === "number" || typeof v === "string" ? v : null);
+var isPhysicsSnapshot = (v) => obj(v) && v.schema === "physics-snapshot/1" && obj(v.atlas) && Array.isArray(v.decisions);
+var GROUP_NAME = {
+	crm: "CRM",
+	project: "Project architecture",
+	cross: "Cross"
+};
+var FLAGGED = /block|quota|stuck|fail|retire/i;
+var usd0 = (n) => `$${Math.round(n).toLocaleString("en-US")}`;
+var usd2 = (n) => `$${n.toLocaleString("en-US", {
+	minimumFractionDigits: 2,
+	maximumFractionDigits: 2
+})}`;
+var cap = (n) => n % 1e3 === 0 ? `$${n / 1e3}k` : usd0(n);
+var str$1 = (v) => typeof v === "string" ? v : typeof v === "number" ? String(v) : "";
+/** The decided action: `live.now`, else the first blocked decision. */
+function nowBanner(live, s) {
+	const now = live && obj(live.now) ? live.now : null;
+	if (now && str$1(now.sentence) && str$1(now.verb)) {
+		const facts = [
+			{
+				label: "Action",
+				value: str$1(now.verb)
+			},
+			...str$1(now.owner) ? [{
+				label: "Owner",
+				value: str$1(now.owner)
+			}] : [],
+			{
+				label: "At stake",
+				value: cellOf(now.usd_at_stake),
+				fmt: "usd"
+			}
+		];
+		return {
+			t: "banner",
+			id: "now",
+			kicker: "Decided action",
+			title: str$1(now.sentence),
+			sub: str$1(now.rule) ? `Rule: ${str$1(now.rule).replace(/_/g, " ")}` : void 0,
+			tone: "warn",
+			facts
+		};
+	}
+	const d = arr(s.decisions).find((x) => /block/i.test(String(x.status)));
+	if (!d) return null;
+	return {
+		t: "banner",
+		id: "now",
+		kicker: "Next decision",
+		title: String(d.title ?? d.id),
+		sub: str$1(d.why) || void 0,
+		tone: "warn",
+		facts: str$1(d.owner) ? [{
+			label: "Owner",
+			value: str$1(d.owner)
+		}] : []
+	};
+}
+/** #49: actual spend by track; the planned cap only as a clearly labelled fallback. Never mixed with the credit runway. */
+function spendBlock(s, hasRunway) {
+	const burn = obj(s.telemetry) && obj(s.telemetry.burn) ? s.telemetry.burn : null;
+	if (!burn) return null;
+	const budget = num$1(burn.budget_usd) ?? 5e3, spent = num$1(burn.spent_usd), remaining = num$1(burn.remaining_usd);
+	const sep = hasRunway ? "The $90k credit runway above is a separate budget from the $5k Stage-1 cap." : "The credit balance and freeze date are not in this snapshot, so no runway is drawn.";
+	const actual = arr(burn.actual_by_track).filter((t) => (num$1(t.usd) ?? 0) > 0);
+	if (actual.length) {
+		const total = actual.reduce((a, t) => a + (num$1(t.usd) ?? 0), 0);
+		const sub = [
+			spent != null ? `spent ${usd2(spent)}${remaining != null ? ` · remaining ${usd0(remaining)} of ${cap(budget)}` : ""}` : "",
+			burn.allocations_superseded ? "The Dec 8 $5k Stage-1 plan was superseded once PLE Vertex sweeps began." : "",
+			sep
+		].filter(Boolean).join(" · ");
+		return {
+			t: "bars",
+			id: "spend",
+			title: `Actual spend by track · ${usd0(total)} total`,
+			sub,
+			items: actual.map((t) => ({
+				id: String(t.track ?? t.label),
+				label: String(t.label ?? t.track),
+				value: {
+					v: num$1(t.usd),
+					prov: "measured",
+					src: str$1(t.source) || void 0
+				},
+				fmt: "usd",
+				pct: num$1(t.share_pct)
+			}))
+		};
+	}
+	const alloc = arr(burn.allocations);
+	const hard = num$1(burn.llm_hard_cap_usd);
+	return {
+		t: "bars",
+		id: "spend",
+		title: `Planned Stage-1 cap (not actual spend) · ${cap(budget)}`,
+		sub: [
+			spent != null ? `spent ${usd2(spent)}` : "",
+			hard != null ? `LLM hard cap ${usd0(hard)}` : "",
+			"Allocation bars are the committed Stage-1 plan, not actual spend.",
+			sep
+		].filter(Boolean).join(" · "),
+		items: alloc.map((a) => ({
+			id: String(a.problem),
+			label: `${String(a.problem)} planned`,
+			value: {
+				v: num$1(a.usd),
+				prov: "projected"
+			},
+			fmt: "usd",
+			pct: num$1(a.share_pct)
+		}))
+	};
+}
+var TONES = {
+	ok: "ok",
+	good: "ok",
+	pass: "ok",
+	green: "ok",
+	teal: "ok",
+	warn: "warn",
+	warning: "warn",
+	amber: "warn",
+	bad: "bad",
+	fail: "bad",
+	coral: "bad",
+	red: "bad",
+	pilot: "pilot",
+	gold: "pilot",
+	pending: "pending",
+	unknown: "pending",
+	neutral: "neutral"
+};
+var tone = (v, d = "neutral") => TONES[String(v ?? "").toLowerCase()] ?? d;
+var strs = (v) => Array.isArray(v) ? v.map((x) => obj(x) ? str$1(x.text ?? x.label ?? x.id) : String(x)).filter(Boolean) : void 0;
+/** Tolerant mapper: whatever the publisher sends as a layered causal graph becomes a generic `graph` block. */
+function graphBlock(src) {
+	if (!obj(src)) return null;
+	const nodesIn = arr(src.nodes), edgesIn = arr(src.edges ?? src.links);
+	if (!nodesIn.length) return null;
+	let colsIn = arr(src.columns ?? src.layers);
+	if (!colsIn.length) colsIn = [...new Set(nodesIn.map((n) => String(n.col ?? n.layer ?? n.column ?? "1")))].map((id) => ({ id }));
+	const columns = colsIn.map((c) => ({
+		id: String(c.id),
+		title: String(c.title ?? c.label ?? c.id),
+		subtitle: str$1(c.subtitle ?? c.sub) || void 0
+	}));
+	const first = columns[0].id;
+	const nodes = nodesIn.map((n) => ({
+		id: String(n.id),
+		col: String(n.col ?? n.layer ?? n.column ?? first),
+		group: str$1(n.group) || void 0,
+		label: String(n.label ?? n.name ?? n.id),
+		sub: str$1(n.sub ?? n.subtitle) || void 0,
+		metric: n.metric != null ? String(obj(n.metric) ? n.metric.v ?? "" : n.metric) || void 0 : void 0,
+		status: tone(n.status ?? n.tone),
+		statusLabel: String(n.statusLabel ?? n.status_label ?? n.status ?? ""),
+		summary: String(n.summary ?? n.desc ?? ""),
+		evidence: strs(n.evidence),
+		focuses: strs(n.focuses)
+	}));
+	const ids = new Set(nodes.map((n) => n.id));
+	const edges = edgesIn.filter((e) => ids.has(String(e.from ?? e.source)) && ids.has(String(e.to ?? e.target))).map((e) => ({
+		from: String(e.from ?? e.source),
+		to: String(e.to ?? e.target),
+		tone: tone(e.tone ?? e.status),
+		weight: num$1(e.weight) ?? void 0,
+		note: str$1(e.note ?? e.label) || void 0,
+		focuses: strs(e.focuses)
+	}));
+	const rankings = arr(src.rankings).map((r) => ({
+		id: String(r.id),
+		title: String(r.title ?? r.id),
+		items: arr(r.items).map((i) => ({
+			nodeId: i.nodeId != null ? String(i.nodeId) : i.node_id != null ? String(i.node_id) : void 0,
+			label: String(i.label ?? i.nodeId ?? ""),
+			value: String(obj(i.value) ? i.value.v ?? "" : i.value ?? ""),
+			pct: Math.max(0, Math.min(100, num$1(i.pct) ?? 0)),
+			tone: tone(i.tone)
+		}))
+	}));
+	const focuses = arr(src.focuses ?? src.focus_filters).map((f) => ({
+		id: String(f.id),
+		label: String(f.label ?? f.id)
+	}));
+	const excluded = arr(src.excluded).map((x) => ({
+		id: String(x.id),
+		title: String(x.title ?? x.id),
+		reason: String(x.reason ?? ""),
+		impact: String(x.impact ?? "")
+	}));
+	return {
+		t: "graph",
+		id: "causal-graph",
+		title: "Causal Graph",
+		sub: str$1(src.sub ?? src.subtitle) || void 0,
+		updated: str$1(src.updated ?? src.as_of) || void 0,
+		columns,
+		nodes,
+		edges,
+		focuses: focuses.length ? focuses : void 0,
+		rankings: rankings.length ? rankings : void 0,
+		excluded: excluded.length ? excluded : void 0
+	};
+}
+function atlasBlock(s) {
+	const items = arr(s.atlas.items).map((i) => ({
+		id: String(i.id),
+		name: String(i.name ?? i.id),
+		kind: String(i.kind ?? "node"),
+		group: String(i.layer ?? "cross"),
+		cluster: i.lane ? String(i.lane) : void 0,
+		status: i.status != null ? String(i.status) : void 0,
+		tone: FLAGGED.test(String(i.status ?? "")) && !/^DONE/i.test(String(i.status ?? "")) ? "bad" : void 0,
+		desc: i.desc,
+		src: i.src,
+		owner: i.owner,
+		next: i.next
+	}));
+	return {
+		t: "atlas",
+		id: "atlas",
+		groups: [...new Set(items.map((i) => i.group))].map((id) => ({
+			id,
+			name: GROUP_NAME[id] ?? id
+		})),
+		items,
+		links: arr(s.atlas.links).map((l) => ({
+			from: String(l.from),
+			to: String(l.to),
+			relation: String(l.relation ?? "related")
+		}))
+	};
+}
+function runwayKpis(live, burn) {
+	const rw = live && obj(live.cost) && obj(live.cost.runway) ? live.cost.runway : null;
+	const remaining = rw ? cellOf(rw.credit_remaining) : burn ? {
+		v: num$1(burn.credit_remaining_usd),
+		prov: "estimated"
+	} : null;
+	const daily = rw ? cellOf(rw.daily_burn) : burn ? {
+		v: num$1(burn.daily_burn_rate_usd),
+		prov: "measured"
+	} : null;
+	const days = rw ? cellOf(rw.days_to_freeze) : burn ? {
+		v: num$1(burn.days_to_freeze),
+		prov: "measured"
+	} : null;
+	if (remaining == null && daily == null && days == null) return [];
+	const target = rw ? num$1(rw.target_daily) : burn ? num$1(burn.target_daily_pace_usd) : null;
+	const d = num$1(daily), pace = d != null && target ? d / target * 100 : rw ? num$1(rw.pace_pct) : burn ? num$1(burn.credit_utilization_pace_pct) : null;
+	const under = pace != null && pace < 100 ? "warn" : void 0;
+	return [
+		{
+			id: "credit",
+			label: "Credit remaining",
+			value: remaining ?? null,
+			fmt: "usd",
+			sub: "of the $90k credit grant · separate from the $5k Stage-1 cap",
+			tone: under
+		},
+		{
+			id: "daily",
+			label: "Burn / day",
+			value: daily ?? null,
+			fmt: "usd2",
+			sub: target != null ? `target ${usd0(target)} / day` : void 0,
+			tone: under
+		},
+		{
+			id: "freeze",
+			label: "Days to freeze",
+			value: days ?? null,
+			fmt: "num",
+			sub: "at the current burn"
+		},
+		{
+			id: "pace",
+			label: "Pace vs target",
+			value: pace != null ? {
+				v: Number(pace.toFixed(2)),
+				prov: "projected"
+			} : null,
+			fmt: "pct",
+			sub: under ? "under-using the credit" : void 0,
+			tone: under
+		}
+	];
+}
+function liveViews(live, s) {
+	const views = [];
+	const burn = obj(s.telemetry) && obj(s.telemetry.burn) ? s.telemetry.burn : null;
+	const cost = live && obj(live.cost) ? live.cost : {}, ple = live && obj(live.ple) ? live.ple : {};
+	const tasks = arr(ple.tasks), th = typeof ple.threshold === "number" ? ple.threshold : .9;
+	const atTarget = tasks.filter((t) => (num$1(t.current) ?? -1) >= th).length;
+	const kag = arr(cost.kaggle)[0];
+	const lb = obj(ple.leaderboard) ? ple.leaderboard : null;
+	const blocks = [];
+	const banner = nowBanner(live, s);
+	if (banner) blocks.push(banner);
+	const rk = runwayKpis(live, burn);
+	const kpis = [...rk];
+	if (live) {
+		kpis.push({
+			id: "burn",
+			label: "Burn / hr",
+			value: cellOf(cost.burn_hr),
+			fmt: "usd2"
+		});
+		kpis.push({
+			id: "quality",
+			label: `Tasks ≥ ${th}`,
+			value: {
+				v: atTarget,
+				prov: "measured"
+			},
+			fmt: "int",
+			sub: `of ${tasks.length}`
+		});
+		if (lb) {
+			const lead = num$1(lb.leader), ours = num$1(lb.ours) ?? num$1(lb.best_dev_mean);
+			kpis.push({
+				id: "lbgap",
+				label: "Gap to #1",
+				value: lead != null && ours != null ? {
+					v: Number((lead - ours).toFixed(4)),
+					prov: "measured"
+				} : null,
+				fmt: "num4",
+				sub: num$1(lb.ours) == null && ours != null ? "best dev mean vs #1 (no submission yet)" : void 0,
+				goto: "leaderboard"
+			});
+		}
+		if (kag) kpis.push({
+			id: "gap",
+			label: String(kag.name ?? "Standing") + " gap",
+			value: cellOf(kag.gap_pct),
+			fmt: "pct",
+			goto: "standings"
+		});
+	}
+	if (kpis.length) blocks.push({
+		t: "kpis",
+		items: kpis
+	});
+	const spend = spendBlock(s, rk.length > 0);
+	if (spend) blocks.push(spend);
+	const taskCols = [
+		{
+			id: "id",
+			label: "Task"
+		},
+		{
+			id: "status",
+			label: "Status"
+		},
+		{
+			id: "current",
+			label: "Current",
+			fmt: "num4",
+			num: true,
+			phone: true
+		},
+		{
+			id: "baseline",
+			label: "Baseline",
+			fmt: "num4",
+			num: true,
+			phone: true
+		},
+		{
+			id: "trap",
+			label: "Trap"
+		}
+	];
+	if (live) {
+		const taskRows = tasks.map((t) => {
+			const cur = num$1(t.current);
+			return {
+				id: String(t.id),
+				tone: cur != null && cur >= th ? "ok" : void 0,
+				cells: {
+					id: String(t.id),
+					status: String(t.status_code ?? "unknown"),
+					current: cellOf(t.current),
+					baseline: cellOf(t.baseline),
+					trap: cellOf(t.trap)
+				}
+			};
+		});
+		blocks.push({
+			t: "table",
+			id: "tasks",
+			title: "Tasks",
+			columns: taskCols,
+			rows: taskRows,
+			sort: {
+				col: "current",
+				dir: "desc"
+			}
+		});
+	}
+	if (blocks.length) views.push({
+		id: "overview",
+		title: "Overview",
+		blocks
+	});
+	if (!live) return views;
+	const arms = arr(ple.arms);
+	const lbBlocks = [{
+		t: "chart",
+		id: "pareto",
+		kind: "scatter",
+		title: "Accuracy vs cost per task",
+		sub: "Local dev scores only. The leaderboard is shown separately and never on this axis.",
+		x: {
+			label: "$ / task",
+			log: true
+		},
+		y: {
+			label: "mean score",
+			min: 0,
+			max: 1
+		},
+		series: [{
+			name: "arms",
+			points: arms.map((a) => ({
+				x: num$1(a.usd_per_task),
+				y: num$1(a.mean),
+				label: String(a.label ?? a.id),
+				r: num$1(a.cliff_calls) ?? 0
+			}))
+		}]
+	}];
+	if (lb) {
+		const facts = [
+			{
+				label: "#1 on the leaderboard",
+				value: cellOf(lb.leader),
+				fmt: "num4"
+			},
+			{
+				label: "Ours (submitted)",
+				value: cellOf(lb.ours),
+				fmt: "num4"
+			},
+			{
+				label: str$1(lb.best_dev_profile) ? `Best local dev · ${str$1(lb.best_dev_profile)}` : "Best local dev",
+				value: cellOf(lb.best_dev_mean),
+				fmt: "num4"
+			}
+		];
+		lbBlocks.push({
+			t: "note",
+			id: "leaderboard-ref",
+			title: "Leaderboard reference",
+			sub: "A different scorer from the local scores plotted above. Not comparable on the same axis.",
+			facts
+		});
+	}
+	lbBlocks.push({
+		t: "table",
+		id: "arms",
+		title: "Profiles",
+		columns: [
+			{
+				id: "label",
+				label: "Profile"
+			},
+			{
+				id: "mean",
+				label: "Mean",
+				fmt: "num4",
+				num: true,
+				phone: true
+			},
+			{
+				id: "n",
+				label: "n",
+				fmt: "int",
+				num: true,
+				phone: true
+			},
+			{
+				id: "usd",
+				label: "$/task",
+				fmt: "usd2",
+				num: true,
+				phone: true
+			},
+			{
+				id: "cache",
+				label: "Cache",
+				fmt: "pct",
+				num: true
+			},
+			{
+				id: "cliff",
+				label: "Cliff calls",
+				fmt: "int",
+				num: true
+			}
+		],
+		rows: arms.map((a) => ({
+			id: String(a.id),
+			cells: {
+				label: String(a.label ?? a.id),
+				mean: cellOf(a.mean),
+				n: typeof a.n === "number" ? a.n : null,
+				usd: cellOf(a.usd_per_task),
+				cache: cellOf(a.cache_pct),
+				cliff: cellOf(a.cliff_calls)
+			}
+		})),
+		sort: {
+			col: "mean",
+			dir: "desc"
+		}
+	});
+	views.push({
+		id: "leaderboard",
+		title: "Leaderboard",
+		blocks: lbBlocks
+	});
+	const vms = arr(cost.vms);
+	views.push({
+		id: "fleet",
+		title: "Runs / Fleet",
+		blocks: [{
+			t: "table",
+			id: "vms",
+			title: "Machines",
+			columns: [
+				{
+					id: "name",
+					label: "Machine"
+				},
+				{
+					id: "tier",
+					label: "Tier"
+				},
+				{
+					id: "usd_hr",
+					label: "$/hr",
+					fmt: "usd2",
+					num: true,
+					phone: true
+				},
+				{
+					id: "sc",
+					label: "Score/$",
+					fmt: "num",
+					num: true,
+					phone: true
+				},
+				{
+					id: "cache",
+					label: "Cache",
+					fmt: "pct",
+					num: true
+				},
+				{
+					id: "cliff",
+					label: "Cliff calls",
+					fmt: "int",
+					num: true
+				},
+				{
+					id: "action",
+					label: "Action",
+					phone: true
+				}
+			],
+			rows: vms.map((m) => ({
+				id: String(m.name),
+				tone: (num$1(m.cliff_calls) ?? 0) > 0 ? "warn" : void 0,
+				cells: {
+					name: String(m.name),
+					tier: String(m.tier ?? ""),
+					usd_hr: cellOf(m.usd_hr),
+					sc: cellOf(m.sc_per_usd),
+					cache: cellOf(m.cache_pct),
+					cliff: cellOf(m.cliff_calls),
+					action: String(m.action ?? "")
+				}
+			})),
+			sort: {
+				col: "usd_hr",
+				dir: "desc"
+			}
+		}]
+	});
+	views.push({
+		id: "standings",
+		title: "Standings",
+		blocks: [{
+			t: "table",
+			id: "kaggle",
+			title: "Competitions",
+			columns: [
+				{
+					id: "name",
+					label: "Competition"
+				},
+				{
+					id: "ours",
+					label: "Ours",
+					fmt: "int",
+					num: true,
+					phone: true
+				},
+				{
+					id: "leader",
+					label: "Leader",
+					fmt: "int",
+					num: true,
+					phone: true
+				},
+				{
+					id: "gap",
+					label: "Gap",
+					fmt: "pct",
+					num: true,
+					phone: true
+				},
+				{
+					id: "subs",
+					label: "Subs",
+					fmt: "int",
+					num: true
+				},
+				{
+					id: "prize",
+					label: "Prize",
+					fmt: "usd",
+					num: true
+				}
+			],
+			rows: arr(cost.kaggle).map((k) => ({
+				id: String(k.slug ?? k.name),
+				cells: {
+					name: String(k.name),
+					ours: cellOf(k.ours),
+					leader: cellOf(k.leader),
+					gap: cellOf(k.gap_pct),
+					subs: cellOf(k.subs),
+					prize: typeof k.prize_usd === "number" ? k.prize_usd : null
+				}
+			})),
+			sort: {
+				col: "gap",
+				dir: "asc"
+			}
+		}]
+	});
+	return views;
+}
+function physicsToBoard(s) {
+	const live = obj(s.live) && obj(s.live.cost) && obj(s.live.ple) ? s.live : null;
+	const graph = graphBlock(obj(s.live) && s.live.causal_graph || s.featureGraph);
+	return {
+		schema: "board/1",
+		id: String(s.board ?? "board"),
+		title: "Physics Control Center",
+		as_of: live?.as_of,
+		views: [
+			...liveViews(live, s),
+			...graph ? [{
+				id: "causal-graph",
+				title: "Causal Graph",
+				blocks: [graph]
+			}] : [],
+			{
+				id: "atlas",
+				title: "Atlas",
+				blocks: [atlasBlock(s)]
+			},
+			{
+				id: "decisions",
+				title: "Decisions",
+				blocks: [{
+					t: "decisions",
+					id: "decisions",
+					items: arr(s.decisions).map((d) => ({
+						id: String(d.id),
+						title: String(d.title ?? d.id),
+						status: String(d.status ?? ""),
+						why: String(d.why ?? ""),
+						owner: d.owner,
+						tone: /block/i.test(String(d.status)) ? "bad" : void 0,
+						actions: arr(d.actions).map((a) => ({ kind: String(a.kind) }))
+					}))
+				}]
+			}
+		]
+	};
+}
+// src/desk/board/compat/index.ts
+/** Any known payload -> `board/1`, or null when the payload is not a board. `board/1` passes through untouched. */
+function toBoard(payload, id, name) {
+	if (isBoard(payload)) return payload;
+	if (isPhysicsSnapshot(payload)) {
+		const b = physicsToBoard(payload);
+		return {
+			...b,
+			id,
+			title: name || b.title
+		};
+	}
+	return null;
+}
 // node_modules/@kvnloo/canvas-wm/src/types.ts
 /** What a window shows. The renderer owns the mapping from kind to component. */
 var WINDOW_KINDS = [
@@ -1037,8 +3394,6 @@ function restore(text) {
 	};
 }
 // src/desk/pyramid.ts
-var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
-var import_client = require_client();
 var grid = (w, h, ts) => ({
 	cols: Math.ceil(w / ts),
 	rows: Math.ceil(h / ts)
@@ -1912,7 +4267,6 @@ async function openBoard(store, id) {
 	return b;
 }
 // src/desk/md.tsx
-var import_jsx_runtime = require_jsx_runtime();
 /**
 * Markdown and code as React nodes. No HTML string is ever built, so nothing in the source can inject markup:
 * text is text, links keep only http(s)/mailto/relative hrefs. A small subset on purpose (what notes and READMEs use).
@@ -37279,8 +39633,152 @@ function TakuWindowBody({ view, slotKey, compact = false }) {
 		case "tailnet": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TakuTailnetView, {});
 	}
 }
+// src/desk/appwin.tsx
+/**
+* An `app` window: MCP Apps (SEP-1865) and ephemeral-ui cards as desk windows, rendered by apps-host's own `AppCardNode`.
+* The desk has no P2P room, so the room here is in memory: it holds the card and its HTML blob. Calls need the
+* owner's machine (`hermes ripple open` serves `/ripple-config.json` with a sandbox origin and a bridge); with no
+* sandbox origin the window says so instead of faking a view. The View never runs on the desk's own origin.
+*/
+var VIEWER = {
+	peerId: "desk",
+	ownerPeerId: "desk",
+	name: "desk",
+	device: "desk",
+	role: "room"
+};
+var LocalAppRoom = class {
+	viewer = VIEWER;
+	cardMap = /* @__PURE__ */ new Map();
+	callMap = /* @__PURE__ */ new Map();
+	blobs = /* @__PURE__ */ new Map();
+	subs = /* @__PURE__ */ new Set();
+	callSubs = /* @__PURE__ */ new Set();
+	cards() {
+		return [...this.cardMap.values()];
+	}
+	card(id) {
+		return this.cardMap.get(id);
+	}
+	onChange(h) {
+		this.subs.add(h);
+		return () => {
+			this.subs.delete(h);
+		};
+	}
+	putCard(c) {
+		this.cardMap.set(c.id, c);
+		this.subs.forEach((f) => f());
+	}
+	async getBlob(ref) {
+		const b = this.blobs.get(ref.sha256);
+		if (!b) throw new Error("blob not in this room");
+		return b;
+	}
+	async putBlob(bytes, mime) {
+		const d = await crypto.subtle.digest("SHA-256", bytes);
+		const sha256 = [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, "0")).join("");
+		this.blobs.set(sha256, bytes);
+		return {
+			sha256,
+			size: bytes.length,
+			mime
+		};
+	}
+	calls() {
+		return [...this.callMap.values()];
+	}
+	call(id) {
+		return this.callMap.get(id);
+	}
+	onCall(h) {
+		this.callSubs.add(h);
+		return () => {
+			this.callSubs.delete(h);
+		};
+	}
+	putCall(c) {
+		this.callMap.set(c.id, c);
+		this.callSubs.forEach((f) => f(c));
+		this.subs.forEach((f) => f());
+	}
+};
+/** The one built-in app: a counter, as ephemeral-ui (pure HTML, no tools), so the window kind is demonstrable anywhere. */
+var COUNTER_HTML = `<!doctype html><meta charset=utf-8><body style="margin:0;font:15px system-ui;background:#10151b;color:#d7dde5;display:grid;place-items:center;height:100vh">
+<div style="text-align:center"><div id=n style="font-size:56px;font-weight:700">0</div><button id=b style="font:inherit;padding:8px 18px;border-radius:8px;border:1px solid #4a7bd0;background:#27406f;color:inherit">+1</button><p style="opacity:.6">ephemeral-ui app window</p></div>
+<script>let n=0;b.onclick=()=>{n++;document.getElementById("n").textContent=n}<\/script>`;
+async function fixture(room, id) {
+	return {
+		id,
+		type: "app",
+		x: 0,
+		y: 0,
+		w: 480,
+		h: 360,
+		createdAt: 0,
+		rev: 1,
+		state: "live",
+		author: {
+			peerId: "desk",
+			kind: "human",
+			name: "desk"
+		},
+		data: {
+			title: "Counter",
+			source: "ephemeral-ui",
+			app: {
+				id: "counter",
+				kind: "ephemeral-ui"
+			},
+			html: await room.putBlob(new TextEncoder().encode(COUNTER_HTML), "text/html"),
+			csp: {},
+			tools: [],
+			runsOn: {
+				peerId: "desk",
+				name: "desk",
+				machine: "this desk"
+			},
+			calls: []
+		}
+	};
+}
+var sandbox;
+/** `/ripple-config.json`: only a page served by its owner's `hermes ripple open` has a sandbox origin. */
+var sandboxOrigin = () => sandbox ??= fetch("/ripple-config.json").then((r) => r.ok ? r.json() : {}, () => ({})).then((c) => c.sandboxOrigin);
+function AppWindow({ app, title }) {
+	const room = (0, import_react.useMemo)(() => new LocalAppRoom(), []);
+	const [card, setCard] = (0, import_react.useState)();
+	const [origin, setOrigin] = (0, import_react.useState)(void 0);
+	(0, import_react.useEffect)(() => {
+		fixture(room, `app-${app}`).then((c) => {
+			room.putCard(c);
+			setCard(c);
+		});
+	}, [room, app]);
+	(0, import_react.useEffect)(() => {
+		sandboxOrigin().then((o) => setOrigin(o ?? null));
+	}, []);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "dk-app",
+		"data-testid": `app-${app}`,
+		"data-sandbox": origin ? "ready" : origin === null ? "none" : "probing",
+		"data-scroll": true,
+		children: card && origin ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppCardNode, {
+			card,
+			room,
+			sandboxOrigin: origin
+		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "dk-note",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: title }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("br", {}),
+				origin === null ? "This app runs in a sandbox on a separate origin. Open the desk with `hermes ripple open` to get one; static hosts have none." : "…"
+			]
+		})
+	});
+}
 // src/desk/windows.tsx
-var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-CzK-EPgs.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3])));
+var GlbView = (0, import_react.lazy)(() => __vitePreload(() => import("./glb-BM3HIG2k.js").then((m) => ({ default: m.GlbView })), __vite__mapDeps([0,1,2,3,4,5])));
 /**
 * What a window shows, by kind. `dzi` draws nothing here: its pixels come from the desk's one tile canvas,
 * which sits under the window chrome. Everything heavy is lazy or attribute-driven: `<video>` is played and
@@ -37319,11 +39817,16 @@ function WindowBody({ win, src, bus, compact }) {
 			preload: "none"
 		});
 		case "pdf":
-		case "web": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Frame, {
-			win,
-			src,
-			bus: p.demo ? bus : void 0
-		});
+		case "web":
+			if (typeof p.app === "string") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppWindow, {
+				app: p.app,
+				title: win.title
+			});
+			return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Frame, {
+				win,
+				src,
+				bus: p.demo ? bus : void 0
+			});
 		case "glb": return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_react.Suspense, {
 			fallback: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "dk-note",
@@ -37802,6 +40305,54 @@ function WinTelemetry({ s }) {
 		]
 	});
 }
+// src/desk/VoiceRibbon.tsx
+var LABEL = {
+	idle: "z0live",
+	listening: "listening",
+	hearing: "hearing",
+	thinking: "thinking",
+	speaking: "speaking",
+	offline: ""
+};
+/**
+* The whisper-thin bottom edge: what z0live hears, says and is working on. It yields to the Attention
+* stage's own voice pill when that stage is mounted (`window.__rippleStage`), so there is only ever one.
+*/
+function VoiceRibbon({ s }) {
+	if (s.phase === "offline" || window.__rippleStage) return null;
+	const line = s.phase === "speaking" || s.phase === "thinking" ? s.said ?? s.heard : s.heard ?? s.said;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "vr",
+		"data-phase": s.phase,
+		"data-source": s.source ?? "voice",
+		"data-partial": s.partial ? "1" : "0",
+		"data-testid": "voice-ribbon",
+		role: "status",
+		"aria-live": "polite",
+		"data-chrome": true,
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {
+				className: "vr-orb",
+				"aria-hidden": true,
+				style: { ["--lvl"]: s.level ?? 0 }
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("b", { children: [s.source && s.source !== "voice" ? `${s.source} · ` : "", LABEL[s.phase]] }),
+			line && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "vr-line",
+				children: line
+			}),
+			s.delegation && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+				className: "vr-del",
+				title: s.delegation.id,
+				children: [
+					"⟶ ",
+					s.delegation.title,
+					s.delegation.status ? ` · ${s.delegation.status}` : ""
+				]
+			})
+		]
+	});
+}
 // src/desk/takuBrand.tsx
 /**
 * Co-brand identity system for `Ripple × Taku OS`.
@@ -38277,7 +40828,7 @@ var THEMES = [
 	}
 ];
 var isTheme = (v) => v === "a" || v === "b" || v === "c" || v === "taku";
-var pickTheme = (boardId) => {
+var pickTheme = (boardId = "") => {
 	const q = new URLSearchParams(location.search).get("theme");
 	if (isTheme(q)) return q;
 	if (boardId === "taku") return "taku";
@@ -38413,6 +40964,17 @@ function Desk({ initial, store, test, film = false }) {
 	}, [persist]);
 	const dispatchRef = (0, import_react.useRef)(dispatch);
 	dispatchRef.current = dispatch;
+	const boardListRef = (0, import_react.useRef)(boardList);
+	boardListRef.current = boardList;
+	const voice = useVoiceBridge({
+		enabled: !test,
+		board: () => ({
+			...boardRef.current,
+			camera: cam.current
+		}),
+		dispatch: (c) => dispatchRef.current(c),
+		boards: () => boardListRef.current
+	});
 	/** First paint: if the saved camera leaves the active workspace tiny (or off screen), fit it. Phones fit the focused window. */
 	const autofit = (0, import_react.useCallback)(() => {
 		const b = boardRef.current, c = cam.current, v = vp.current;
@@ -38871,6 +41433,18 @@ function Desk({ initial, store, test, film = false }) {
 	const focusTitle = ws.focus ? board.windows[ws.focus]?.title ?? "" : "";
 	const themeName = THEMES.find((t) => t.id === theme).name;
 	const focusWin = ws.focus ? board.windows[ws.focus] : Object.values(board.windows).find((w) => ws.order.includes(w.id));
+	const { room, state: rs } = useRoom(board.id, { hq: hasHq || board.id === "hq" });
+	const [invite, setInvite] = (0, import_react.useState)(false);
+	(0, import_react.useEffect)(() => {
+		room.where({ focusedNodeId: ws.focus ?? null });
+	}, [room, ws.focus]);
+	const [following, setFollowing] = useFollow(rs, (0, import_react.useCallback)((w) => {
+		const id = w.focusedNodeId;
+		if (id && boardRef.current.windows[id] && activeWorkspace(boardRef.current).focus !== id) dispatch({
+			t: "focus",
+			to: { id }
+		});
+	}, [dispatch]));
 	const phoneHqView = phone && hasHq && typeof focusWin?.props?.hqView === "string" ? focusWin.props.hqView : null;
 	const phoneTakuView = phone && hasTaku && typeof focusWin?.props?.takuView === "string" ? focusWin.props.takuView : null;
 	const wsWindows = ws.order.map((id) => board.windows[id]).filter((w) => Boolean(w));
@@ -39212,6 +41786,7 @@ function Desk({ initial, store, test, film = false }) {
 								"data-chrome": true,
 								children: hint
 							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(VoiceRibbon, { s: voice }),
 							phone && !phoneTakuView && pager.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
 								className: "dk-pager",
 								"data-chrome": true,
@@ -39240,8 +41815,36 @@ function Desk({ initial, store, test, film = false }) {
 							demoIds.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DemoDock, {
 								bus,
 								ids: demoIds
+							}),
+							rs.enabled && !phoneTakuView && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+								className: "dk-room",
+								"data-chrome": true,
+								"data-scroll": true,
+								"aria-label": "Room",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PresenceBar, {
+									room,
+									state: rs,
+									following,
+									onFollow: setFollowing,
+									onInvite: () => setInvite(true)
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RoomStrip, {
+									room,
+									state: rs
+								})]
 							})
 						]
+					}),
+					rs.enabled && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RemoteCursors, {
+						room,
+						state: rs
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						"data-chrome": true,
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(InviteSheet, {
+							room,
+							open: invite,
+							onClose: () => setInvite(false)
+						})
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sheet, {
 						open: help,
@@ -39381,6 +41984,234 @@ function WindowView({ p, n, win, bus, telemetry, leaving, focused, offset, onClo
 }
 /** Same-origin media cannot carry a header (video/img/iframe): they take the token in the query. */
 var srcOf = (s) => withT(s);
+// src/desk/surfaceSync.ts
+var PR_URL = /^https:\/\/github\.com\/([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)\/pull\/(\d+)(?:[/?#]\S*)?$/;
+var PR_ID = /^pr:([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)#(\d+)$/;
+var SAFE_ID = /^[A-Za-z0-9][A-Za-z0-9_:.-]{0,199}$/;
+var CARD = /^t_[0-9a-f]{4,32}$/;
+var HTTP_URL = /^https?:\/\/[^\s<>"'\\]{1,1990}$/;
+/** z0live focus -> the HQ stage's `focus_card` target, most specific first. */
+function stageTarget(state) {
+	const pr = state.pr_url ? PR_URL.exec(state.pr_url) : null;
+	if (pr) return `pr:${pr[1]}#${pr[2]}`;
+	if (state.thread_id && SAFE_ID.test(state.thread_id)) return CARD.test(state.thread_id) ? `card:${state.thread_id}` : `thread:${state.thread_id}`;
+	if (state.artifact_url && HTTP_URL.test(state.artifact_url)) return `artifact:${state.artifact_url}`;
+	if (state.board && CARD.test(state.board)) return `card:${state.board}`;
+	return null;
+}
+/** HQ stage spotlight -> canonical attention fields (no surface/updated_at/actor: z0live stamps those). */
+function focusFromStage(detail) {
+	if (typeof detail !== "object" || detail === null) return null;
+	const d = detail;
+	if (typeof d.id !== "string") return null;
+	const out = {};
+	const [prefix, ...rest] = d.id.split(":");
+	const value = rest.join(":");
+	const pr = PR_ID.exec(d.id);
+	if (pr) {
+		out.pr_url = `https://github.com/${pr[1]}/pull/${pr[2]}`;
+		out.repo = pr[1];
+	} else if (typeof d.url === "string" && PR_URL.test(d.url)) {
+		out.pr_url = d.url;
+		out.repo = PR_URL.exec(d.url)[1];
+	} else if ((prefix === "card" || prefix === "thread") && SAFE_ID.test(value)) out.thread_id = value;
+	else if (prefix === "artifact" && HTTP_URL.test(value)) out.artifact_url = value;
+	if (!out.artifact_url && !out.pr_url && typeof d.url === "string" && HTTP_URL.test(d.url)) out.artifact_url = d.url;
+	if (Object.keys(out).length === 0) return null;
+	if (typeof d.title === "string" && d.title.trim()) out.title = d.title.trim().replace(/\s+/g, " ").slice(0, 200);
+	return out;
+}
+/** Incremental SSE parser: feed text chunks, get whole frames. */
+function sseParser(onFrame) {
+	let buffer = "";
+	return (chunk) => {
+		buffer += chunk.replace(/\r\n?/g, "\n");
+		let cut;
+		while ((cut = buffer.indexOf("\n\n")) >= 0) {
+			const block = buffer.slice(0, cut);
+			buffer = buffer.slice(cut + 2);
+			let event = "message";
+			let id;
+			const data = [];
+			for (const line of block.split("\n")) {
+				if (!line || line.startsWith(":")) continue;
+				const colon = line.indexOf(":");
+				const field = colon < 0 ? line : line.slice(0, colon);
+				const value = colon < 0 ? "" : line.slice(colon + 1).replace(/^ /, "");
+				if (field === "event") event = value;
+				else if (field === "data") data.push(value);
+				else if (field === "id") id = value;
+			}
+			if (data.length) onFrame({
+				...id !== void 0 ? { id } : {},
+				event,
+				data: data.join("\n")
+			});
+		}
+	};
+}
+function isEvent(v) {
+	if (typeof v !== "object" || v === null) return false;
+	const e = v;
+	return typeof e.id === "number" && (e.kind === "cast" || e.kind === "focus") && typeof e.state === "object" && e.state !== null && e.state.surface === e.target;
+}
+/** Start the bridge. Reconnects with backoff and resumes from the last event id; stops on 401/403. */
+function startSurfaceSync(o) {
+	const win = o.win ?? window;
+	const fetcher = o.fetcher ?? ((input, init) => fetch(input, init));
+	const headers = { authorization: `Bearer ${o.token}` };
+	let stopped = false;
+	let controller = null;
+	let last = null;
+	let published = "";
+	let pending = null;
+	let markReady = () => {};
+	const ready = new Promise((r) => {
+		markReady = r;
+	});
+	const publish = (focus) => {
+		const body = JSON.stringify({
+			surface: "ripple",
+			...focus
+		});
+		if (body === published) return;
+		published = body;
+		fetcher(`${o.origin}/v1/surface/focus`, {
+			method: "POST",
+			headers: {
+				...headers,
+				"content-type": "application/json"
+			},
+			body
+		}).then((r) => {
+			if (!r.ok) published = "";
+		}).catch(() => {
+			published = "";
+		});
+	};
+	const onStage = (e) => {
+		const focus = focusFromStage(e.detail);
+		if (!focus || stopped) return;
+		if (pending) clearTimeout(pending);
+		pending = setTimeout(() => {
+			pending = null;
+			publish(focus);
+		}, o.debounceMs ?? 150);
+	};
+	win.addEventListener("ripple:stage-focus", onStage);
+	const apply = (event) => {
+		if (event.kind !== "cast" || event.target !== "ripple") return;
+		const target = stageTarget(event.state);
+		if (!target) return;
+		const echo = focusFromStage({
+			id: target,
+			kind: target.split(":")[0],
+			title: event.state.title,
+			url: event.state.pr_url
+		});
+		if (echo) published = JSON.stringify({
+			surface: "ripple",
+			...echo
+		});
+		win.dispatchEvent(new CustomEvent("ripple:voice-command", { detail: {
+			verb: "focus_card",
+			target,
+			source: "z0live"
+		} }));
+		o.onCast?.(target, event);
+	};
+	(async () => {
+		let backoff = 500;
+		while (!stopped) {
+			controller = new AbortController();
+			try {
+				const res = await fetcher(`${o.origin}/v1/surface/stream?surface=ripple`, {
+					headers: {
+						...headers,
+						...last !== null ? { "last-event-id": String(last) } : {}
+					},
+					signal: controller.signal
+				});
+				if (res.status === 401 || res.status === 403) break;
+				if (!res.ok || !res.body) throw new Error(`stream ${res.status}`);
+				backoff = 500;
+				const reader = res.body.getReader();
+				const decoder = new TextDecoder();
+				const feed = sseParser((frame) => {
+					if (frame.id && /^\d+$/.test(frame.id)) last = Number(frame.id);
+					let data;
+					try {
+						data = JSON.parse(frame.data);
+					} catch {
+						return;
+					}
+					if (frame.event === "focus" && !isEvent(data)) {
+						markReady();
+						return;
+					}
+					if (isEvent(data)) apply(data);
+				});
+				for (;;) {
+					const { done, value } = await reader.read();
+					if (done) break;
+					const text = decoder.decode(value, { stream: true });
+					if (text.includes(": z0live surface connected")) markReady();
+					feed(text);
+				}
+			} catch {
+				if (stopped) break;
+			}
+			if (stopped) break;
+			await new Promise((r) => setTimeout(r, backoff));
+			backoff = Math.min(backoff * 2, 15e3);
+		}
+	})();
+	return {
+		ready,
+		stop() {
+			stopped = true;
+			controller?.abort();
+			if (pending) clearTimeout(pending);
+			win.removeEventListener("ripple:stage-focus", onStage);
+		}
+	};
+}
+var TOKEN_KEY = "ripple.z0live.token";
+var ORIGIN_KEY = "ripple.z0live.origin";
+/**
+* Bridge config: `?z0live=<https origin>` and `#z0token=<device token>` (stored once, then removed from the URL),
+* else what an earlier visit stored. Null when unpaired: the Desk works exactly as before.
+*/
+function readConfig(loc, storage, strip) {
+	const q = new URLSearchParams(loc.search);
+	const hash = new URLSearchParams(loc.hash.replace(/^#/, ""));
+	const fromHash = hash.get("z0token");
+	try {
+		const originParam = q.get("z0live");
+		if (originParam) {
+			const u = new URL(originParam);
+			if (u.protocol === "https:" || u.hostname === "127.0.0.1" || u.hostname === "localhost") storage.setItem(ORIGIN_KEY, u.origin);
+		}
+		if (fromHash && /^[\x21-\x7e]{8,512}$/.test(fromHash)) {
+			storage.setItem(TOKEN_KEY, fromHash);
+			hash.delete("z0token");
+			strip?.(hash.toString());
+		}
+		const origin = storage.getItem(ORIGIN_KEY);
+		const token = storage.getItem(TOKEN_KEY);
+		return origin && token ? {
+			origin,
+			token
+		} : null;
+	} catch {
+		return null;
+	}
+}
+/** Desk boot hook: start the bridge when paired. Returns the handle (or null) so tests can stop it. */
+function installSurfaceSync() {
+	const config = readConfig(location, localStorage, (rest) => history.replaceState(history.state, "", location.pathname + location.search + (rest ? `#${rest}` : "")));
+	return config ? startSurfaceSync(config) : null;
+}
 // src/desk/takuSpatialSurface.ts
 var CONNECTED_SURFACES = [
 	{
@@ -41908,18 +44739,45 @@ function applyRippleTakuDocumentBrand() {
 *   ?board=<id>              which board (default pretotypes; unknown ids that have a seed are created from it)
 *   ?board=taku&infinity=1   full-bleed infinite Phone OS canvas with OG WebGL Jarvis Orbitals
 *   ?test=1                  exposes window.__desk for the specs
+*   ?z0live=<origin>#z0token=<device token>   pair with z0live Cast / Follow Me (surfaceSync.ts; stored once)
 */
 async function mountDesk(root) {
+	installSurfaceSync();
 	initToken();
 	const q = new URLSearchParams(location.search);
-	const boardId = q.get("board") ?? "pretotypes";
+	const want = q.get("board");
+	const boardId = want ?? "pretotypes";
 	if (boardId === "taku") applyRippleTakuDocumentBrand();
 	if (boardId === "taku" && q.get("infinity") === "1") {
 		(0, import_client.createRoot)(root).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TakuPhoneInfinity, { film: q.has("film") }));
 		return;
 	}
+	if (want && (want === "physics" || await isDataBoard(want))) {
+		const { BoardApp } = await __vitePreload(async () => {
+			const { BoardApp } = await import("./BoardApp-CYBDWwyI.js");
+			return { BoardApp };
+		}, __vite__mapDeps([6,1,2,3,4,5,7,8,9]));
+		(0, import_client.createRoot)(root).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BoardApp, {
+			boardId: want,
+			test: q.has("test")
+		}));
+		return;
+	}
 	const store = await pickStore();
 	const board = await openBoard(store, boardId);
+	if (isHqBoard(board) && q.get("view") !== "windows") {
+		const { AttentionStage } = await __vitePreload(async () => {
+			const { AttentionStage } = await import("./Stage-DxD8OjlD.js");
+			return { AttentionStage };
+		}, __vite__mapDeps([10,1,2,11]));
+		const theme = pickTheme(board.id);
+		(0, import_client.createRoot)(root).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttentionStage, {
+			boardId: board.id,
+			boardName: board.name,
+			theme: theme === "taku" ? "a" : theme
+		}));
+		return;
+	}
 	(0, import_client.createRoot)(root).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Desk, {
 		initial: board,
 		store,
@@ -41927,4 +44785,20 @@ async function mountDesk(root) {
 		film: q.has("film")
 	}));
 }
-export { mountDesk };
+/** Does GET /api/boards/:id hold something the board engine can draw (board/1 or a shimmed legacy snapshot)? Window-layout boards say no. */
+async function isDataBoard(id) {
+	try {
+		const r = await fetch(withT(`/api/boards/${encodeURIComponent(id)}`), { cache: "no-store" });
+		if (r.status === 401) return true;
+		if (!r.ok) return false;
+		const j = await r.json();
+		return toBoard(j?.snapshot ?? j, id) !== null;
+	} catch {
+		return false;
+	}
+}
+/** An HQ board is one whose windows render live HQ views; those open on the attention stage (`?view=windows` = tiled desk). */
+function isHqBoard(board) {
+	return Object.values(board.windows).some((w) => typeof w.props?.hqView === "string");
+}
+export { provOf as a, srcOf$1 as c, RemoteCursors as d, RoomStrip as f, prRef as g, connectStageVoice as h, numOf as i, InviteSheet as l, useRoom as m, mountDesk, evidenceOf as n, raw$1 as o, useFollow as p, fmtCell as r, sortRows as s, toBoard as t, PresenceBar as u };

@@ -8,32 +8,79 @@
  * gets its own read-only token from GET /api/cards. On loopback there is no token and this is a no-op.
  */
 let token = '';
+let patched = false;
+
+const KEYS = ['t', 'token'];
+
+/**
+ * Pull a token out of a URL. Accepts `#t=`, `#token=`, `?t=` and `?token=` (fragment wins) and returns the
+ * address with every token parameter removed while keeping the rest (`board`, `mode`, `view`, ...).
+ * Pure: no window access, so it is testable without a DOM.
+ */
+export function extractToken(href: string): { token: string; clean: string } {
+  const u = new URL(href, 'http://x.invalid');
+  const hash = new URLSearchParams(u.hash.slice(1));
+  let found = '';
+  for (const k of KEYS) {
+    const v = hash.get(k);
+    if (v && !found) found = v;
+    hash.delete(k);
+  }
+  for (const k of KEYS) {
+    const v = u.searchParams.get(k);
+    if (v && !found) found = v;
+    u.searchParams.delete(k);
+  }
+  const q = u.searchParams.toString();
+  const h = hash.toString();
+  return { token: found, clean: u.pathname + (q ? `?${q}` : '') + (h ? `#${h}` : '') };
+}
+
+function patchFetch(): void {
+  if (patched) return;
+  patched = true;
+  // Every same-origin fetch carries the bearer header; nothing else changes in the app.
+  const raw = window.fetch.bind(window);
+  window.fetch = ((input: RequestInfo | URL, init: RequestInit = {}) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+    const same = url.startsWith('/') || url.startsWith(location.origin + '/');
+    if (!same || !token) return raw(input, init);
+    const headers = new Headers(init.headers ?? (input instanceof Request ? input.headers : undefined));
+    headers.set('authorization', `Bearer ${token}`);
+    return raw(input, { ...init, headers });
+  }) as typeof fetch;
+}
+
+/** Set the room token by hand (the Room Access card): remembered for this tab, sent on every fetch from now on. */
+export function setToken(t: string): string {
+  token = t.trim();
+  try {
+    if (token) sessionStorage.setItem('ripple_t', token);
+    else sessionStorage.removeItem('ripple_t');
+  } catch {}
+  if (token) patchFetch();
+  return token;
+}
 
 export function initToken(): string {
-  const t = new URLSearchParams(location.hash.slice(1)).get('t');
+  const { token: t, clean } = extractToken(location.href);
   if (t) {
     try {
       sessionStorage.setItem('ripple_t', t);
     } catch {}
-    history.replaceState(null, '', location.pathname + location.search);
+    history.replaceState(null, '', clean);
   }
   try {
-    token = t ?? sessionStorage.getItem('ripple_t') ?? '';
+    token = t || sessionStorage.getItem('ripple_t') || '';
   } catch {
-    token = t ?? '';
+    token = t;
   }
-  if (token) {
-    // Every same-origin fetch carries the bearer header; nothing else changes in the app.
-    const raw = window.fetch.bind(window);
-    window.fetch = ((input: RequestInfo | URL, init: RequestInit = {}) => {
-      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-      const same = url.startsWith('/') || url.startsWith(location.origin + '/');
-      if (!same) return raw(input, init);
-      const headers = new Headers(init.headers ?? (input instanceof Request ? input.headers : undefined));
-      headers.set('authorization', `Bearer ${token}`);
-      return raw(input, { ...init, headers });
-    }) as typeof fetch;
-  }
+  if (token) patchFetch();
+  return token;
+}
+
+/** The room token, for the invite sheet's share link and curl lines. Never log it. */
+export function currentToken(): string {
   return token;
 }
 

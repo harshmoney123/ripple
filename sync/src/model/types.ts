@@ -110,6 +110,8 @@ export type Meta = {
   dropAt?: number;
   hostPeerId?: string;
   title?: string;
+  /** Hermes plugin rooms: the last agent reply (`/api/agent` seq) placed on this board. */
+  agentSeq?: number;
 };
 
 export type Decision = { id: string; text: string; by: string; at: number; cardIds: string[] };

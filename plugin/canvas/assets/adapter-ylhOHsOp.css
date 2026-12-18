@@ -1,0 +1,7 @@
+/* The four type roles (OFL, assets/fonts): Archivo Black = groups · Instrument Sans = names · IBM Plex Mono =
+   measurements · Instrument Serif italic = the item itself and why it was suggested. */
+@font-face { font-family: "Archivo Black"; src: url(/assets/ArchivoBlack-Regular-VVh6-99s.ttf); font-display: swap; }
+@font-face { font-family: "Instrument Sans"; src: url(/assets/InstrumentSans-Regular-Crsnzn7o.ttf); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Instrument Sans"; src: url(/assets/InstrumentSans-Bold-CEAwMKe7.ttf); font-weight: 600 700; font-display: swap; }
+@font-face { font-family: "Instrument Serif"; src: url(/assets/InstrumentSerif-Italic-DvH-EfPC.ttf); font-style: italic; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url(/assets/IBMPlexMono-Regular-BF3vfe7_.ttf); font-display: swap; }

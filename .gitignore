@@ -11,3 +11,15 @@ __pycache__/
 *.sqlite-shm
 session/
 *.ids.bin
+.dream-loop/
+
+# GCP hosting: local config and Terraform state never get committed
+infra/gcp/.env
+infra/gcp/.env.gcp
+infra/gcp/terraform/terraform.tfvars
+infra/gcp/terraform/.terraform/
+infra/gcp/terraform/.terraform.lock.hcl
+infra/gcp/terraform/*.tfstate
+infra/gcp/terraform/*.tfstate.*
+infra/gcp/terraform/*.tfplan
+infra/studio/*.plist

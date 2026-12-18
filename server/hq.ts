@@ -15,6 +15,19 @@ import { execFile, execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync, readdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import {
+  artifacts as visualArtifacts,
+  prVisualFor,
+  readKanbanPulse,
+  readT3Pulse,
+  refreshArtifactsAsync,
+  refreshPrVisualAsync,
+  type HqAgentPulse,
+  type HqArtifact,
+  type HqPrVisual,
+} from './hqVisual';
+
+export type { HqAgentPulse, HqArtifact, HqPrVisual } from './hqVisual';
 
 export type StreamId = 'elements' | 'ripple' | 'z0live' | 'limitless' | 'director' | 'fleet';
 
@@ -65,6 +78,8 @@ export interface HqThread {
   openPrCount: number;
   prUrls: string[];
   lastPreview: string;
+  /** live file/tool pulse + milestone pills (running threads only) */
+  pulse?: HqAgentPulse;
 }
 
 export interface HqHermesSession {
@@ -95,6 +110,8 @@ export interface HqKanbanCard {
   blockKind: string;
   reason: string;
   ownerAction: boolean;
+  /** live heartbeat pulse + event milestones (running cards only) */
+  pulse?: HqAgentPulse;
 }
 
 export interface HqKanbanBoardCount {
@@ -116,6 +133,8 @@ export interface HqPr {
   updatedAt: string;
   ageMin: number;
   stream: StreamId;
+  /** diff shape + CI verdict, once the batched GraphQL refresh has seen it */
+  visual?: HqPrVisual;
 }
 
 export interface HqService {
@@ -204,6 +223,8 @@ export interface HqSnapshot {
   services: HqService[];
   boards: HqBoardLink[];
   recentCaptures: HqCaptureItem[];
+  /** fresh visual artifacts (device screenshot, mirror, render frames) as thumbnails */
+  artifacts?: HqArtifact[];
 }
 
 export interface HqConfig {
@@ -580,9 +601,8 @@ function readKanban(hermesHome: string, nowMs: number): HqSnapshot['kanban'] {
         const ts = r.last_heartbeat_at ?? r.started_at ?? r.created_at;
         const reason = clip(r.last_failure_error || latestComment || r.block_kind || '', 150);
         const bk = String(r.block_kind ?? '');
-        const ownerAction =
-          r.status === 'blocked' &&
-          (/needs_input|approval|human|owner/i.test(bk) || /\b(kevin|approval|sudo|login|ok to|confirm|merge|grant)\b/i.test(`${r.title} ${reason}`));
+        const ageMin = ageMinutes(ts, nowMs);
+        const ownerAction = isOwnerAction(r.status, bk, r.title, reason, ageMin);
         const card: HqKanbanCard = {
           id: r.id,
           board: b.slug,
@@ -591,7 +611,7 @@ function readKanban(hermesHome: string, nowMs: number): HqSnapshot['kanban'] {
           assignee: r.assignee ?? 'unassigned',
           priority: Number(r.priority ?? 0),
           updatedAt: toIso(ts),
-          ageMin: ageMinutes(ts, nowMs),
+          ageMin,
           stream: classifyStream(`${b.slug} ${r.assignee ?? ''} ${r.title}`),
           blockKind: bk,
           reason,
@@ -831,6 +851,38 @@ function pickDecidedAction(prs: HqPr[], blocked: HqKanbanCard[], hermes: HqHerme
   };
 }
 
+/** Reasons that mention Kevin/merge/approval but are NOT waiting on his decision (CI, contracts, already approved, never sent). */
+const NOT_OWNER_WAIT = /PR acceptance (missing|failure)|unmatched_triage|Not sent to Kevin|\bKevin APPROVED\b|\bapproved by Kevin\b|\b(CI|checks?|contract)\b.*\b(red|fail|failing|missing|pending)\b/i;
+
+/**
+ * Log dumps / bookkeeping that only *mention* Kevin: stale pauses, worker exits, locks, disk floors, already-answered asks,
+ * finished-item reports. Found empirically across the live Hermes boards (35 false "needs you" cards on 2026-12-08).
+ */
+const NOT_A_DECISION = new RegExp(
+  [
+    'BLOCKED: Paused', 'Paused:.*stop all tasks',
+    "(don'?t|do not|no need to) (need to )?ask Kevin", 'no decision (is )?needed',
+    'stale_lock', 'rate-limited', 'quota wall', 'owner admission', 'Disk floor',
+    "resurfaced to Kevin'?s Telegram", 'KEVIN \\(via [^)]*\\)',
+    'ITEM \\d+ DONE', '^\\W*(Review|Result|Claim):', 'Correction from tek',
+    'pid \\d+ exited', 'drain-safe restart', 'Reassigned \\S+ -> \\S+', '\\bStep \\d+ done\\b', 'Run \\d{4}-\\d\\d-\\d\\d',
+    'Kevin follow-up', 'Follow-up on the PR', 'Comment thread copied from',
+  ].join('|'),
+  'i',
+);
+
+/** A blocked card older than this is a leftover, not a live ask: it never claims the owner's attention. */
+export const STALE_OWNER_MIN = 48 * 60;
+
+/** True only when a blocked card is genuinely waiting on Kevin's *current* decision. */
+export function isOwnerAction(status: string, blockKind: string, title: string, reason: string, ageMin = 0): boolean {
+  if (status !== 'blocked') return false;
+  if (ageMin > STALE_OWNER_MIN) return false;
+  if (NOT_OWNER_WAIT.test(`${blockKind} ${reason}`)) return false;
+  if (NOT_A_DECISION.test(reason.trim())) return false;
+  return /needs_input|approval|human|owner/i.test(blockKind) || /\b(kevin|approval|sudo|login|ok to|confirm|merge|grant)\b/i.test(`${title} ${reason}`);
+}
+
 export function collectHqSnapshot(cfg: HqConfig): HqSnapshot {
   const nowMs = Date.now();
   const home = homedir();
@@ -851,7 +903,12 @@ export function collectHqSnapshot(cfg: HqConfig): HqSnapshot {
   const kanban = readKanban(hermesHome, nowMs);
   const boards = readBoards(cfg.boardsDir);
   const recentCaptures = readRecentCaptures(cfg.sessionDir);
-  const prs = cfg.disableExternal ? [] : prCache.items;
+  const prs = cfg.disableExternal ? [] : prCache.items.map((p) => ({ ...p, visual: prVisualFor(p.url) }));
+  if (!cfg.disableExternal) {
+    refreshPrVisualAsync(prCache.items);
+    refreshArtifactsAsync(cfg.sessionDir);
+  }
+  attachPulses(t3Db, hermesHome, threads, kanban.running);
   const prsFreshness: HqSnapshot['prsFreshness'] = cfg.disableExternal
     ? 'unknown'
     : prCache.fetchedAt === 0
@@ -928,7 +985,34 @@ export function collectHqSnapshot(cfg: HqConfig): HqSnapshot {
     services,
     boards,
     recentCaptures,
+    artifacts: cfg.disableExternal ? [] : visualArtifacts(),
   };
+}
+
+/** Live pulse for what is actually running (bounded: 8 threads, 12 cards; read-only). */
+function attachPulses(t3Db: string, hermesHome: string, threads: HqThread[], running: HqKanbanCard[]) {
+  const live = threads.filter((t) => t.status === 'running').slice(0, 8);
+  if (live.length) {
+    const db = openRo(t3Db);
+    if (db) {
+      try {
+        for (const t of live) t.pulse = readT3Pulse(db, t.id);
+      } finally {
+        db.close();
+      }
+    }
+  }
+  const byBoard = new Map<string, HqKanbanCard[]>();
+  for (const c of running.slice(0, 12)) byBoard.set(c.board, [...(byBoard.get(c.board) ?? []), c]);
+  for (const [slug, cards] of byBoard) {
+    const db = openRo(slug === 'default' ? join(hermesHome, 'kanban.db') : join(hermesHome, 'kanban', 'boards', slug, 'kanban.db'));
+    if (!db) continue;
+    try {
+      for (const c of cards) c.pulse = readKanbanPulse(db, c.id);
+    } finally {
+      db.close();
+    }
+  }
 }
 
 export function readTranscript(

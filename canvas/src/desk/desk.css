@@ -45,6 +45,7 @@ html, body, #root { height: 100%; margin: 0; }
 .dk-win-body > video, .dk-win-body > img, .dk-win-body > iframe { width: 100%; height: 100%; object-fit: contain; border: 0; background: #000; }
 .dk-win-body > audio { width: 100%; margin-top: 8px; }
 .dk-dzi { width: 100%; height: 100%; }
+.dk-app { width: 100%; height: 100%; } .dk-app > * { width: 100%; height: 100%; }
 
 /* content kinds: notes are a real note, text is a real page */
 .dk-text, .dk-note, .dk-repo { margin: 0; padding: var(--dk-s4) var(--dk-s5); white-space: pre-wrap; overflow: auto; height: 100%; box-sizing: border-box; color: var(--dk-ink-2); }
@@ -119,3 +120,7 @@ html, body, #root { height: 100%; margin: 0; }
 
 /* a soft floor on game windows: content that scrolls inside the frame fades out instead of being cut */
 .dk-win-body:has(> iframe)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--dk-s5); pointer-events: none; background: linear-gradient(to bottom, transparent, var(--dk-win)); opacity: var(--dk-fade-op); }
+/* multiplayer room bar (presence + ghost tray + transcript), docked under the pager/dock */
+.dk-room { width: min(720px, 100%); box-sizing: border-box; display: flex; flex-direction: column; gap: var(--dk-s2); padding: var(--dk-s2); border: 1px solid var(--dk-hairline-strong); border-radius: var(--dk-r3, 16px); background: var(--dk-surface-solid); box-shadow: var(--dk-e2); max-height: 46vh; overflow: hidden; }
+.dk-room .rm-strip { border-bottom: 0; padding: 0; background: none; max-height: calc(46vh - 64px); }
+@media (max-width: 700px) { .dk-room { max-height: 40vh; } .dk-room .rm-strip { max-height: calc(40vh - 64px); } }

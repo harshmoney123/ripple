@@ -1,0 +1,11 @@
+/* PCC dressing inside the atlas lens frame: slice-1 drawer facts, now inside the engine card/sheet */
+.bd-facts dl { margin: 0; display: grid; gap: 10px; }
+.bd-fact dt { color: #8f8a80; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; }
+.bd-fact dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.bd-fact.bad dd { color: #ff6b5f; } .bd-fact.ok dd { color: #9be36b; }
+.bd-facts a, .bd-go { color: #5fd3dc; text-decoration: underline; text-underline-offset: 2px; background: none; border: 0; padding: 4px 0; font: inherit; cursor: pointer; text-align: left; min-height: 32px; }
+.bd-rels { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.bd-rel { font: 600 11px "IBM Plex Mono", monospace; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--c, #8f8a80); color: var(--c, #8f8a80); }
+.bd-foot { display: block; margin-top: 12px; color: #8f8a80; }
+.bd-dx ul { list-style: none; padding: 0; margin: 6px 0 14px; display: grid; gap: 2px; } .bd-dx li { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; } .bd-dx small { color: #8f8a80; }
+.bd-dx h3, .bd-dx h4 { margin: 8px 0 4px; }

@@ -8,6 +8,8 @@ license: MIT
 author: Kevin Rajan (kvnloo)
 homepage: https://github.com/kvnloo/ripple
 provides_tools:
+  - room_join
+  - room_leave
   - room_context
   - room_propose_card
   - room_propose_patch

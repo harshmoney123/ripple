@@ -1,4 +1,6 @@
-import { d as __toESM, i as parseFrameRequest, l as require_react, n as frameUrl, o as require_jsx_runtime, r as paneId, s as require_client, t as canvasId } from "./protocol-CxI9IX4R.js";
+import { r as __toESM } from "./rolldown-runtime-nwr4M8im.js";
+import "./modulepreload-polyfill-DIeKMq_K.js";
+import { c as frameUrl, f as require_jsx_runtime, h as require_react, l as paneId, n as extractToken, p as require_client, s as canvasId, u as parseFrameRequest } from "./auth-CS1Z3fw7.js";
 // src/host/core.ts
 /**
 * Ripple's layout core: which panes show a doc, and what a pane's requests do. No DOM, no
@@ -192,10 +194,11 @@ var msg = (e) => String(e?.message ?? e).slice(0, 280) || "failed";
 */
 var import_jsx_runtime = require_jsx_runtime();
 var q = new URLSearchParams(location.search);
-var token = new URLSearchParams(location.hash.slice(1)).get("t") ?? sessionStorage.getItem("ripple-token") ?? "";
-if (token) {
-	sessionStorage.setItem("ripple-token", token);
-	history.replaceState(null, "", location.pathname + location.search);
+var found = extractToken(location.href);
+var token = found.token || sessionStorage.getItem("ripple-token") || "";
+if (found.token) {
+	sessionStorage.setItem("ripple-token", found.token);
+	history.replaceState(null, "", found.clean);
 }
 var test = q.has("test");
 var rec = null;

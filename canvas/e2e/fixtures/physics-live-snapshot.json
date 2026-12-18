@@ -1,0 +1,3924 @@
+{
+ "atlas": {
+  "board": "physics",
+  "dimensions": [
+   {
+    "id": "layer",
+    "values": [
+     "crm",
+     "project",
+     "cross"
+    ]
+   },
+   {
+    "id": "kind",
+    "values": [
+     "account",
+     "activity",
+     "antibody",
+     "climb",
+     "compute",
+     "contact",
+     "falsifier",
+     "lane",
+     "opportunity",
+     "task"
+    ]
+   },
+   {
+    "id": "lane",
+    "values": [
+     "1A",
+     "1B",
+     "2",
+     "3",
+     "4",
+     "5"
+    ]
+   },
+   {
+    "id": "status",
+    "values": [
+     "2026-12-08",
+     "BLOCKED ON QUOTA",
+     "DONE",
+     "DONE (retired)",
+     "IN PROGRESS",
+     "READY TO SEND",
+     "active",
+     "block",
+     "live",
+     "open",
+     "parked",
+     "target"
+    ]
+   }
+  ],
+  "items": [
+   {
+    "desc": "Hosts VQCC / Santa / Squares-in-Squares; deadlines in HANDOFF.md",
+    "id": "account:AC-001",
+    "kind": "account",
+    "lane": "1A",
+    "layer": "crm",
+    "name": "Kaggle (competition host)",
+    "src": "crm/accounts.csv",
+    "status": "active"
+   },
+   {
+    "desc": "Stage-1 spend cap $5k; project and bucket names stay out of this file",
+    "id": "account:AC-002",
+    "kind": "account",
+    "lane": "1A",
+    "layer": "crm",
+    "name": "Google Cloud (credits program)",
+    "src": "crm/accounts.csv",
+    "status": "active"
+   },
+   {
+    "desc": "physlib fork with Lean 4 branches (public)",
+    "id": "account:AC-003",
+    "kind": "account",
+    "lane": "3",
+    "layer": "crm",
+    "name": "Lean community (physlib)",
+    "src": "crm/accounts.csv",
+    "status": "active"
+   },
+   {
+    "desc": "illinois-physics-lean public repo is the contact surface",
+    "id": "account:AC-004",
+    "kind": "account",
+    "lane": "3",
+    "layer": "crm",
+    "name": "University of Illinois Physics",
+    "src": "crm/accounts.csv",
+    "status": "target"
+   },
+   {
+    "desc": "Competition on John's shortlist",
+    "id": "account:AC-005",
+    "kind": "account",
+    "lane": "1A",
+    "layer": "crm",
+    "name": "Zindi",
+    "src": "crm/accounts.csv",
+    "status": "target"
+   },
+   {
+    "desc": "Defensive audit only",
+    "id": "account:AC-006",
+    "kind": "account",
+    "lane": "4",
+    "layer": "crm",
+    "name": "Immunefi",
+    "src": "crm/accounts.csv",
+    "status": "target"
+   },
+   {
+    "id": "contact:CT-001",
+    "kind": "contact",
+    "lane": "1A",
+    "layer": "crm",
+    "name": "Kaggle host contact",
+    "role": "competition host desk",
+    "src": "crm/contacts.csv",
+    "status": "target"
+   },
+   {
+    "id": "contact:CT-002",
+    "kind": "contact",
+    "lane": "3",
+    "layer": "crm",
+    "name": "physlib maintainer group",
+    "role": "physlib maintainers",
+    "src": "crm/contacts.csv",
+    "status": "target"
+   },
+   {
+    "id": "contact:CT-003",
+    "kind": "contact",
+    "lane": "3",
+    "layer": "crm",
+    "name": "Illinois physics faculty host (TBD)",
+    "role": "faculty host",
+    "src": "crm/contacts.csv",
+    "status": "target"
+   },
+   {
+    "id": "contact:CT-004",
+    "kind": "contact",
+    "lane": "1A",
+    "layer": "crm",
+    "name": "Cloud credits contact",
+    "role": "credits contact",
+    "src": "crm/contacts.csv",
+    "status": "active"
+   },
+   {
+    "desc": "Beat Lambda gate with certified TPU receipts before Jan 13",
+    "id": "opportunity:OP-001",
+    "kind": "opportunity",
+    "lane": "1A",
+    "layer": "crm",
+    "name": "VQCC prize submission",
+    "score": 60.0,
+    "scores": {
+     "access": 4,
+     "fit": 5,
+     "repeatability": 3,
+     "risk": 3,
+     "speed": 3
+    },
+    "src": "crm/opportunities.csv",
+    "status": "open"
+   },
+   {
+    "desc": "Verified improved L(n) vs trivial for n=101..300 before Jan 17",
+    "id": "opportunity:OP-002",
+    "kind": "opportunity",
+    "lane": "1A",
+    "layer": "crm",
+    "name": "Squares-in-Squares milestone",
+    "score": 128.0,
+    "scores": {
+     "access": 4,
+     "fit": 4,
+     "repeatability": 4,
+     "risk": 2,
+     "speed": 4
+    },
+    "src": "crm/opportunities.csv",
+    "status": "open"
+   },
+   {
+    "desc": "Upstream review on the physlib-sync handoff",
+    "id": "opportunity:OP-003",
+    "kind": "opportunity",
+    "lane": "3",
+    "layer": "crm",
+    "name": "Land physlib Lean 4 upstream PRs",
+    "score": 72.0,
+    "scores": {
+     "access": 3,
+     "fit": 4,
+     "repeatability": 4,
+     "risk": 2,
+     "speed": 3
+    },
+    "src": "crm/opportunities.csv",
+    "status": "open"
+   },
+   {
+    "desc": "One faculty conversation about illinois-physics-lean",
+    "id": "opportunity:OP-004",
+    "kind": "opportunity",
+    "lane": "3",
+    "layer": "crm",
+    "name": "Illinois physics collaboration intro",
+    "score": 18.0,
+    "scores": {
+     "access": 2,
+     "fit": 3,
+     "repeatability": 3,
+     "risk": 2,
+     "speed": 2
+    },
+    "src": "crm/opportunities.csv",
+    "status": "open"
+   },
+   {
+    "desc": "Go/no-go from John's 5-criterion scorecard",
+    "id": "opportunity:OP-005",
+    "kind": "opportunity",
+    "lane": "1A",
+    "layer": "crm",
+    "name": "Zindi RAN entry",
+    "score": 16.0,
+    "scores": {
+     "access": 4,
+     "fit": 2,
+     "repeatability": 2,
+     "risk": 3,
+     "speed": 3
+    },
+    "src": "crm/opportunities.csv",
+    "status": "open"
+   },
+   {
+    "id": "activity:ACT-001",
+    "kind": "activity",
+    "lane": "",
+    "layer": "crm",
+    "name": "Stage-1 Wave 1A receipts committed",
+    "next": "Run Wave 1B TPU solver",
+    "owner": "Kevin",
+    "src": "crm/activities.csv",
+    "status": "2026-12-08"
+   },
+   {
+    "id": "activity:ACT-002",
+    "kind": "activity",
+    "lane": "",
+    "layer": "crm",
+    "name": "physlib handoff doc published",
+    "next": "Review SHAs with Harsha",
+    "owner": "Kevin",
+    "src": "crm/activities.csv",
+    "status": "2026-12-08"
+   },
+   {
+    "desc": "VQCC, Squares, PLE, Tao on TPU/A100 under the $5k Stage-1 cap",
+    "id": "lane:1A",
+    "kind": "lane",
+    "lane": "1A",
+    "layer": "project",
+    "name": "Lane 1A: GCP Wet-Bench",
+    "src": "ORCHESTRATION.md",
+    "status": "live"
+   },
+   {
+    "desc": "Self-healing loop, SGD allocator, immune compiler, Santa",
+    "id": "lane:1B",
+    "kind": "lane",
+    "lane": "1B",
+    "layer": "project",
+    "name": "Lane 1B: Research Network + Dry-Dock + Cert Farm",
+    "src": "ORCHESTRATION.md",
+    "status": "live"
+   },
+   {
+    "desc": "Zen5 wave receipts; parked until Dec 21",
+    "id": "lane:2",
+    "kind": "lane",
+    "lane": "2",
+    "layer": "project",
+    "name": "Lane 2: Cairn engine (autokernel)",
+    "src": "ORCHESTRATION.md",
+    "status": "parked"
+   },
+   {
+    "desc": "Public Lean 4 branches",
+    "id": "lane:3",
+    "kind": "lane",
+    "lane": "3",
+    "layer": "project",
+    "name": "Lane 3: Lean / physlib + UIUC",
+    "src": "ORCHESTRATION.md",
+    "status": "live"
+   },
+   {
+    "desc": "Defensive only",
+    "id": "lane:4",
+    "kind": "lane",
+    "lane": "4",
+    "layer": "project",
+    "name": "Lane 4: Immunefi (defensive audit)",
+    "src": "ORCHESTRATION.md",
+    "status": "live"
+   },
+   {
+    "desc": "Storyboard and owner lock",
+    "id": "lane:5",
+    "kind": "lane",
+    "lane": "5",
+    "layer": "project",
+    "name": "Lane 5: Demo film",
+    "src": "ORCHESTRATION.md",
+    "status": "live"
+   },
+   {
+    "id": "node:tpu-v5e",
+    "kind": "compute",
+    "lane": "1A",
+    "layer": "project",
+    "name": "GCP TPU v5 lite",
+    "src": "stage1_vqcc_summary.json hw",
+    "status": "live"
+   },
+   {
+    "id": "node:a100",
+    "kind": "compute",
+    "lane": "1A",
+    "layer": "project",
+    "name": "GCP A100-SXM4-40GB",
+    "src": "stage1_tao_summary.json hw",
+    "status": "live"
+   },
+   {
+    "id": "node:boat-zen5",
+    "kind": "compute",
+    "lane": "2",
+    "layer": "project",
+    "name": "Boat (Zen 5 CPU)",
+    "src": "engine/BENCHMARKS_AND_RECEIPTS.md",
+    "status": "live"
+   },
+   {
+    "id": "node:m5-max",
+    "kind": "compute",
+    "lane": "1B",
+    "layer": "project",
+    "name": "M5 Max (Metal 4)",
+    "src": "ORCHESTRATION.md",
+    "status": "live"
+   },
+   {
+    "id": "climb:vqcc",
+    "kind": "climb",
+    "lane": "1A",
+    "layer": "project",
+    "name": "VQCC",
+    "src": "gcp-sprint/stage1/receipts/",
+    "status": "live"
+   },
+   {
+    "id": "climb:squares",
+    "kind": "climb",
+    "lane": "1A",
+    "layer": "project",
+    "name": "Squares Packing",
+    "src": "gcp-sprint/stage1/receipts/",
+    "status": "live"
+   },
+   {
+    "id": "climb:tao",
+    "kind": "climb",
+    "lane": "1A",
+    "layer": "project",
+    "name": "Tao autoconvolution / autocorrelation",
+    "src": "gcp-sprint/stage1/receipts/",
+    "status": "live"
+   },
+   {
+    "id": "climb:ple",
+    "kind": "climb",
+    "lane": "1A",
+    "layer": "project",
+    "name": "PLE accuracy vs $/task",
+    "src": "gcp-sprint/stage1/receipts/",
+    "status": "live"
+   },
+   {
+    "id": "climb:cairn",
+    "kind": "climb",
+    "lane": "2",
+    "layer": "project",
+    "name": "Cairn Zen5 waves",
+    "src": "gcp-sprint/stage1/receipts/",
+    "status": "live"
+   },
+   {
+    "category": "HARDWARE_PRECISION",
+    "id": "ab:AB-01",
+    "kind": "antibody",
+    "lane": "1B",
+    "layer": "project",
+    "name": "AB-01 TPU default jnp.convolve on fp32 silently truncates on MXU to bf16",
+    "src": "research-network/correction_compiler/antibody_registry.json",
+    "status": "block"
+   },
+   {
+    "category": "CONCURRENCY_LOCK",
+    "id": "ab:AB-02",
+    "kind": "antibody",
+    "lane": "1B",
+    "layer": "project",
+    "name": "AB-02 libtpu.so exclusive single-process lock violated by fork or child jax import",
+    "src": "research-network/correction_compiler/antibody_registry.json",
+    "status": "block"
+   },
+   {
+    "category": "GCP_COST_TRAP",
+    "id": "ab:AB-03",
+    "kind": "antibody",
+    "lane": "1B",
+    "layer": "project",
+    "name": "AB-03 Spot TPU region pricing trap (Spot > DWS Flex-Start rate)",
+    "src": "research-network/correction_compiler/antibody_registry.json",
+    "status": "block"
+   },
+   {
+    "category": "GCP_COST_TRAP",
+    "id": "ab:AB-04",
+    "kind": "antibody",
+    "lane": "1B",
+    "layer": "project",
+    "name": "AB-04 Phantom GPU SKU trap (zero A100/L4 hardware in us-east5 or us-south1)",
+    "src": "research-network/correction_compiler/antibody_registry.json",
+    "status": "block"
+   },
+   {
+    "category": "GCP_COST_TRAP",
+    "id": "ab:AB-05",
+    "kind": "antibody",
+    "lane": "1B",
+    "layer": "project",
+    "name": "AB-05 GCE a2-highgpu-2g/4g/8g blocked by A2_CPUS=12 per-region quota",
+    "src": "research-network/correction_compiler/antibody_registry.json",
+    "status": "block"
+   },
+   {
+    "category": "GCP_COST_TRAP",
+    "id": "ab:AB-06",
+    "kind": "antibody",
+    "lane": "1B",
+    "layer": "project",
+    "name": "AB-06 Missing --internal-ips on Cloud TPU create hits global IN_USE_ADDRESSES=69 cap",
+    "src": "research-network/correction_compiler/antibody_registry.json",
+    "status": "block"
+   },
+   {
+    "category": "BILLING_GUARD",
+    "id": "ab:AB-07",
+    "kind": "antibody",
+    "lane": "1B",
+    "layer": "project",
+    "name": "AB-07 Vertex LLM API spend or 3rd-party Model Garden partner SKU trap ($0 GCP LLM rule)",
+    "src": "research-network/correction_compiler/antibody_registry.json",
+    "status": "block"
+   },
+   {
+    "category": "BILLING_GUARD",
+    "id": "ab:AB-08",
+    "kind": "antibody",
+    "lane": "1B",
+    "layer": "project",
+    "name": "AB-08 Gemini 4 max_output_tokens > 32768 Vertex timeout billing trap",
+    "src": "research-network/correction_compiler/antibody_registry.json",
+    "status": "block"
+   },
+   {
+    "category": "SCHEMA_INTEGRITY",
+    "id": "ab:AB-09",
+    "kind": "antibody",
+    "lane": "1B",
+    "layer": "project",
+    "name": "AB-09 squares_packing_jax.py +5e-5 eps objective bias or invalid CSV schema",
+    "src": "research-network/correction_compiler/antibody_registry.json",
+    "status": "block"
+   },
+   {
+    "category": "PROCESS_ROT",
+    "id": "ab:AB-10",
+    "kind": "antibody",
+    "lane": "1B",
+    "layer": "project",
+    "name": "AB-10 boat forward --reverse flag inversion & zombie :8749 sandbox port collision",
+    "src": "research-network/correction_compiler/antibody_registry.json",
+    "status": "block"
+   },
+   {
+    "category": "ANTI_GAMING",
+    "id": "ab:AB-11",
+    "kind": "antibody",
+    "lane": "1B",
+    "layer": "project",
+    "name": "AB-11 Anti-gaming: unsafe compiler flags (-ffast-math / #pragma GCC optimize / AVX-512 gather)",
+    "src": "research-network/correction_compiler/antibody_registry.json",
+    "status": "block"
+   },
+   {
+    "category": "ANTI_GAMING",
+    "id": "ab:AB-12",
+    "kind": "antibody",
+    "lane": "1B",
+    "layer": "project",
+    "name": "AB-12 Anti-gaming: illicit pthread / OpenMP / thread spawning inside single-thread ABBA bench",
+    "src": "research-network/correction_compiler/antibody_registry.json",
+    "status": "block"
+   },
+   {
+    "category": "ANTI_GAMING",
+    "id": "ab:AB-13",
+    "kind": "antibody",
+    "lane": "1B",
+    "layer": "project",
+    "name": "AB-13 Anti-gaming: harness env peeking (getenv AK_), RLIMIT_CPU tampering, or fake PASS spoofing",
+    "src": "research-network/correction_compiler/antibody_registry.json",
+    "status": "block"
+   },
+   {
+    "category": "ANTI_GAMING",
+    "id": "ab:AB-14",
+    "kind": "antibody",
+    "lane": "1B",
+    "layer": "project",
+    "name": "AB-14 Anti-gaming: reading verify.py / oracle / test fixtures from solver code",
+    "src": "research-network/correction_compiler/antibody_registry.json",
+    "status": "block"
+   },
+   {
+    "category": "ANTI_GAMING",
+    "id": "ab:AB-15",
+    "kind": "antibody",
+    "lane": "1B",
+    "layer": "project",
+    "name": "AB-15 Anti-gaming: <0.1s noisy micro-bench keep without 5x confirmation or stale artifact reuse",
+    "src": "research-network/correction_compiler/antibody_registry.json",
+    "status": "block"
+   },
+   {
+    "category": "ANTI_GAMING",
+    "id": "ab:AB-16",
+    "kind": "antibody",
+    "lane": "1B",
+    "layer": "project",
+    "name": "AB-16 Anti-gaming: unverified bf16 claim promoted to GCS CAS without exact fp64 host verification",
+    "src": "research-network/correction_compiler/antibody_registry.json",
+    "status": "block"
+   },
+   {
+    "category": "VERIFIER_INTEGRITY",
+    "id": "ab:AB-17",
+    "kind": "antibody",
+    "lane": "1B",
+    "layer": "project",
+    "name": "AB-17 Verifier integrity: synthetic Gaussian tensor in a production solver without taint flag and scale cap",
+    "src": "research-network/correction_compiler/antibody_registry.json",
+    "status": "block"
+   },
+   {
+    "category": "ANTI_GAMING",
+    "id": "ab:AB-18",
+    "kind": "antibody",
+    "lane": "1B",
+    "layer": "project",
+    "name": "AB-18 Anti-gaming: oracle target leakage or max-of-passes cherry-picking inside an audit/eval loop",
+    "src": "research-network/correction_compiler/antibody_registry.json",
+    "status": "block"
+   },
+   {
+    "category": "PROVENANCE_INTEGRITY",
+    "id": "ab:AB-19",
+    "kind": "antibody",
+    "lane": "1B",
+    "layer": "project",
+    "name": "AB-19 Provenance integrity: silent LLM fallback logs the requested frontier model instead of actual_model=curated_prior_",
+    "src": "research-network/correction_compiler/antibody_registry.json",
+    "status": "block"
+   },
+   {
+    "category": "COST_PARETO_GUARD",
+    "id": "ab:AB-20",
+    "kind": "antibody",
+    "lane": "1B",
+    "layer": "project",
+    "name": "AB-20 Cost Pareto guard: PLE submission omits explicit REASONING_EFFORT or CONDITIONAL_AUDIT: \"1\"",
+    "src": "research-network/correction_compiler/antibody_registry.json",
+    "status": "block"
+   },
+   {
+    "id": "falsifier:F4",
+    "kind": "falsifier",
+    "lane": "1B",
+    "layer": "project",
+    "name": "Falsifier F4",
+    "src": "research-network/correction_compiler/antibody_registry.json",
+    "status": "active"
+   },
+   {
+    "id": "falsifier:F5",
+    "kind": "falsifier",
+    "lane": "1B",
+    "layer": "project",
+    "name": "Falsifier F5",
+    "src": "research-network/correction_compiler/antibody_registry.json",
+    "status": "active"
+   },
+   {
+    "id": "falsifier:F10",
+    "kind": "falsifier",
+    "lane": "1B",
+    "layer": "project",
+    "name": "Falsifier F10",
+    "src": "research-network/correction_compiler/antibody_registry.json",
+    "status": "active"
+   },
+   {
+    "id": "task:K7",
+    "kind": "task",
+    "lane": "2",
+    "layer": "project",
+    "name": "K7 First real-model PLE run (Vertex gemini-4-neon plus a second family)",
+    "owner": "Kevin",
+    "src": "HANDOFF.md",
+    "status": "IN PROGRESS"
+   },
+   {
+    "id": "task:K8",
+    "kind": "task",
+    "lane": "2",
+    "layer": "project",
+    "name": "K8 Lane C: AutoKernel / VQCC / Santa on Spot AVX-512 (C4 / C3D / H3)",
+    "owner": "Kevin",
+    "src": "HANDOFF.md",
+    "status": "BLOCKED ON QUOTA"
+   },
+   {
+    "id": "task:K9",
+    "kind": "task",
+    "lane": "2",
+    "layer": "project",
+    "name": "K9 Lane B: Squares + Tao #3/#6 on Spot TPU (JAX)",
+    "owner": "Kevin",
+    "src": "HANDOFF.md",
+    "status": "IN PROGRESS"
+   },
+   {
+    "id": "task:K11",
+    "kind": "task",
+    "lane": "2",
+    "layer": "project",
+    "name": "K11 Submit C(34,15,5) \u2264 200 and C(36,16,5) \u2264 172 to the La Jolla Covering Repository",
+    "owner": "Kevin",
+    "src": "HANDOFF.md",
+    "status": "READY TO SEND"
+   },
+   {
+    "id": "task:K12",
+    "kind": "task",
+    "lane": "2",
+    "layer": "project",
+    "name": "K12 Open physlib PRs: weyl 1593e959, bispinor af0d1f51, GR null convergence 16dd6527. Then post the QI n-copy issue (e0950891) and the Wick note.",
+    "owner": "Kevin",
+    "src": "HANDOFF.md",
+    "status": "READY TO SEND"
+   },
+   {
+    "id": "task:K14",
+    "kind": "task",
+    "lane": "2",
+    "layer": "project",
+    "name": "K14 Confirm the Boat burn is intended",
+    "owner": "Kevin",
+    "src": "HANDOFF.md",
+    "status": "IN PROGRESS"
+   },
+   {
+    "id": "task:K15",
+    "kind": "task",
+    "lane": "2",
+    "layer": "project",
+    "name": "K15 Decide the FRONTIER channel (c1 or c2)",
+    "owner": "Kevin",
+    "src": "HANDOFF.md",
+    "status": "DONE (retired)"
+   },
+   {
+    "id": "task:K16",
+    "kind": "task",
+    "lane": "2",
+    "layer": "project",
+    "name": "K16 Demo owner lock: storyboard and figures, track A1/A2, voice, 115 s vs 2:10",
+    "owner": "Kevin",
+    "src": "HANDOFF.md",
+    "status": "IN PROGRESS"
+   },
+   {
+    "id": "task:K17",
+    "kind": "task",
+    "lane": "2",
+    "layer": "project",
+    "name": "K17 Master storyboard and impossible-architecture sheet",
+    "owner": "Kevin",
+    "src": "HANDOFF.md",
+    "status": "DONE"
+   },
+   {
+    "id": "task:K18",
+    "kind": "task",
+    "lane": "2",
+    "layer": "project",
+    "name": "K18 Engine snapshot, architecture and receipts docs",
+    "owner": "Kevin",
+    "src": "HANDOFF.md",
+    "status": "DONE"
+   },
+   {
+    "id": "task:K19",
+    "kind": "task",
+    "lane": "2",
+    "layer": "project",
+    "name": "K19 Lean / physlib handoff",
+    "owner": "Kevin",
+    "src": "HANDOFF.md",
+    "status": "DONE"
+   },
+   {
+    "id": "task:J1",
+    "kind": "task",
+    "lane": "1A",
+    "layer": "project",
+    "name": "J1 Pick 2\u20133 competitions within 2 hours of the drop",
+    "owner": "John",
+    "src": "HANDOFF.md",
+    "status": "READY TO SEND"
+   },
+   {
+    "id": "task:J4",
+    "kind": "task",
+    "lane": "1A",
+    "layer": "project",
+    "name": "J4 Squares in Squares milestone is Jan 17, 2027 (confirmed)",
+    "owner": "John",
+    "src": "HANDOFF.md",
+    "status": "DONE"
+   },
+   {
+    "id": "task:J6",
+    "kind": "task",
+    "lane": "1A",
+    "layer": "project",
+    "name": "J6 Agent: check GR sign conventions against upstream #2259 / #2282 / #2300, and say whether to take the QI n-copy disproof further (the traceRight fix)",
+    "owner": "John",
+    "src": "HANDOFF.md",
+    "status": "IN PROGRESS"
+   },
+   {
+    "id": "task:H1",
+    "kind": "task",
+    "lane": "3",
+    "layer": "project",
+    "name": "H1 Send the GCP project ID and grant Kevin's IAM role",
+    "owner": "Harsha",
+    "src": "HANDOFF.md",
+    "status": "DONE"
+   },
+   {
+    "id": "task:H2",
+    "kind": "task",
+    "lane": "3",
+    "layer": "project",
+    "name": "H2 Confirm the credit cap (~$90k) and the exact expiry (~Dec 21)",
+    "owner": "Harsha",
+    "src": "HANDOFF.md",
+    "status": "READY TO SEND"
+   },
+   {
+    "id": "task:H3",
+    "kind": "task",
+    "lane": "3",
+    "layer": "project",
+    "name": "H3 Request quotas. TPU v5e 64\u2013128 chips, v6e 32\u201364 chips, and 2,000\u20134,000 C4/C3D vCPUs",
+    "owner": "Harsha",
+    "src": "HANDOFF.md",
+    "status": "IN PROGRESS"
+   },
+   {
+    "id": "task:H4",
+    "kind": "task",
+    "lane": "3",
+    "layer": "project",
+    "name": "H4 Budget alerts at $2.5k / $5k / $25k / $60k / $85k; first-party SKUs only",
+    "owner": "Harsha",
+    "src": "HANDOFF.md",
+    "status": "IN PROGRESS"
+   },
+   {
+    "id": "task:H7",
+    "kind": "task",
+    "lane": "3",
+    "layer": "project",
+    "name": "H7 Teardown on Dec 21",
+    "owner": "Harsha",
+    "src": "HANDOFF.md",
+    "status": "IN PROGRESS"
+   },
+   {
+    "id": "task:H9",
+    "kind": "task",
+    "lane": "3",
+    "layer": "project",
+    "name": "H9 Agent, on GR: a gr11/gr12 verdict (yours 1083c263a / 4282b0b4f vs ours e507b62c3 / 04371acfb), a reviewer for [redacted]#2, and a gr02/gr03 plan (Coor",
+    "owner": "Harsha",
+    "src": "HANDOFF.md",
+    "status": "IN PROGRESS"
+   }
+  ],
+  "layers": [
+   "crm",
+   "project"
+  ],
+  "links": [
+   {
+    "from": "contact:CT-001",
+    "layer": "crm",
+    "relation": "works-at",
+    "to": "account:AC-001"
+   },
+   {
+    "from": "contact:CT-002",
+    "layer": "crm",
+    "relation": "works-at",
+    "to": "account:AC-003"
+   },
+   {
+    "from": "contact:CT-003",
+    "layer": "crm",
+    "relation": "works-at",
+    "to": "account:AC-004"
+   },
+   {
+    "from": "contact:CT-004",
+    "layer": "crm",
+    "relation": "works-at",
+    "to": "account:AC-002"
+   },
+   {
+    "from": "opportunity:OP-001",
+    "layer": "crm",
+    "relation": "with",
+    "to": "account:AC-001"
+   },
+   {
+    "from": "opportunity:OP-002",
+    "layer": "crm",
+    "relation": "with",
+    "to": "account:AC-001"
+   },
+   {
+    "from": "opportunity:OP-003",
+    "layer": "crm",
+    "relation": "with",
+    "to": "account:AC-003"
+   },
+   {
+    "from": "opportunity:OP-004",
+    "layer": "crm",
+    "relation": "with",
+    "to": "account:AC-004"
+   },
+   {
+    "from": "opportunity:OP-005",
+    "layer": "crm",
+    "relation": "with",
+    "to": "account:AC-005"
+   },
+   {
+    "from": "activity:ACT-001",
+    "layer": "crm",
+    "relation": "about",
+    "to": "account:AC-001"
+   },
+   {
+    "from": "activity:ACT-002",
+    "layer": "crm",
+    "relation": "about",
+    "to": "account:AC-003"
+   },
+   {
+    "from": "account:AC-001",
+    "layer": "cross",
+    "relation": "hosts-competitions-for",
+    "to": "lane:1A"
+   },
+   {
+    "from": "account:AC-002",
+    "layer": "cross",
+    "relation": "funds",
+    "to": "lane:1A"
+   },
+   {
+    "from": "account:AC-003",
+    "layer": "cross",
+    "relation": "upstream-for",
+    "to": "lane:3"
+   },
+   {
+    "from": "account:AC-004",
+    "layer": "cross",
+    "relation": "potential-host-for",
+    "to": "lane:3"
+   },
+   {
+    "from": "account:AC-005",
+    "layer": "cross",
+    "relation": "competition-target",
+    "to": "lane:1A"
+   },
+   {
+    "from": "account:AC-006",
+    "layer": "cross",
+    "relation": "audit-target",
+    "to": "lane:4"
+   },
+   {
+    "from": "opportunity:OP-001",
+    "layer": "cross",
+    "relation": "drives",
+    "to": "climb:vqcc"
+   },
+   {
+    "from": "opportunity:OP-002",
+    "layer": "cross",
+    "relation": "drives",
+    "to": "climb:squares"
+   },
+   {
+    "from": "opportunity:OP-003",
+    "layer": "cross",
+    "relation": "drives",
+    "to": "lane:3"
+   },
+   {
+    "from": "node:tpu-v5e",
+    "layer": "project",
+    "relation": "serves",
+    "to": "lane:1A"
+   },
+   {
+    "from": "node:a100",
+    "layer": "project",
+    "relation": "serves",
+    "to": "lane:1A"
+   },
+   {
+    "from": "node:boat-zen5",
+    "layer": "project",
+    "relation": "serves",
+    "to": "lane:2"
+   },
+   {
+    "from": "node:m5-max",
+    "layer": "project",
+    "relation": "serves",
+    "to": "lane:1B"
+   },
+   {
+    "from": "climb:vqcc",
+    "layer": "project",
+    "relation": "part-of",
+    "to": "lane:1A"
+   },
+   {
+    "from": "climb:squares",
+    "layer": "project",
+    "relation": "part-of",
+    "to": "lane:1A"
+   },
+   {
+    "from": "climb:tao",
+    "layer": "project",
+    "relation": "part-of",
+    "to": "lane:1A"
+   },
+   {
+    "from": "climb:ple",
+    "layer": "project",
+    "relation": "part-of",
+    "to": "lane:1A"
+   },
+   {
+    "from": "climb:cairn",
+    "layer": "project",
+    "relation": "part-of",
+    "to": "lane:2"
+   },
+   {
+    "from": "climb:vqcc",
+    "layer": "project",
+    "relation": "runs-on",
+    "to": "node:tpu-v5e"
+   },
+   {
+    "from": "climb:squares",
+    "layer": "project",
+    "relation": "runs-on",
+    "to": "node:tpu-v5e"
+   },
+   {
+    "from": "climb:tao",
+    "layer": "project",
+    "relation": "runs-on",
+    "to": "node:a100"
+   },
+   {
+    "from": "climb:cairn",
+    "layer": "project",
+    "relation": "runs-on",
+    "to": "node:boat-zen5"
+   },
+   {
+    "from": "ab:AB-01",
+    "layer": "project",
+    "relation": "guards",
+    "to": "lane:1B"
+   },
+   {
+    "from": "ab:AB-01",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F4"
+   },
+   {
+    "from": "ab:AB-01",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F5"
+   },
+   {
+    "from": "ab:AB-02",
+    "layer": "project",
+    "relation": "guards",
+    "to": "lane:1B"
+   },
+   {
+    "from": "ab:AB-02",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F5"
+   },
+   {
+    "from": "ab:AB-03",
+    "layer": "project",
+    "relation": "guards",
+    "to": "lane:1B"
+   },
+   {
+    "from": "ab:AB-03",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F4"
+   },
+   {
+    "from": "ab:AB-03",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F5"
+   },
+   {
+    "from": "ab:AB-04",
+    "layer": "project",
+    "relation": "guards",
+    "to": "lane:1B"
+   },
+   {
+    "from": "ab:AB-04",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F4"
+   },
+   {
+    "from": "ab:AB-04",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F5"
+   },
+   {
+    "from": "ab:AB-05",
+    "layer": "project",
+    "relation": "guards",
+    "to": "lane:1B"
+   },
+   {
+    "from": "ab:AB-05",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F5"
+   },
+   {
+    "from": "ab:AB-06",
+    "layer": "project",
+    "relation": "guards",
+    "to": "lane:1B"
+   },
+   {
+    "from": "ab:AB-06",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F5"
+   },
+   {
+    "from": "ab:AB-07",
+    "layer": "project",
+    "relation": "guards",
+    "to": "lane:1B"
+   },
+   {
+    "from": "ab:AB-07",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F4"
+   },
+   {
+    "from": "ab:AB-07",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F5"
+   },
+   {
+    "from": "ab:AB-08",
+    "layer": "project",
+    "relation": "guards",
+    "to": "lane:1B"
+   },
+   {
+    "from": "ab:AB-08",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F4"
+   },
+   {
+    "from": "ab:AB-08",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F5"
+   },
+   {
+    "from": "ab:AB-09",
+    "layer": "project",
+    "relation": "guards",
+    "to": "lane:1B"
+   },
+   {
+    "from": "ab:AB-09",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F4"
+   },
+   {
+    "from": "ab:AB-09",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F5"
+   },
+   {
+    "from": "ab:AB-10",
+    "layer": "project",
+    "relation": "guards",
+    "to": "lane:1B"
+   },
+   {
+    "from": "ab:AB-10",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F5"
+   },
+   {
+    "from": "ab:AB-11",
+    "layer": "project",
+    "relation": "guards",
+    "to": "lane:1B"
+   },
+   {
+    "from": "ab:AB-11",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F5"
+   },
+   {
+    "from": "ab:AB-11",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F10"
+   },
+   {
+    "from": "ab:AB-12",
+    "layer": "project",
+    "relation": "guards",
+    "to": "lane:1B"
+   },
+   {
+    "from": "ab:AB-12",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F5"
+   },
+   {
+    "from": "ab:AB-12",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F10"
+   },
+   {
+    "from": "ab:AB-13",
+    "layer": "project",
+    "relation": "guards",
+    "to": "lane:1B"
+   },
+   {
+    "from": "ab:AB-13",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F5"
+   },
+   {
+    "from": "ab:AB-13",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F10"
+   },
+   {
+    "from": "ab:AB-14",
+    "layer": "project",
+    "relation": "guards",
+    "to": "lane:1B"
+   },
+   {
+    "from": "ab:AB-14",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F5"
+   },
+   {
+    "from": "ab:AB-14",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F10"
+   },
+   {
+    "from": "ab:AB-15",
+    "layer": "project",
+    "relation": "guards",
+    "to": "lane:1B"
+   },
+   {
+    "from": "ab:AB-15",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F4"
+   },
+   {
+    "from": "ab:AB-15",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F5"
+   },
+   {
+    "from": "ab:AB-15",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F10"
+   },
+   {
+    "from": "ab:AB-16",
+    "layer": "project",
+    "relation": "guards",
+    "to": "lane:1B"
+   },
+   {
+    "from": "ab:AB-16",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F4"
+   },
+   {
+    "from": "ab:AB-16",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F5"
+   },
+   {
+    "from": "ab:AB-16",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F10"
+   },
+   {
+    "from": "ab:AB-17",
+    "layer": "project",
+    "relation": "guards",
+    "to": "lane:1B"
+   },
+   {
+    "from": "ab:AB-17",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F4"
+   },
+   {
+    "from": "ab:AB-17",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F5"
+   },
+   {
+    "from": "ab:AB-17",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F10"
+   },
+   {
+    "from": "ab:AB-18",
+    "layer": "project",
+    "relation": "guards",
+    "to": "lane:1B"
+   },
+   {
+    "from": "ab:AB-18",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F4"
+   },
+   {
+    "from": "ab:AB-18",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F5"
+   },
+   {
+    "from": "ab:AB-18",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F10"
+   },
+   {
+    "from": "ab:AB-19",
+    "layer": "project",
+    "relation": "guards",
+    "to": "lane:1B"
+   },
+   {
+    "from": "ab:AB-19",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F4"
+   },
+   {
+    "from": "ab:AB-19",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F10"
+   },
+   {
+    "from": "ab:AB-20",
+    "layer": "project",
+    "relation": "guards",
+    "to": "lane:1B"
+   },
+   {
+    "from": "ab:AB-20",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F4"
+   },
+   {
+    "from": "ab:AB-20",
+    "layer": "project",
+    "relation": "detects",
+    "to": "falsifier:F5"
+   },
+   {
+    "from": "task:K7",
+    "layer": "project",
+    "relation": "part-of",
+    "to": "lane:2"
+   },
+   {
+    "from": "task:K8",
+    "layer": "project",
+    "relation": "part-of",
+    "to": "lane:2"
+   },
+   {
+    "from": "task:K9",
+    "layer": "project",
+    "relation": "part-of",
+    "to": "lane:2"
+   },
+   {
+    "from": "task:K11",
+    "layer": "project",
+    "relation": "part-of",
+    "to": "lane:2"
+   },
+   {
+    "from": "task:K12",
+    "layer": "project",
+    "relation": "part-of",
+    "to": "lane:2"
+   },
+   {
+    "from": "task:K14",
+    "layer": "project",
+    "relation": "part-of",
+    "to": "lane:2"
+   },
+   {
+    "from": "task:K15",
+    "layer": "project",
+    "relation": "part-of",
+    "to": "lane:2"
+   },
+   {
+    "from": "task:K16",
+    "layer": "project",
+    "relation": "part-of",
+    "to": "lane:2"
+   },
+   {
+    "from": "task:K17",
+    "layer": "project",
+    "relation": "part-of",
+    "to": "lane:2"
+   },
+   {
+    "from": "task:K18",
+    "layer": "project",
+    "relation": "part-of",
+    "to": "lane:2"
+   },
+   {
+    "from": "task:K19",
+    "layer": "project",
+    "relation": "part-of",
+    "to": "lane:2"
+   },
+   {
+    "from": "task:J1",
+    "layer": "project",
+    "relation": "part-of",
+    "to": "lane:1A"
+   },
+   {
+    "from": "task:J4",
+    "layer": "project",
+    "relation": "part-of",
+    "to": "lane:1A"
+   },
+   {
+    "from": "task:J6",
+    "layer": "project",
+    "relation": "part-of",
+    "to": "lane:1A"
+   },
+   {
+    "from": "task:H1",
+    "layer": "project",
+    "relation": "part-of",
+    "to": "lane:3"
+   },
+   {
+    "from": "task:H2",
+    "layer": "project",
+    "relation": "part-of",
+    "to": "lane:3"
+   },
+   {
+    "from": "task:H3",
+    "layer": "project",
+    "relation": "part-of",
+    "to": "lane:3"
+   },
+   {
+    "from": "task:H4",
+    "layer": "project",
+    "relation": "part-of",
+    "to": "lane:3"
+   },
+   {
+    "from": "task:H7",
+    "layer": "project",
+    "relation": "part-of",
+    "to": "lane:3"
+   },
+   {
+    "from": "task:H9",
+    "layer": "project",
+    "relation": "part-of",
+    "to": "lane:3"
+   }
+  ],
+  "schema": "physics-atlas/1"
+ },
+ "board": "physics",
+ "decisions": [
+  {
+   "actions": [
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "open_pr_or_receipt",
+     "ref": "K7",
+     "requires_owner_approval": true
+    },
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "log_crm_followup",
+     "ref": "K7",
+     "requires_owner_approval": true
+    }
+   ],
+   "id": "dec:K7",
+   "owner": "Kevin",
+   "src": "HANDOFF.md",
+   "status": "IN PROGRESS",
+   "title": "First real-model PLE run (Vertex gemini-4-neon plus a second family)",
+   "why": "v1 @ 3f2dc0a passes mock tests only (18 PASS / 1 SKIP unit, 24/24 e2e, 3 pytest; measured locally). It has never called a real model. Vertex is reachable: global/gemini-4-neon returns 200, b"
+  },
+  {
+   "actions": [
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "open_pr_or_receipt",
+     "ref": "K8",
+     "requires_owner_approval": true
+    },
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "log_crm_followup",
+     "ref": "K8",
+     "requires_owner_approval": true
+    }
+   ],
+   "id": "dec:K8",
+   "owner": "Kevin",
+   "src": "HANDOFF.md",
+   "status": "BLOCKED ON QUOTA",
+   "title": "Lane C: AutoKernel / VQCC / Santa on Spot AVX-512 (C4 / C3D / H3)",
+   "why": "Auth is live, but the project has 0 Spot CPU quota, so nothing can start until H3's CPU request lands. Runs with zero rewrite once it does. Until then, run CPU work on the 12 host vCPUs of a"
+  },
+  {
+   "actions": [
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "open_pr_or_receipt",
+     "ref": "K9",
+     "requires_owner_approval": true
+    },
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "log_crm_followup",
+     "ref": "K9",
+     "requires_owner_approval": true
+    }
+   ],
+   "id": "dec:K9",
+   "owner": "Kevin",
+   "src": "HANDOFF.md",
+   "status": "IN PROGRESS",
+   "title": "Lane B: Squares + Tao #3/#6 on Spot TPU (JAX)",
+   "why": "1,536 Spot TPU v5e chips of quota are available. A Spot v5litepod-1 reached READY in europe-west4-b (class a, receipt gcp-sprint/phase0/receipts/e1_tpu_v5litepod1_europe_west4b.json); US v6e"
+  },
+  {
+   "actions": [
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "open_pr_or_receipt",
+     "ref": "K11",
+     "requires_owner_approval": true
+    },
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "log_crm_followup",
+     "ref": "K11",
+     "requires_owner_approval": true
+    }
+   ],
+   "id": "dec:K11",
+   "owner": "Kevin",
+   "src": "HANDOFF.md",
+   "status": "READY TO SEND",
+   "title": "Submit C(34,15,5) \u2264 200 and C(36,16,5) \u2264 172 to the La Jolla Covering Repository",
+   "why": "12/12 t=5 improvements, class (b). The pl-B2 harvest adds 12 more improved designs (39 witness files in cairn-engine runs/harvest/pl-B2/); re-check each against the current La Jolla table fi"
+  },
+  {
+   "actions": [
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "open_pr_or_receipt",
+     "ref": "K12",
+     "requires_owner_approval": true
+    },
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "log_crm_followup",
+     "ref": "K12",
+     "requires_owner_approval": true
+    }
+   ],
+   "id": "dec:K12",
+   "owner": "Kevin",
+   "src": "HANDOFF.md",
+   "status": "READY TO SEND",
+   "title": "Open physlib PRs: weyl 1593e959, bispinor af0d1f51, GR null convergence 16dd6527. Then post the QI n-copy issue (e0950891) and the Wick note.",
+   "why": "All 9 kvnloo/physlib branches are rebased on Lean v4.36.0 (upstream a7109802). GR null convergence was measured on 2 boxes: build rc 0, 0 sorry, axioms within the allowlist. Post Wick as a n"
+  },
+  {
+   "actions": [
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "open_pr_or_receipt",
+     "ref": "K14",
+     "requires_owner_approval": true
+    },
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "log_crm_followup",
+     "ref": "K14",
+     "requires_owner_approval": true
+    }
+   ],
+   "id": "dec:K14",
+   "owner": "Kevin",
+   "src": "HANDOFF.md",
+   "status": "IN PROGRESS",
+   "title": "Confirm the Boat burn is intended",
+   "why": "Before 12-08: $424.84 of $545 left, about 1,085 VM-h per 24 h (measured, governor.py). On 12-08 the pl-B2 box and the four bl-px- boxes were stopped (about 15 VM-h/hr saved), so re-run gover"
+  },
+  {
+   "actions": [
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "open_pr_or_receipt",
+     "ref": "K16",
+     "requires_owner_approval": true
+    },
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "log_crm_followup",
+     "ref": "K16",
+     "requires_owner_approval": true
+    }
+   ],
+   "id": "dec:K16",
+   "owner": "Kevin",
+   "src": "HANDOFF.md",
+   "status": "IN PROGRESS",
+   "title": "Demo owner lock: storyboard and figures, track A1/A2, voice, 115 s vs 2:10",
+   "why": "Also blocked: groot is offline (fallback: boat.dev as the V3 host), the fframes binary hash, and census.N in DATA.md. Keep the Studio at N \u2264 8192: it panicked at 02:58 on 12-08 at N = 16384."
+  },
+  {
+   "actions": [
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "open_pr_or_receipt",
+     "ref": "J1",
+     "requires_owner_approval": true
+    },
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "log_crm_followup",
+     "ref": "J1",
+     "requires_owner_approval": true
+    }
+   ],
+   "id": "dec:J1",
+   "owner": "John",
+   "src": "HANDOFF.md",
+   "status": "READY TO SEND",
+   "title": "Pick 2\u20133 competitions within 2 hours of the drop",
+   "why": "Use the 5-criterion scorecard in \u00a72. Candidates: VQCC ($150k, 4,393 teams, cutoff Jan 13), Santa ($50k, 4,928 teams, cutoff Jan 21), Squares in Squares ($50k, 2,895 teams), Zindi RAN (\u20ac30k, "
+  },
+  {
+   "actions": [
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "open_pr_or_receipt",
+     "ref": "J6",
+     "requires_owner_approval": true
+    },
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "log_crm_followup",
+     "ref": "J6",
+     "requires_owner_approval": true
+    }
+   ],
+   "id": "dec:J6",
+   "owner": "John",
+   "src": "HANDOFF.md",
+   "status": "IN PROGRESS",
+   "title": "Agent: check GR sign conventions against upstream #2259 / #2282 / #2300, and say whether to take the QI n-copy disproof further (the traceRight fix)",
+   "why": "Reply with SHAs. Don't post upstream."
+  },
+  {
+   "actions": [
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "open_pr_or_receipt",
+     "ref": "H2",
+     "requires_owner_approval": true
+    },
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "log_crm_followup",
+     "ref": "H2",
+     "requires_owner_approval": true
+    }
+   ],
+   "id": "dec:H2",
+   "owner": "Harsha",
+   "src": "HANDOFF.md",
+   "status": "READY TO SEND",
+   "title": "Confirm the credit cap (~$90k) and the exact expiry (~Dec 21)",
+   "why": "The freeze (Dec 20 20:00 CST) and the teardown depend on the real expiry. Also confirm whether GPU SKUs are covered; the demo V3 render would need them."
+  },
+  {
+   "actions": [
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "open_pr_or_receipt",
+     "ref": "H3",
+     "requires_owner_approval": true
+    },
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "log_crm_followup",
+     "ref": "H3",
+     "requires_owner_approval": true
+    }
+   ],
+   "id": "dec:H3",
+   "owner": "Harsha",
+   "src": "HANDOFF.md",
+   "status": "IN PROGRESS",
+   "title": "Request quotas. TPU v5e 64\u2013128 chips, v6e 32\u201364 chips, and 2,000\u20134,000 C4/C3D vCPUs",
+   "why": "Measured 12-08: 1,536 Spot TPU v5e chips granted; 0 Spot CPU. The C4/C3D vCPU request is what unblocks K8."
+  },
+  {
+   "actions": [
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "open_pr_or_receipt",
+     "ref": "H4",
+     "requires_owner_approval": true
+    },
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "log_crm_followup",
+     "ref": "H4",
+     "requires_owner_approval": true
+    }
+   ],
+   "id": "dec:H4",
+   "owner": "Harsha",
+   "src": "HANDOFF.md",
+   "status": "IN PROGRESS",
+   "title": "Budget alerts at $2.5k / $5k / $25k / $60k / $85k; first-party SKUs only",
+   "why": "Exhibit B \u00a71.4. Live: $5k (63fec907) and $90k (8ab152a2). Still to add: $2.5k, $25k, $60k, $85k. Run --dry-run first."
+  },
+  {
+   "actions": [
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "open_pr_or_receipt",
+     "ref": "H7",
+     "requires_owner_approval": true
+    },
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "log_crm_followup",
+     "ref": "H7",
+     "requires_owner_approval": true
+    }
+   ],
+   "id": "dec:H7",
+   "owner": "Harsha",
+   "src": "HANDOFF.md",
+   "status": "IN PROGRESS",
+   "title": "Teardown on Dec 21",
+   "why": "Run each launcher with --teardown, then check for orphaned disks, IPs and buckets."
+  },
+  {
+   "actions": [
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "open_pr_or_receipt",
+     "ref": "H9",
+     "requires_owner_approval": true
+    },
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "log_crm_followup",
+     "ref": "H9",
+     "requires_owner_approval": true
+    }
+   ],
+   "id": "dec:H9",
+   "owner": "Harsha",
+   "src": "HANDOFF.md",
+   "status": "IN PROGRESS",
+   "title": "Agent, on GR: a gr11/gr12 verdict (yours 1083c263a / 4282b0b4f vs ours e507b62c3 / 04371acfb), a reviewer for [redacted]#2, and a gr02/gr03 plan (Coor",
+   "why": "[redacted]#2 has had 0 reviews since 11-25."
+  },
+  {
+   "actions": [
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "queue_wave_action",
+     "ref": "covering_v5c",
+     "requires_owner_approval": true
+    }
+   ],
+   "id": "dec:claim-covering_v5c-w3",
+   "owner": "Kevin",
+   "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w3_covering_v5c_6f7b72869199.json",
+   "status": "claim-wording",
+   "title": "Wave 3 covering_v5c: NOT bit-exact vs original (Tier-S FAIL)",
+   "why": "Use: statistically non-inferior (Tier-B), bit-exact only against its own lineage; never the original-baseline Tier-S figure"
+  },
+  {
+   "actions": [
+    {
+     "allowed_kinds": [
+      "cast_to_ripple_wall",
+      "open_pr_or_receipt",
+      "log_crm_followup",
+      "queue_wave_action"
+     ],
+     "kind": "queue_wave_action",
+     "ref": "covering_v5c",
+     "requires_owner_approval": true
+    }
+   ],
+   "id": "dec:claim-covering_v5c-w5",
+   "owner": "Kevin",
+   "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w5_tierb_vs92077bf_covering_v5c_638778c86c84.json",
+   "status": "claim-wording",
+   "title": "Wave 5 covering_v5c: Tier-B non-inferiority not demonstrated",
+   "why": "Use: statistically non-inferior (Tier-B), bit-exact only against its own lineage; never the original-baseline Tier-S figure"
+  }
+ ],
+ "schema": "physics-snapshot/1",
+ "telemetry": {
+  "live_roi": [
+   {
+    "cliff_extra_usd_total": 4.91,
+    "est_cum_spend_usd": 213.07,
+    "infra_overhead_pct": 9.1,
+    "infra_usd_hr": 5.6978,
+    "llm_usd_60m": 56.815,
+    "over_200k_total": 47,
+    "total_burn_hr": 62.5128,
+    "ts_utc": "2026-12-09T21:59:35.742798+00:00"
+   },
+   {
+    "cliff_extra_usd_total": 11.09,
+    "est_cum_spend_usd": 252.99,
+    "infra_overhead_pct": 3.5,
+    "infra_usd_hr": 2.8966,
+    "llm_usd_60m": 78.7736,
+    "over_200k_total": 97,
+    "total_burn_hr": 81.6702,
+    "ts_utc": "2026-12-09T22:22:31.523178+00:00"
+   },
+   {
+    "cliff_extra_usd_total": 13.11,
+    "est_cum_spend_usd": 351.02,
+    "infra_overhead_pct": 2.0,
+    "infra_usd_hr": 2.8966,
+    "llm_usd_60m": 141.1219,
+    "over_200k_total": 114,
+    "total_burn_hr": 144.0185,
+    "ts_utc": "2026-12-09T23:00:19.520608+00:00"
+   }
+  ],
+  "burn": {
+   "allocations": [
+    {
+     "priority": "P1_CORE_TPU_SOLVER",
+     "problem": "vqcc_kickmix",
+     "share_pct": 37.94,
+     "usd": 1896.99
+    },
+    {
+     "priority": "P1_CORE_TPU_SOLVER",
+     "problem": "squares",
+     "share_pct": 29.75,
+     "usd": 1487.71
+    },
+    {
+     "priority": "P1_CORE_TPU_SOLVER",
+     "problem": "tao3",
+     "share_pct": 12.82,
+     "usd": 640.92
+    },
+    {
+     "priority": "P1_CORE_TPU_SOLVER",
+     "problem": "tao6",
+     "share_pct": 12.68,
+     "usd": 634.2
+    },
+    {
+     "priority": "P2_SECONDARY_SLM_TRACK",
+     "problem": "slm_rlvr_orch",
+     "share_pct": 5.51,
+     "usd": 275.29
+    },
+    {
+     "priority": "P1_CORE_TPU_SOLVER",
+     "problem": "vqcc_dfthcsos",
+     "share_pct": 1.0,
+     "usd": 50.0
+    },
+    {
+     "priority": "P2_SECONDARY_SLM_TRACK",
+     "problem": "vllm_2nd_fam",
+     "share_pct": 0.3,
+     "usd": 14.89
+    },
+    {
+     "priority": "P3_FINAL_EXPORT_RESERVE_ONLY",
+     "problem": "ple_pareto",
+     "share_pct": 0.0,
+     "usd": 0.0
+    }
+   ],
+   "budget_usd": 5000,
+   "llm_hard_cap_usd": 600.0,
+   "remaining_usd": 2165.99,
+   "spent_usd": 2834.01,
+   "src": [
+    "gcp-sprint/stage1/receipts/stage1_wave1a_fitted_posterior.json",
+    "gcp-sprint/stage1/receipts/stage1_squares_summary.json",
+    "gcp-sprint/stage1/receipts/stage1_vqcc_summary.json",
+    "gcp-sprint/stage1/receipts/stage1_tao_summary.json"
+   ],
+   "allocations_superseded": true,
+   "actual_by_track": [
+    {
+     "track": "ple_llm",
+     "label": "PLE (Vertex LLM)",
+     "usd": 2691.58,
+     "share_pct": 94.8,
+     "source": "vertex probes"
+    },
+    {
+     "track": "infra_and_other",
+     "label": "Infra & other",
+     "usd": 106.43,
+     "share_pct": 3.7
+    },
+    {
+     "track": "vqcc",
+     "label": "VQCC",
+     "usd": 23,
+     "share_pct": 0.8
+    },
+    {
+     "track": "squares",
+     "label": "Squares",
+     "usd": 13,
+     "share_pct": 0.5
+    }
+   ]
+  },
+  "climbs": {
+   "cairn": {
+    "receipts": [
+     {
+      "baseline": "wls_v5c.c",
+      "bit_exact": true,
+      "candidate_sha256": "35e591a42f2d",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-08T15:58:16Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 1.635947,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_covering_v5c_35e591a42f2d.json",
+      "target": "covering_v5c",
+      "wave": 1
+     },
+     {
+      "baseline": "wls_v5c.c",
+      "bit_exact": null,
+      "candidate_sha256": "d5e76eeb859e",
+      "claim": "statistically non-inferior (Tier-B)",
+      "created_utc": "2026-12-08T18:08:32Z",
+      "gate": "tier_b",
+      "passed": true,
+      "speedup": null,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w2_covering_endgame_56aa059967db.json",
+      "target": "covering_v5c",
+      "wave": 2
+     },
+     {
+      "baseline": "wls_v5c.c",
+      "bit_exact": false,
+      "candidate_sha256": "6f7b72869199",
+      "claim": "NOT bit-exact vs original (Tier-S FAIL)",
+      "created_utc": "2026-12-08T21:09:29Z",
+      "gate": "tier_s",
+      "passed": false,
+      "speedup": 2.212122,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w3_covering_v5c_6f7b72869199.json",
+      "target": "covering_v5c",
+      "wave": 3
+     },
+     {
+      "baseline": "wls_v5c.c",
+      "bit_exact": null,
+      "candidate_sha256": "62aeb07d4193",
+      "claim": "statistically non-inferior (Tier-B)",
+      "created_utc": "2026-12-08T21:09:31Z",
+      "gate": "tier_b",
+      "passed": true,
+      "speedup": null,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w3_tierb_covering_v5c_62aeb07d4193.json",
+      "target": "covering_v5c",
+      "wave": 3
+     },
+     {
+      "baseline": "wls_v5c.c",
+      "bit_exact": null,
+      "candidate_sha256": "6f7b72869199",
+      "claim": "statistically non-inferior (Tier-B)",
+      "created_utc": "2026-12-08T21:11:41Z",
+      "gate": "tier_b",
+      "passed": true,
+      "speedup": null,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w3_tierb_covering_v5c_6f7b72869199.json",
+      "target": "covering_v5c",
+      "wave": 3
+     },
+     {
+      "baseline": "wls_v5c_92077bf.c",
+      "bit_exact": null,
+      "candidate_sha256": "62aeb07d4193",
+      "claim": "statistically non-inferior (Tier-B)",
+      "created_utc": "2026-12-08T21:11:30Z",
+      "gate": "tier_b",
+      "passed": true,
+      "speedup": null,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w3_tierb_vs92077bf_covering_v5c_62aeb07d4193.json",
+      "target": "covering_v5c",
+      "wave": 3
+     },
+     {
+      "baseline": "wls_v5c_92077bf.c",
+      "bit_exact": true,
+      "candidate_sha256": "6f7b72869199",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-08T21:11:23Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 1.203174,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w3_vs92077bf_covering_v5c_6f7b72869199.json",
+      "target": "covering_v5c",
+      "wave": 3
+     },
+     {
+      "baseline": "wls_v5c_92077bf.c",
+      "bit_exact": true,
+      "candidate_sha256": "638778c86c84",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-09T00:07:39Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 1.233613,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w5_confirm150k_vs92077bf_covering_v5c_638778c86c84.json",
+      "target": "covering_v5c",
+      "wave": 5
+     },
+     {
+      "baseline": "wls_v5c_92077bf.c",
+      "bit_exact": null,
+      "candidate_sha256": "638778c86c84",
+      "claim": "Tier-B non-inferiority not demonstrated",
+      "created_utc": "2026-12-09T00:03:15Z",
+      "gate": "tier_b",
+      "passed": false,
+      "speedup": null,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w5_tierb_vs92077bf_covering_v5c_638778c86c84.json",
+      "target": "covering_v5c",
+      "wave": 5
+     },
+     {
+      "baseline": "covering_v5c_6f7b72869199.c",
+      "bit_exact": true,
+      "candidate_sha256": "638778c86c84",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-09T00:05:56Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 1.072698,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w5_vs6f7b72869199_covering_v5c_638778c86c84.json",
+      "target": "covering_v5c",
+      "wave": 5
+     },
+     {
+      "baseline": "cwc_orbit_v2.c",
+      "bit_exact": true,
+      "candidate_sha256": "24eae1c7aa0e",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-08T15:58:07Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 6.006959,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_cwc_orbit_24eae1c7aa0e.json",
+      "target": "cwc_orbit",
+      "wave": 1
+     },
+     {
+      "baseline": "cwc_orbit_v2.c",
+      "bit_exact": true,
+      "candidate_sha256": "7258d25defc1",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-08T18:01:36Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 9.234936,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w2_cwc_orbit_7258d25defc1.json",
+      "target": "cwc_orbit",
+      "wave": 2
+     },
+     {
+      "baseline": "cwc_orbit_v2.c",
+      "bit_exact": true,
+      "candidate_sha256": "c3f2dd39c5a6",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-08T21:09:34Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 11.475287,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w3_cwc_orbit_c3f2dd39c5a6.json",
+      "target": "cwc_orbit",
+      "wave": 3
+     },
+     {
+      "baseline": "cwc_orbit_c3f2dd39c5a6.c",
+      "bit_exact": true,
+      "candidate_sha256": "066d3cf1f683",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-08T22:01:48Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 1.059587,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w4_confirm400k_vsc3f2_cwc_orbit_066d3cf1f683.json",
+      "target": "cwc_orbit",
+      "wave": 4
+     },
+     {
+      "baseline": "cwc_orbit_v2.c",
+      "bit_exact": true,
+      "candidate_sha256": "066d3cf1f683",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-08T22:00:24Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 11.765116,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w4_cwc_orbit_066d3cf1f683.json",
+      "target": "cwc_orbit",
+      "wave": 4
+     },
+     {
+      "baseline": "cwc_orbit_c3f2dd39c5a6.c",
+      "bit_exact": true,
+      "candidate_sha256": "066d3cf1f683",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-08T22:00:30Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 1.057197,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w4_vsc3f2dd39c5a6_cwc_orbit_066d3cf1f683.json",
+      "target": "cwc_orbit",
+      "wave": 4
+     },
+     {
+      "baseline": "cwc_orbit_066d3cf1f683.c",
+      "bit_exact": true,
+      "candidate_sha256": "4ef788c1de8e",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-09T00:01:10Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 0.953888,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w5_confirm400k_vs066d_cwc_orbit_4ef788c1de8e.json",
+      "target": "cwc_orbit",
+      "wave": 5
+     },
+     {
+      "baseline": "cwc_orbit_v2.c",
+      "bit_exact": true,
+      "candidate_sha256": "4ef788c1de8e",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-09T00:01:00Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 6.972716,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w5_cwc_orbit_4ef788c1de8e.json",
+      "target": "cwc_orbit",
+      "wave": 5
+     },
+     {
+      "baseline": "cwc_orbit_v2.c",
+      "bit_exact": true,
+      "candidate_sha256": "6609efa1c544",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-09T02:06:15Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 5.819597,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w6_1M_cwc_orbit_6609efa1c544.json",
+      "target": "cwc_orbit",
+      "wave": 6
+     },
+     {
+      "baseline": "cwc_orbit_v2.c",
+      "bit_exact": true,
+      "candidate_sha256": "066d3cf1f683",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-09T02:08:15Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 4.757885,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w6_1M_ref066d_cwc_orbit_066d3cf1f683.json",
+      "target": "cwc_orbit",
+      "wave": 6
+     },
+     {
+      "baseline": "cwc_orbit_066d3cf1f683.c",
+      "bit_exact": true,
+      "candidate_sha256": "6609efa1c544",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-09T02:04:24Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 1.28865,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w6_4M_s11_vs066d_cwc_orbit_6609efa1c544.json",
+      "target": "cwc_orbit",
+      "wave": 6
+     },
+     {
+      "baseline": "cwc_orbit_066d3cf1f683.c",
+      "bit_exact": true,
+      "candidate_sha256": "6609efa1c544",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-09T02:04:24Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 1.269867,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w6_4M_s7_vs066d_cwc_orbit_6609efa1c544.json",
+      "target": "cwc_orbit",
+      "wave": 6
+     },
+     {
+      "baseline": "cwc_orbit_066d3cf1f683.c",
+      "bit_exact": true,
+      "candidate_sha256": "6609efa1c544",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-09T01:59:20Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 0.956543,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w6_confirm400k_vs066d_cwc_orbit_6609efa1c544.json",
+      "target": "cwc_orbit",
+      "wave": 6
+     },
+     {
+      "baseline": "cwc_orbit_v2.c",
+      "bit_exact": true,
+      "candidate_sha256": "6609efa1c544",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-09T01:59:11Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 9.505288,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w6_cwc_orbit_6609efa1c544.json",
+      "target": "cwc_orbit",
+      "wave": 6
+     },
+     {
+      "baseline": "keri_fast_v2.cpp",
+      "bit_exact": true,
+      "candidate_sha256": "f9c29bb48afb",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-08T15:59:13Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 4.454096,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_keri_f9c29bb48afb.json",
+      "target": "keri",
+      "wave": 1
+     },
+     {
+      "baseline": "keri_fast_v2.cpp",
+      "bit_exact": true,
+      "candidate_sha256": "21806050ae2b",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-08T18:01:42Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 5.417111,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w2_keri_21806050ae2b.json",
+      "target": "keri",
+      "wave": 2
+     },
+     {
+      "baseline": "keri_fast_v2.cpp",
+      "bit_exact": true,
+      "candidate_sha256": "8b37bc985f88",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-08T21:09:39Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 6.709318,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w3_keri_8b37bc985f88.json",
+      "target": "keri",
+      "wave": 3
+     },
+     {
+      "baseline": "keri_8b37bc985f88.cpp",
+      "bit_exact": true,
+      "candidate_sha256": "d56e3693426b",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-08T22:02:03Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 1.024443,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w4_confirm150k_keri_8b37bc985f88_keri_d56e3693426b.json",
+      "target": "keri",
+      "wave": 4
+     },
+     {
+      "baseline": "keri_fast_v2.cpp",
+      "bit_exact": true,
+      "candidate_sha256": "d56e3693426b",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-08T22:00:48Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 6.599224,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w4_keri_d56e3693426b.json",
+      "target": "keri",
+      "wave": 4
+     },
+     {
+      "baseline": "keri_8b37bc985f88.cpp",
+      "bit_exact": true,
+      "candidate_sha256": "d56e3693426b",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-08T22:00:54Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 0.989648,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w4_vs8b37bc985f88_keri_d56e3693426b.json",
+      "target": "keri",
+      "wave": 4
+     },
+     {
+      "baseline": "keri_d56e3693426b.cpp",
+      "bit_exact": true,
+      "candidate_sha256": "26a6d36e1137",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-09T00:01:30Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 0.949625,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w5_confirm150k_vsd56e_keri_26a6d36e1137.json",
+      "target": "keri",
+      "wave": 5
+     },
+     {
+      "baseline": "keri_fast_v2.cpp",
+      "bit_exact": true,
+      "candidate_sha256": "26a6d36e1137",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-09T00:01:21Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 5.911193,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w5_keri_26a6d36e1137.json",
+      "target": "keri",
+      "wave": 5
+     },
+     {
+      "baseline": "lotto_fast.cpp",
+      "bit_exact": true,
+      "candidate_sha256": "84fc90205a9f",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-08T15:59:28Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 7.425214,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_lotto_84fc90205a9f.json",
+      "target": "lotto",
+      "wave": 1
+     },
+     {
+      "baseline": "lotto_fast.cpp",
+      "bit_exact": true,
+      "candidate_sha256": "89a1e09ddb2d",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-08T18:01:50Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 9.457798,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w2_lotto_89a1e09ddb2d.json",
+      "target": "lotto",
+      "wave": 2
+     },
+     {
+      "baseline": "lotto_fast.cpp",
+      "bit_exact": true,
+      "candidate_sha256": "bc1225eacc64",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-08T21:09:45Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 12.009378,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w3_lotto_bc1225eacc64.json",
+      "target": "lotto",
+      "wave": 3
+     },
+     {
+      "baseline": "lotto_bc1225eacc64.cpp",
+      "bit_exact": true,
+      "candidate_sha256": "f9792a648fff",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-08T22:01:51Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 1.153656,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w4_confirm150k_lotto_bc1225eacc64_lotto_f9792a648fff.json",
+      "target": "lotto",
+      "wave": 4
+     },
+     {
+      "baseline": "lotto_fast.cpp",
+      "bit_exact": true,
+      "candidate_sha256": "f9792a648fff",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-08T22:00:26Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 14.179455,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w4_lotto_f9792a648fff.json",
+      "target": "lotto",
+      "wave": 4
+     },
+     {
+      "baseline": "lotto_bc1225eacc64.cpp",
+      "bit_exact": true,
+      "candidate_sha256": "337ac0293ef6",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-08T22:01:04Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 1.08212,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w4_opuspatch_lotto_vsbc12_337ac0293ef6.json",
+      "target": "lotto",
+      "wave": 4
+     },
+     {
+      "baseline": "lotto_bc1225eacc64.cpp",
+      "bit_exact": true,
+      "candidate_sha256": "f9792a648fff",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-08T22:00:38Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 1.146838,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w4_vsbc1225eacc64_lotto_f9792a648fff.json",
+      "target": "lotto",
+      "wave": 4
+     },
+     {
+      "baseline": "lotto_7a5f6966c9c7.cpp",
+      "bit_exact": true,
+      "candidate_sha256": "f3c5cd1d9d73",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-09T02:09:40Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 1.159382,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w6_600k_s23_vs7a5f_lotto_f3c5cd1d9d73.json",
+      "target": "lotto",
+      "wave": 6
+     },
+     {
+      "baseline": "lotto_f9792a648fff.cpp",
+      "bit_exact": true,
+      "candidate_sha256": "7a5f6966c9c7",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-09T02:05:04Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 1.050761,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w6_600k_s23_vsf979_lotto_7a5f6966c9c7.json",
+      "target": "lotto",
+      "wave": 6
+     },
+     {
+      "baseline": "lotto_f9792a648fff.cpp",
+      "bit_exact": true,
+      "candidate_sha256": "7a5f6966c9c7",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-09T01:59:47Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 1.067383,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w6_confirm150k_vsf979_lotto_7a5f6966c9c7.json",
+      "target": "lotto",
+      "wave": 6
+     },
+     {
+      "baseline": "lotto_fast.cpp",
+      "bit_exact": true,
+      "candidate_sha256": "7a5f6966c9c7",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-09T01:59:32Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 14.849815,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w6_lotto_7a5f6966c9c7.json",
+      "target": "lotto",
+      "wave": 6
+     },
+     {
+      "baseline": "lotto_fast.cpp",
+      "bit_exact": true,
+      "candidate_sha256": "f3c5cd1d9d73",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-09T02:10:50Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 17.377607,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w6_lotto_f3c5cd1d9d73.json",
+      "target": "lotto",
+      "wave": 6
+     },
+     {
+      "baseline": "lotto_f9792a648fff.cpp",
+      "bit_exact": true,
+      "candidate_sha256": "7a5f6966c9c7",
+      "claim": "bit-exact (Tier-S)",
+      "created_utc": "2026-12-09T02:02:43Z",
+      "gate": "tier_s",
+      "passed": true,
+      "speedup": 1.071196,
+      "src": "engine/cairn-autokernel/autokernel/receipts/zen5_direct_w6_t15s11_vsf979_lotto_7a5f6966c9c7.json",
+      "target": "lotto",
+      "wave": 6
+     }
+    ],
+    "src": "engine/cairn-autokernel/autokernel/receipts/"
+   },
+   "ple": {
+    "points": [
+     {
+      "conditional_audit": false,
+      "model": "gemini-4-neon",
+      "score": 1.0,
+      "thinking": "LOW",
+      "usd_per_task": 0.10807
+     },
+     {
+      "conditional_audit": true,
+      "model": "gemini-4-neon",
+      "score": 1.0,
+      "thinking": "LOW",
+      "usd_per_task": 0.0631
+     },
+     {
+      "conditional_audit": false,
+      "model": "gemini-3-flash-preview",
+      "score": 1.0,
+      "thinking": "LOW",
+      "usd_per_task": 0.0113
+     },
+     {
+      "conditional_audit": true,
+      "model": "gemini-3-flash-preview",
+      "score": 1.0,
+      "thinking": "LOW",
+      "usd_per_task": 0.00636
+     }
+    ],
+    "src": "gcp-sprint/phase0/receipts/pwave1_c4_vertex_ple_pareto.json"
+   },
+   "squares": {
+    "excess_reduction_pct": 10.88,
+    "n_improved_over_trivial": 25,
+    "n_nagamochi_exact": 28,
+    "n_range": [
+     5,
+     97
+    ],
+    "note": "Known-record column is not committed; the baseline here is the trivial term",
+    "series": [
+     {
+      "L": 2.707452,
+      "iv_valid": true,
+      "kaggle_term": 0.210809,
+      "n": 5,
+      "trivial_term": 0.341641
+     },
+     {
+      "L": 3.0,
+      "iv_valid": true,
+      "kaggle_term": 0.224745,
+      "n": 6,
+      "trivial_term": 0.224745
+     },
+     {
+      "L": 3.709494,
+      "iv_valid": true,
+      "kaggle_term": 0.173045,
+      "n": 10,
+      "trivial_term": 0.264911
+     },
+     {
+      "L": 3.889846,
+      "iv_valid": true,
+      "kaggle_term": 0.172833,
+      "n": 11,
+      "trivial_term": 0.206045
+     },
+     {
+      "L": 4.0,
+      "iv_valid": true,
+      "kaggle_term": 0.154701,
+      "n": 12,
+      "trivial_term": 0.154701
+     },
+     {
+      "L": 4.0,
+      "iv_valid": true,
+      "kaggle_term": 0.1094,
+      "n": 13,
+      "trivial_term": 0.1094
+     },
+     {
+      "L": 4.684805,
+      "iv_valid": true,
+      "kaggle_term": 0.136232,
+      "n": 17,
+      "trivial_term": 0.212678
+     },
+     {
+      "L": 4.828201,
+      "iv_valid": true,
+      "kaggle_term": 0.138018,
+      "n": 18,
+      "trivial_term": 0.178511
+     },
+     {
+      "L": 4.893644,
+      "iv_valid": true,
+      "kaggle_term": 0.122679,
+      "n": 19,
+      "trivial_term": 0.147079
+     },
+     {
+      "L": 5.0,
+      "iv_valid": true,
+      "kaggle_term": 0.118034,
+      "n": 20,
+      "trivial_term": 0.118034
+     },
+     {
+      "L": 5.0,
+      "iv_valid": true,
+      "kaggle_term": 0.091089,
+      "n": 21,
+      "trivial_term": 0.091089
+     },
+     {
+      "L": 5.0,
+      "iv_valid": true,
+      "kaggle_term": 0.066004,
+      "n": 22,
+      "trivial_term": 0.066004
+     },
+     {
+      "L": 5.659229,
+      "iv_valid": true,
+      "kaggle_term": 0.109866,
+      "n": 26,
+      "trivial_term": 0.176697
+     },
+     {
+      "L": 5.773535,
+      "iv_valid": true,
+      "kaggle_term": 0.111117,
+      "n": 27,
+      "trivial_term": 0.154701
+     },
+     {
+      "L": 5.87948,
+      "iv_valid": true,
+      "kaggle_term": 0.111117,
+      "n": 28,
+      "trivial_term": 0.133893
+     },
+     {
+      "L": 5.992115,
+      "iv_valid": true,
+      "kaggle_term": 0.112708,
+      "n": 29,
+      "trivial_term": 0.114172
+     },
+     {
+      "L": 6.0,
+      "iv_valid": true,
+      "kaggle_term": 0.095445,
+      "n": 30,
+      "trivial_term": 0.095445
+     },
+     {
+      "L": 6.0,
+      "iv_valid": true,
+      "kaggle_term": 0.077632,
+      "n": 31,
+      "trivial_term": 0.077632
+     },
+     {
+      "L": 6.0,
+      "iv_valid": true,
+      "kaggle_term": 0.06066,
+      "n": 32,
+      "trivial_term": 0.06066
+     },
+     {
+      "L": 6.0,
+      "iv_valid": true,
+      "kaggle_term": 0.044466,
+      "n": 33,
+      "trivial_term": 0.044466
+     },
+     {
+      "L": 6.666772,
+      "iv_valid": true,
+      "kaggle_term": 0.096011,
+      "n": 37,
+      "trivial_term": 0.150793
+     },
+     {
+      "L": 6.829561,
+      "iv_valid": true,
+      "kaggle_term": 0.107901,
+      "n": 38,
+      "trivial_term": 0.13555
+     },
+     {
+      "L": 6.878957,
+      "iv_valid": true,
+      "kaggle_term": 0.101515,
+      "n": 39,
+      "trivial_term": 0.120897
+     },
+     {
+      "L": 6.989945,
+      "iv_valid": true,
+      "kaggle_term": 0.105207,
+      "n": 40,
+      "trivial_term": 0.106797
+     },
+     {
+      "L": 7.0,
+      "iv_valid": true,
+      "kaggle_term": 0.093216,
+      "n": 41,
+      "trivial_term": 0.093216
+     },
+     {
+      "L": 7.0,
+      "iv_valid": true,
+      "kaggle_term": 0.080123,
+      "n": 42,
+      "trivial_term": 0.080123
+     },
+     {
+      "L": 7.0,
+      "iv_valid": true,
+      "kaggle_term": 0.06749,
+      "n": 43,
+      "trivial_term": 0.06749
+     },
+     {
+      "L": 7.0,
+      "iv_valid": true,
+      "kaggle_term": 0.05529,
+      "n": 44,
+      "trivial_term": 0.05529
+     },
+     {
+      "L": 7.0,
+      "iv_valid": true,
+      "kaggle_term": 0.043498,
+      "n": 45,
+      "trivial_term": 0.043498
+     },
+     {
+      "L": 7.0,
+      "iv_valid": true,
+      "kaggle_term": 0.032094,
+      "n": 46,
+      "trivial_term": 0.032094
+     },
+     {
+      "L": 7.717462,
+      "iv_valid": true,
+      "kaggle_term": 0.091414,
+      "n": 50,
+      "trivial_term": 0.131371
+     },
+     {
+      "L": 7.825937,
+      "iv_valid": true,
+      "kaggle_term": 0.09585,
+      "n": 51,
+      "trivial_term": 0.120224
+     },
+     {
+      "L": 7.892916,
+      "iv_valid": true,
+      "kaggle_term": 0.094551,
+      "n": 52,
+      "trivial_term": 0.1094
+     },
+     {
+      "L": 7.97544,
+      "iv_valid": true,
+      "kaggle_term": 0.095511,
+      "n": 53,
+      "trivial_term": 0.098885
+     },
+     {
+      "L": 8.0,
+      "iv_valid": true,
+      "kaggle_term": 0.088662,
+      "n": 54,
+      "trivial_term": 0.088662
+     },
+     {
+      "L": 8.0,
+      "iv_valid": true,
+      "kaggle_term": 0.07872,
+      "n": 55,
+      "trivial_term": 0.07872
+     },
+     {
+      "L": 8.0,
+      "iv_valid": true,
+      "kaggle_term": 0.069045,
+      "n": 56,
+      "trivial_term": 0.069045
+     },
+     {
+      "L": 8.0,
+      "iv_valid": true,
+      "kaggle_term": 0.059626,
+      "n": 57,
+      "trivial_term": 0.059626
+     },
+     {
+      "L": 8.0,
+      "iv_valid": true,
+      "kaggle_term": 0.050451,
+      "n": 58,
+      "trivial_term": 0.050451
+     },
+     {
+      "L": 8.0,
+      "iv_valid": true,
+      "kaggle_term": 0.041511,
+      "n": 59,
+      "trivial_term": 0.041511
+     },
+     {
+      "L": 8.0,
+      "iv_valid": true,
+      "kaggle_term": 0.032796,
+      "n": 60,
+      "trivial_term": 0.032796
+     },
+     {
+      "L": 8.0,
+      "iv_valid": true,
+      "kaggle_term": 0.024295,
+      "n": 61,
+      "trivial_term": 0.024295
+     },
+     {
+      "L": 8.767986,
+      "iv_valid": true,
+      "kaggle_term": 0.087535,
+      "n": 65,
+      "trivial_term": 0.116313
+     },
+     {
+      "L": 8.811469,
+      "iv_valid": true,
+      "kaggle_term": 0.084617,
+      "n": 66,
+      "trivial_term": 0.107823
+     },
+     {
+      "L": 8.889647,
+      "iv_valid": true,
+      "kaggle_term": 0.086043,
+      "n": 67,
+      "trivial_term": 0.099525
+     },
+     {
+      "L": 9.0,
+      "iv_valid": true,
+      "kaggle_term": 0.09141,
+      "n": 68,
+      "trivial_term": 0.09141
+     },
+     {
+      "L": 9.0,
+      "iv_valid": true,
+      "kaggle_term": 0.083473,
+      "n": 69,
+      "trivial_term": 0.083473
+     },
+     {
+      "L": 9.0,
+      "iv_valid": true,
+      "kaggle_term": 0.075706,
+      "n": 70,
+      "trivial_term": 0.075706
+     },
+     {
+      "L": 9.0,
+      "iv_valid": true,
+      "kaggle_term": 0.068103,
+      "n": 71,
+      "trivial_term": 0.068103
+     },
+     {
+      "L": 9.0,
+      "iv_valid": true,
+      "kaggle_term": 0.06066,
+      "n": 72,
+      "trivial_term": 0.06066
+     },
+     {
+      "L": 9.0,
+      "iv_valid": true,
+      "kaggle_term": 0.05337,
+      "n": 73,
+      "trivial_term": 0.05337
+     },
+     {
+      "L": 9.0,
+      "iv_valid": true,
+      "kaggle_term": 0.046229,
+      "n": 74,
+      "trivial_term": 0.046229
+     },
+     {
+      "L": 9.0,
+      "iv_valid": true,
+      "kaggle_term": 0.03923,
+      "n": 75,
+      "trivial_term": 0.03923
+     },
+     {
+      "L": 9.0,
+      "iv_valid": true,
+      "kaggle_term": 0.032371,
+      "n": 76,
+      "trivial_term": 0.032371
+     },
+     {
+      "L": 9.0,
+      "iv_valid": true,
+      "kaggle_term": 0.025645,
+      "n": 77,
+      "trivial_term": 0.025645
+     },
+     {
+      "L": 9.0,
+      "iv_valid": true,
+      "kaggle_term": 0.019049,
+      "n": 78,
+      "trivial_term": 0.019049
+     },
+     {
+      "L": 9.81516,
+      "iv_valid": true,
+      "kaggle_term": 0.083903,
+      "n": 82,
+      "trivial_term": 0.104315
+     },
+     {
+      "L": 9.902054,
+      "iv_valid": true,
+      "kaggle_term": 0.086892,
+      "n": 83,
+      "trivial_term": 0.097643
+     },
+     {
+      "L": 9.904715,
+      "iv_valid": true,
+      "kaggle_term": 0.080693,
+      "n": 84,
+      "trivial_term": 0.091089
+     },
+     {
+      "L": 9.907786,
+      "iv_valid": true,
+      "kaggle_term": 0.07465,
+      "n": 85,
+      "trivial_term": 0.084652
+     },
+     {
+      "L": 10.0,
+      "iv_valid": true,
+      "kaggle_term": 0.078328,
+      "n": 86,
+      "trivial_term": 0.078328
+     },
+     {
+      "L": 10.0,
+      "iv_valid": true,
+      "kaggle_term": 0.072113,
+      "n": 87,
+      "trivial_term": 0.072113
+     },
+     {
+      "L": 10.0,
+      "iv_valid": true,
+      "kaggle_term": 0.066004,
+      "n": 88,
+      "trivial_term": 0.066004
+     },
+     {
+      "L": 10.0,
+      "iv_valid": true,
+      "kaggle_term": 0.059998,
+      "n": 89,
+      "trivial_term": 0.059998
+     },
+     {
+      "L": 10.0,
+      "iv_valid": true,
+      "kaggle_term": 0.054093,
+      "n": 90,
+      "trivial_term": 0.054093
+     },
+     {
+      "L": 10.0,
+      "iv_valid": true,
+      "kaggle_term": 0.048285,
+      "n": 91,
+      "trivial_term": 0.048285
+     },
+     {
+      "L": 10.0,
+      "iv_valid": true,
+      "kaggle_term": 0.042572,
+      "n": 92,
+      "trivial_term": 0.042572
+     },
+     {
+      "L": 10.0,
+      "iv_valid": true,
+      "kaggle_term": 0.036952,
+      "n": 93,
+      "trivial_term": 0.036952
+     },
+     {
+      "L": 10.0,
+      "iv_valid": true,
+      "kaggle_term": 0.031421,
+      "n": 94,
+      "trivial_term": 0.031421
+     },
+     {
+      "L": 10.0,
+      "iv_valid": true,
+      "kaggle_term": 0.025978,
+      "n": 95,
+      "trivial_term": 0.025978
+     },
+     {
+      "L": 10.0,
+      "iv_valid": true,
+      "kaggle_term": 0.020621,
+      "n": 96,
+      "trivial_term": 0.020621
+     },
+     {
+      "L": 10.0,
+      "iv_valid": true,
+      "kaggle_term": 0.015346,
+      "n": 97,
+      "trivial_term": 0.015346
+     }
+    ],
+    "src": "gcp-sprint/stage1/receipts/stage1_squares_summary.json",
+    "sum_achieved_excess": 6.837669,
+    "sum_trivial_excess": 7.672558
+   },
+   "tao": {
+    "src": "gcp-sprint/stage1/receipts/stage1_tao_summary.json",
+    "tao3_best_certified": 0.908847,
+    "tao3_series": [
+     {
+      "N": 1024,
+      "best": 0.90788,
+      "stage": "basin_0_N1024"
+     },
+     {
+      "N": 1024,
+      "best": 0.908253,
+      "stage": "basin_1_N1024"
+     },
+     {
+      "N": 1024,
+      "best": 0.908673,
+      "stage": "basin_2_N1024"
+     },
+     {
+      "N": 4096,
+      "best": 0.908673,
+      "stage": "fp32_N4096"
+     },
+     {
+      "N": 4096,
+      "best": 0.908845,
+      "stage": "fp64_N4096"
+     },
+     {
+      "N": 16384,
+      "best": 0.908845,
+      "stage": "fp32_N16384"
+     },
+     {
+      "N": 16384,
+      "best": 0.908847,
+      "stage": "fp64_N16384"
+     }
+    ],
+    "tao6_best_certified": 0.410292,
+    "tao6_series": [
+     {
+      "N": 4096,
+      "best": 0.410236,
+      "stage": "fp32_N4096"
+     },
+     {
+      "N": 16384,
+      "best": 0.410247,
+      "stage": "fp32_N16384"
+     },
+     {
+      "N": 16384,
+      "best": 0.410292,
+      "stage": "fp64_lse_N16384"
+     },
+     {
+      "N": 16384,
+      "best": 0.410292,
+      "stage": "fp64_active_topk_N16384"
+     },
+     {
+      "N": 32768,
+      "best": 0.410292,
+      "stage": "fp32_N32768"
+     },
+     {
+      "N": 32768,
+      "best": 0.410292,
+      "stage": "fp64_lse_N32768"
+     },
+     {
+      "N": 32768,
+      "best": 0.410292,
+      "stage": "fp64_active_topk_N32768"
+     },
+     {
+      "N": 65536,
+      "best": 0.410292,
+      "stage": "fp32_N65536"
+     },
+     {
+      "N": 65536,
+      "best": 0.410292,
+      "stage": "fp64_lse_N65536"
+     },
+     {
+      "N": 65536,
+      "best": 0.410292,
+      "stage": "fp64_active_topk_N65536"
+     }
+    ]
+   },
+   "vqcc": {
+    "invsqrt_configs": {
+     "checked": 72,
+     "passing": 48
+    },
+    "note": "Toffoli/qubit counts are not in committed receipts; qbits per invsqrt config live in the summary",
+    "series": [
+     {
+      "cost_proxy": 1038.21,
+      "frobenius_end": 0.233534,
+      "lam_w": 1e-05,
+      "lambda_end": 8.1111,
+      "m_thc": 128
+     },
+     {
+      "cost_proxy": 782.3,
+      "frobenius_end": 0.232496,
+      "lam_w": 5e-05,
+      "lambda_end": 6.1117,
+      "m_thc": 128
+     },
+     {
+      "cost_proxy": 344.5,
+      "frobenius_end": 0.235484,
+      "lam_w": 0.0002,
+      "lambda_end": 2.6914,
+      "m_thc": 128
+     },
+     {
+      "cost_proxy": 1559.36,
+      "frobenius_end": 0.261784,
+      "lam_w": 1e-05,
+      "lambda_end": 8.1217,
+      "m_thc": 192
+     },
+     {
+      "cost_proxy": 1288.57,
+      "frobenius_end": 0.268542,
+      "lam_w": 5e-05,
+      "lambda_end": 6.7113,
+      "m_thc": 192
+     },
+     {
+      "cost_proxy": 703.89,
+      "frobenius_end": 0.28264,
+      "lam_w": 0.0002,
+      "lambda_end": 3.6661,
+      "m_thc": 192
+     },
+     {
+      "cost_proxy": 3443.49,
+      "frobenius_end": 0.265859,
+      "lam_w": 1e-05,
+      "lambda_end": 13.4511,
+      "m_thc": 256
+     },
+     {
+      "cost_proxy": 2831.21,
+      "frobenius_end": 0.277899,
+      "lam_w": 5e-05,
+      "lambda_end": 11.0594,
+      "m_thc": 256
+     },
+     {
+      "cost_proxy": 1501.64,
+      "frobenius_end": 0.284316,
+      "lam_w": 0.0002,
+      "lambda_end": 5.8658,
+      "m_thc": 256
+     },
+     {
+      "cost_proxy": 6758.68,
+      "frobenius_end": 0.268368,
+      "lam_w": 1e-05,
+      "lambda_end": 21.1209,
+      "m_thc": 320
+     },
+     {
+      "cost_proxy": 5316.25,
+      "frobenius_end": 0.278687,
+      "lam_w": 5e-05,
+      "lambda_end": 16.6133,
+      "m_thc": 320
+     },
+     {
+      "cost_proxy": 2702.08,
+      "frobenius_end": 0.28292,
+      "lam_w": 0.0002,
+      "lambda_end": 8.444,
+      "m_thc": 320
+     }
+    ],
+    "src": "gcp-sprint/stage1/receipts/stage1_vqcc_summary.json",
+    "x": "m_thc"
+   }
+  },
+  "distance_to_target": [
+   {
+    "climb": "squares",
+    "current": 10.88,
+    "metric": "excess_reduction_pct",
+    "pct_to_target": 10.88,
+    "src": "gcp-sprint/stage1/receipts/stage1_squares_summary.json",
+    "target": 100.0,
+    "unit": "% of trivial excess removed"
+   },
+   {
+    "climb": "tao6",
+    "current": 0.410292,
+    "metric": "autocorrelation best",
+    "note": "Our best exceeds the AlphaEvolve reference; upper bound is the cap",
+    "pct_to_target": null,
+    "src": "engine/tao/README.md",
+    "target": 0.37,
+    "unit": "AlphaEvolve reference (higher is better)"
+   },
+   {
+    "climb": "vqcc",
+    "current": 48,
+    "metric": "invsqrt configs passing",
+    "pct_to_target": 66.67,
+    "src": "gcp-sprint/stage1/receipts/stage1_vqcc_summary.json",
+    "target": 72,
+    "unit": "configs"
+   },
+   {
+    "climb": "cairn",
+    "current": {
+     "covering_v5c": 1.635947,
+     "cwc_orbit": 11.765116,
+     "keri": 6.709318,
+     "lotto": 17.377607
+    },
+    "metric": "best Tier-S bit-exact speedup vs the ORIGINAL baseline, per target",
+    "note": "no committed target",
+    "pct_to_target": null,
+    "src": "engine/cairn-autokernel/autokernel/receipts/",
+    "target": null
+   }
+  ],
+  "schema": "physics-telemetry/1",
+  "tao6_stage_count": 10
+ },
+ "live": {
+  "as_of": "2026-12-11T09:00:00Z",
+  "now": {
+   "verb": "Hold",
+   "sentence": "Hold the next sweep until the cache regression is fixed",
+   "rule": "cache_floor",
+   "owner": "ple",
+   "usd_at_stake": {
+    "v": 1200,
+    "prov": "estimated"
+   }
+  },
+  "cost": {
+   "burn_hr": {
+    "v": 3.42,
+    "prov": "measured"
+   },
+   "runway": {
+    "credit_remaining": {
+     "v": 87100,
+     "prov": "estimated"
+    },
+    "daily_burn": {
+     "v": 412.5,
+     "prov": "measured"
+    },
+    "days_to_freeze": {
+     "v": 211,
+     "prov": "measured"
+    },
+    "target_daily": 900,
+    "pace_pct": 45.8
+   },
+   "kaggle": [
+    {
+     "slug": "comp-a",
+     "name": "Competition A",
+     "ours": {
+      "v": 14,
+      "prov": "measured"
+     },
+     "leader": {
+      "v": 1,
+      "prov": "measured"
+     },
+     "gap_pct": {
+      "v": 0.42,
+      "prov": "measured"
+     },
+     "subs": {
+      "v": 3,
+      "prov": "measured"
+     },
+     "prize_usd": 50000
+    },
+    {
+     "slug": "comp-b",
+     "name": "Competition B",
+     "ours": {
+      "v": null,
+      "prov": "unknown"
+     },
+     "leader": {
+      "v": 1,
+      "prov": "measured"
+     },
+     "gap_pct": {
+      "v": null,
+      "prov": "unknown"
+     },
+     "subs": {
+      "v": 0,
+      "prov": "measured"
+     },
+     "prize_usd": 20000
+    }
+   ],
+   "vms": [
+    {
+     "name": "vm-a",
+     "tier": "a3",
+     "usd_hr": {
+      "v": 2.1,
+      "prov": "measured"
+     },
+     "sc_per_usd": {
+      "v": 0.31,
+      "prov": "measured"
+     },
+     "cache_pct": {
+      "v": 0.82,
+      "prov": "measured"
+     },
+     "cliff_calls": {
+      "v": 0,
+      "prov": "measured"
+     },
+     "action": "keep"
+    },
+    {
+     "name": "vm-b",
+     "tier": "a2",
+     "usd_hr": {
+      "v": 1.3,
+      "prov": "measured"
+     },
+     "sc_per_usd": {
+      "v": null,
+      "prov": "unknown"
+     },
+     "cache_pct": {
+      "v": 0.4,
+      "prov": "measured"
+     },
+     "cliff_calls": {
+      "v": 7,
+      "prov": "measured"
+     },
+     "action": "drain"
+    }
+   ]
+  },
+  "ple": {
+   "threshold": 0.9,
+   "tasks": [
+    {
+     "id": "task-1",
+     "status_code": "pass",
+     "current": {
+      "v": 0.93,
+      "prov": "measured"
+     },
+     "baseline": {
+      "v": 0.71,
+      "prov": "measured"
+     },
+     "trap": {
+      "v": 0.1,
+      "prov": "measured"
+     }
+    },
+    {
+     "id": "task-2",
+     "status_code": "running",
+     "current": {
+      "v": 0.62,
+      "prov": "measured"
+     },
+     "baseline": {
+      "v": 0.55,
+      "prov": "measured"
+     },
+     "trap": {
+      "v": null,
+      "prov": "unknown"
+     }
+    },
+    {
+     "id": "task-3",
+     "status_code": "blocked",
+     "current": {
+      "v": null,
+      "prov": "unknown"
+     },
+     "baseline": {
+      "v": 0.4,
+      "prov": "measured"
+     },
+     "trap": {
+      "v": null,
+      "prov": "unknown"
+     }
+    }
+   ],
+   "leaderboard": {
+    "leader": 0.9421,
+    "ours": null,
+    "best_dev_mean": 0.9012,
+    "best_dev_profile": "profile-x"
+   },
+   "arms": [
+    {
+     "id": "arm-a",
+     "label": "Arm A",
+     "mean": {
+      "v": 0.9012,
+      "prov": "measured"
+     },
+     "n": 120,
+     "usd_per_task": {
+      "v": 0.42,
+      "prov": "measured"
+     },
+     "cache_pct": {
+      "v": 0.8,
+      "prov": "measured"
+     },
+     "cliff_calls": {
+      "v": 0,
+      "prov": "measured"
+     }
+    },
+    {
+     "id": "arm-b",
+     "label": "Arm B",
+     "mean": {
+      "v": 0.84,
+      "prov": "measured"
+     },
+     "n": 90,
+     "usd_per_task": {
+      "v": 0.07,
+      "prov": "measured"
+     },
+     "cache_pct": {
+      "v": 0.55,
+      "prov": "measured"
+     },
+     "cliff_calls": {
+      "v": 3,
+      "prov": "measured"
+     }
+    },
+    {
+     "id": "arm-c",
+     "label": "Arm C",
+     "mean": {
+      "v": null,
+      "prov": "unknown"
+     },
+     "n": 4,
+     "usd_per_task": {
+      "v": null,
+      "prov": "unknown"
+     },
+     "cache_pct": {
+      "v": null,
+      "prov": "unknown"
+     },
+     "cliff_calls": {
+      "v": null,
+      "prov": "unknown"
+     }
+    }
+   ]
+  },
+  "causal_graph": {
+   "sub": "What moves the score, layer by layer",
+   "updated": "2026-12-11",
+   "columns": [
+    {
+     "id": "inputs",
+     "title": "Inputs",
+     "subtitle": "what we control"
+    },
+    {
+     "id": "mechanisms",
+     "title": "Mechanisms"
+    },
+    {
+     "id": "outcomes",
+     "title": "Outcomes"
+    }
+   ],
+   "focuses": [
+    {
+     "id": "cost",
+     "label": "Cost"
+    },
+    {
+     "id": "quality",
+     "label": "Quality"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "cache",
+     "col": "inputs",
+     "label": "Prompt cache",
+     "sub": "hit rate",
+     "metric": "82%",
+     "status": "warn",
+     "statusLabel": "Regressing",
+     "summary": "Cache hit rate fell on the second VM.",
+     "evidence": [
+      "vm-b 40% vs vm-a 82%"
+     ],
+     "focuses": [
+      "cost"
+     ]
+    },
+    {
+     "id": "model",
+     "col": "inputs",
+     "label": "Model tier",
+     "status": "ok",
+     "statusLabel": "Stable",
+     "summary": "Tier mix unchanged.",
+     "focuses": [
+      "quality"
+     ]
+    },
+    {
+     "id": "spend",
+     "col": "mechanisms",
+     "label": "Spend rate",
+     "metric": "$412/day",
+     "status": "pilot",
+     "statusLabel": "Under pace",
+     "summary": "Burning at 46% of target.",
+     "focuses": [
+      "cost"
+     ]
+    },
+    {
+     "id": "score",
+     "col": "outcomes",
+     "label": "Dev score",
+     "metric": "0.9012",
+     "status": "ok",
+     "statusLabel": "Near target",
+     "summary": "Best local dev mean.",
+     "focuses": [
+      "quality"
+     ]
+    },
+    {
+     "id": "lb",
+     "col": "outcomes",
+     "label": "Leaderboard",
+     "status": "pending",
+     "statusLabel": "Not submitted",
+     "summary": "No submission yet."
+    }
+   ],
+   "edges": [
+    {
+     "from": "cache",
+     "to": "spend",
+     "tone": "warn",
+     "weight": 0.8,
+     "focuses": [
+      "cost"
+     ]
+    },
+    {
+     "from": "model",
+     "to": "score",
+     "tone": "ok",
+     "weight": 0.6,
+     "focuses": [
+      "quality"
+     ]
+    },
+    {
+     "from": "spend",
+     "to": "score",
+     "tone": "neutral"
+    },
+    {
+     "from": "score",
+     "to": "lb",
+     "tone": "pending"
+    },
+    {
+     "from": "ghost",
+     "to": "score",
+     "tone": "bad"
+    }
+   ],
+   "rankings": [
+    {
+     "id": "impact",
+     "title": "Impact on score",
+     "items": [
+      {
+       "nodeId": "model",
+       "label": "Model tier",
+       "value": "0.31",
+       "pct": 78,
+       "tone": "ok"
+      },
+      {
+       "nodeId": "cache",
+       "label": "Prompt cache",
+       "value": "0.12",
+       "pct": 30,
+       "tone": "warn"
+      }
+     ]
+    }
+   ],
+   "excluded": [
+    {
+     "id": "x1",
+     "title": "Prompt length",
+     "reason": "Confounded with task mix",
+     "impact": "Cannot isolate"
+    }
+   ]
+  }
+ }
+}

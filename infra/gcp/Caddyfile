@@ -1,0 +1,65 @@
+# TLS front for the ripple container. RIPPLE_DOMAIN comes from the compose environment;
+# Caddy obtains and renews its certificate automatically (ports 80 and 443 must be reachable).
+{
+	admin off
+}
+
+{$RIPPLE_DOMAIN} {
+	request_body {
+		# room snapshots are capped at 16 MiB by the server; leave headroom for the envelope
+		max_size 20MB
+	}
+
+	header {
+		X-Robots-Tag "noindex, nofollow"
+		Strict-Transport-Security "max-age=31536000"
+		Referrer-Policy "no-referrer"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+
+	respond /robots.txt <<TXT
+		User-agent: *
+		Disallow: /
+		TXT 200
+
+	# Server-sent events: never buffer, never compress.
+	handle /api/desk/voice-events {
+		reverse_proxy ripple:43290 {
+			flush_interval -1
+		}
+	}
+	@boardDemand path_regexp boardDemand ^/api/boards/[^/]+/demand/stream$
+	handle @boardDemand {
+		reverse_proxy ripple:43290 {
+			flush_interval -1
+		}
+	}
+	@roomEvents path_regexp roomEvents ^/api/room/[^/]+/events$
+	handle @roomEvents {
+		reverse_proxy ripple:43290 {
+			flush_interval -1
+		}
+	}
+
+	handle {
+		encode zstd gzip
+		reverse_proxy ripple:43290
+	}
+
+	# EventSource cannot send headers, so room links carry the token in the query: never write it to the log.
+	log {
+		output stdout
+		format filter {
+			wrap console
+			fields {
+				request>uri query {
+					replace t REDACTED
+					replace token REDACTED
+				}
+				request>headers>Authorization delete
+				request>headers>Cookie delete
+			}
+		}
+	}
+}

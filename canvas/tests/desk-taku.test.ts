@@ -1,13 +1,13 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { restore, serialize } from "@kvnloo/canvas-wm";
-import { SEEDS, taku } from "./seeds";
+import { SEEDS, taku } from "../src/desk/seeds";
 import {
   RIPPLE_TAKU_BRAND,
   RIPPLE_TAKU_FAVICON_DATA_URI,
   RippleTakuAppIcon,
   RippleTakuLockup,
-} from "./takuBrand";
+} from "../src/desk/takuBrand";
 import {
   describeOrbitalsAt,
   describePhoneOrbitalsAt,
@@ -21,13 +21,13 @@ import {
   takuOrbitalsScenario,
   takuPhoneOrbitalsScenario,
   takuThemeForOrb,
-} from "./takuOrbitals";
+} from "../src/desk/takuOrbitals";
 import {
   computeBezierArc,
   findInfinityIsland,
   INFINITY_ISLANDS,
   PERIPHERAL_ISLANDS,
-} from "./takuPhoneInfinity";
+} from "../src/desk/takuPhoneInfinity";
 import {
   buildVoiceArtifactPayload,
   computePoseLayout,
@@ -36,7 +36,7 @@ import {
   normalizeDeg,
   resolveFlickTarget,
   resolveTvBase,
-} from "./takuSpatialSurface";
+} from "../src/desk/takuSpatialSurface";
 import {
   fetchMirrorSlot,
   MIRROR_SLOTS,
@@ -44,9 +44,9 @@ import {
   mirrorStreamUrl,
   resolveMirrorBase,
   validateMirrorStatus,
-} from "./takuMirror";
-import { ELEMENT_FAMILIES, renderElementsTable } from "./vendor/orbitals/elements.js";
-import { renderLanesPanel } from "./vendor/orbitals/orbitals.js";
+} from "../src/desk/takuMirror";
+import { ELEMENT_FAMILIES, renderElementsTable } from "../src/desk/vendor/orbitals/elements.js";
+import { renderLanesPanel } from "../src/desk/vendor/orbitals/orbitals.js";
 
 describe("Ripple × Taku seed board", () => {
   it("registers taku in SEEDS with 5 workspaces, 12 windows, and round-trips cleanly", () => {

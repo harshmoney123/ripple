@@ -1,0 +1,109 @@
+#!/bin/bash
+# Ripple VM bootstrap (GCE startup script, rendered by Terraform templatefile). Runs as root on every
+# boot and is idempotent: Docker, the session disk, generated secrets, compose files, the backup timer.
+set -euo pipefail
+exec > >(logger -t ripple-startup) 2>&1
+
+APP=/opt/ripple
+MNT=/var/lib/ripple-session
+DEV=/dev/disk/by-id/google-${session_device}
+SECRETS=$MNT/.secrets
+
+# ---------- Docker Engine + compose plugin (Docker's apt repository) ----------
+if ! command -v docker >/dev/null 2>&1 || ! docker compose version >/dev/null 2>&1; then
+  apt-get update -y
+  apt-get install -y ca-certificates curl gnupg sqlite3 openssl
+  install -m 0755 -d /etc/apt/keyrings
+  curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
+  chmod a+r /etc/apt/keyrings/docker.asc
+  CODENAME=$(. /etc/os-release && echo "$VERSION_CODENAME")
+  echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian $CODENAME stable" > /etc/apt/sources.list.d/docker.list
+  apt-get update -y
+  apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
+  systemctl enable --now docker
+fi
+
+# ---------- session disk ----------
+mkdir -p "$MNT"
+if ! blkid "$DEV" >/dev/null 2>&1; then
+  mkfs.ext4 -m 0 -E lazy_itable_init=0,lazy_journal_init=0,discard "$DEV"
+fi
+UUID=$(blkid -s UUID -o value "$DEV")
+grep -q " $MNT " /etc/fstab || echo "UUID=$UUID $MNT ext4 discard,defaults,nofail 0 2" >> /etc/fstab
+mountpoint -q "$MNT" || mount "$MNT"
+chown 1000:1000 "$MNT"   # the image's `bun` user
+if [ ! -f "$MNT/manifest.json" ]; then
+  printf '{"session_id":"ripple-cloud","title":"Ripple","built":"%s","cards":[]}\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$MNT/manifest.json"
+  chown 1000:1000 "$MNT/manifest.json"
+fi
+
+# ---------- secrets: generated here once, kept on the session disk (root-only, excluded from backups) ----------
+install -d -m 0700 -o root -g root "$SECRETS"
+[ -s "$SECRETS/token" ] || (umask 077; openssl rand -hex 32 > "$SECRETS/token")
+[ -s "$SECRETS/turn" ]  || (umask 077; openssl rand -hex 32 > "$SECRETS/turn")
+
+# ---------- app files ----------
+install -d -m 0755 "$APP"
+cat > "$APP/docker-compose.yml" <<'RIPPLE_COMPOSE_EOF'
+${compose_yml}
+RIPPLE_COMPOSE_EOF
+cat > "$APP/Caddyfile" <<'RIPPLE_CADDY_EOF'
+${caddyfile}
+RIPPLE_CADDY_EOF
+cat > "$APP/gcs-backup.sh" <<'RIPPLE_BACKUP_EOF'
+${backup_sh}
+RIPPLE_BACKUP_EOF
+chmod 0755 "$APP/gcs-backup.sh"
+
+# Image: the Terraform value, unless `provision.sh deploy` pinned another tag in image.override.
+IMAGE='${image}'
+[ -s "$APP/image.override" ] && IMAGE=$(cat "$APP/image.override")
+
+umask 077
+cat > "$APP/.env" <<ENV
+RIPPLE_IMAGE=$IMAGE
+RIPPLE_DOMAIN=${domain}
+RIPPLE_RELAY=${relays}
+RIPPLE_SESSION_DIR=$MNT
+RIPPLE_TOKEN=$(cat "$SECRETS/token")
+TURN_SECRET=$(cat "$SECRETS/turn")
+TURN_EXTERNAL_IP=${external_ip}
+TURN_MIN_PORT=${turn_min_port}
+TURN_MAX_PORT=${turn_max_port}
+ENV
+umask 022
+
+# ---------- backups: systemd timer -> gcs-backup.sh ----------
+cat > /etc/systemd/system/ripple-backup.service <<UNIT
+[Unit]
+Description=Back up the Ripple session to GCS
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=$APP/gcs-backup.sh --bucket ${bucket} --session $MNT
+UNIT
+cat > /etc/systemd/system/ripple-backup.timer <<UNIT
+[Unit]
+Description=Daily Ripple session backup
+
+[Timer]
+OnCalendar=${backup_calendar}
+Persistent=true
+RandomizedDelaySec=10m
+
+[Install]
+WantedBy=timers.target
+UNIT
+systemctl daemon-reload
+systemctl enable --now ripple-backup.timer
+
+# ---------- run ----------
+gcloud auth configure-docker ${registry_host} --quiet
+cd "$APP"
+PROFILES=()
+%{ if enable_coturn ~}
+PROFILES=(--profile turn)
+%{ endif ~}
+docker compose "$${PROFILES[@]}" pull
+docker compose "$${PROFILES[@]}" up -d --remove-orphans

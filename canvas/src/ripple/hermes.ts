@@ -8,10 +8,15 @@
  *   the owner's Hermes (CONTRACT §2: agents create ghosts only, host-checked) and then accepted
  *   by this tab, because the owner asked for it. Every open pane may write it: the card id is the
  *   reply's seq (`te-hermes-<seq>`), a key in the room's map, so concurrent writes converge on one
- *   card and a reload never adds a second.
+ *   card. `meta.agentSeq` records the last reply placed, in the doc itself, so a reload, a new
+ *   pane or a new host only places newer replies (a removed card is not brought back).
+ * - host lease (`hermesAuthority`): the plugin's `/api/host/*` and `/api/snapshot` routes let any
+ *   pane host the room, so it stays writable after the pane that created it closes.
  * - The framing host (../host/protocol.ts) hears `{ripple: "close"}` (Esc) and
  *   `{ripple: "resolved"}` (a declare or gate from the dock), and closes an ephemeral widget.
  */
+import type { HostAuthority } from "@kvnloo/ripple-sync";
+import { serverAuthority } from "./served";
 import type { Card } from "@kvnloo/ripple-sync/model";
 import { ask, onHost } from "../host/frame";
 import { agentWrite } from "../model/agentWrite";
@@ -40,36 +45,44 @@ function nextRow(cards: ReadonlyMap<string, Card>): { x: number; y: number } {
   return { x: Number.isFinite(x) ? x : 0, y };
 }
 
+/** The plugin's host lease and snapshot store (plugin/canvas_server.py). Bearer token: web/auth.ts. */
+export function hermesAuthority(): HostAuthority {
+  return serverAuthority("");
+}
+
 export type HermesLink = { talk(text: string): Promise<void>; stop(): void };
 
 export function linkHermes(boot: RoomBoot, channel: string): HermesLink {
   const { room, transport, me, agent } = boot;
-  let after = -1;
   let busy = false;
+  const placed = () => room.meta().agentSeq ?? -1;
   // A hidden pane (host said so: tab away, zone minimized) stops polling; any other open pane on
-  // the doc still places replies, and this one catches up from `after` when it shows again.
+  // the doc still places replies, and this one catches up from `agentSeq` when it shows again.
   let hidden = false;
   const offHost = onHost((m) => { if (m.ripple === "visible") { hidden = !m.on; if (m.on) void poll(); } });
   const place = async (r: Reply) => {
     const id = `te-hermes-${r.seq}`;
-    if (room.card(id) || !agent) return;
-    const turn = r.turn ? room.card(`te-turn-${r.turn}`) : undefined;
-    const at = turn ? { x: turn.x + turn.w + GAP, y: turn.y } : nextRow(room.cards());
-    await agentWrite(room, transport, agent, (rm) => rm.create(agent, {
-      id, type: "text", ...at, w: W, h: heightOf(r.text), state: "ghost", data: { text: r.text },
-    }));
-    room.accept(me, id);
+    if (!room.card(id)) {
+      const turn = r.turn ? room.card(`te-turn-${r.turn}`) : undefined;
+      const at = turn ? { x: turn.x + turn.w + GAP, y: turn.y } : nextRow(room.cards());
+      await agentWrite(room, transport, agent!, (rm) => rm.create(agent!, {
+        id, type: "text", ...at, w: W, h: heightOf(r.text), state: "ghost", data: { text: r.text },
+      }));
+      room.accept(me, id);
+    }
+    if (r.seq > placed()) room.setMeta(me, "agentSeq", r.seq);
   };
   const poll = async () => {
-    if (busy || hidden) return;
+    // Writing a reply needs a host; while there is none (a takeover in progress) replies wait.
+    if (busy || hidden || !agent || transport.readOnly) return;
     busy = true;
     try {
-      const res = await fetch(`/api/agent?after=${after}`);
+      const res = await fetch(`/api/agent?after=${placed()}`);
       if (!res.ok) return;
       const { items } = (await res.json()) as { items: Reply[] };
       for (const r of items) {
-        await place(r).catch((e) => console.warn("ripple: reply not placed", e));
-        after = Math.max(after, r.seq);
+        if (r.seq <= placed()) continue; // another pane placed it meanwhile
+        try { await place(r); } catch (e) { console.warn("ripple: reply not placed, retrying", e); break; }
       }
     } catch { /* server restarting: next tick */ } finally { busy = false; }
   };

@@ -157,6 +157,14 @@ class RoomHub:
         elif decision is False:
             self._refuse(tab)
 
+    def attach(self, tab: Tab) -> None:
+        """Pair a connection the owner asked for from inside the agent session (``room_join``).
+
+        Only this connection: the room key is not marked approved, so another page claiming the same
+        room id still has to ask.
+        """
+        self._grant(tab)
+
     def has_pending(self) -> bool:
         with self.changed:
             return bool(self._pending)
@@ -255,6 +263,14 @@ class RoomHub:
             if room and tab in room.tabs:
                 room.tabs.remove(tab)
             self.changed.notify_all()
+
+    def forget(self, key: tuple) -> None:
+        """Discard a room's cached board and speech once nothing is connected to it."""
+        with self.changed:
+            room = self.rooms.get(key)
+            if room is not None and not room.tabs:
+                del self.rooms[key]
+                self.changed.notify_all()
 
     # ── page -> agent ────────────────────────────────────────────────────
 

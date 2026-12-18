@@ -11,10 +11,14 @@ import { WindowBody } from "./windows";
 import { DemoBus, useDemo } from "./demo";
 import { DemoDock, WinTelemetry } from "./ui/dock";
 import { boardHref, HqProvider } from "./hq";
+import { useVoiceBridge } from "./voiceBridge";
+import { VoiceRibbon } from "./VoiceRibbon";
 import { takuOrbitalsBus, type OrbFamily } from "./takuOrbitals";
 import { takuInkBus, TakuProvider } from "./takuViews";
 import { TakuWidget } from "./takuWidget";
 import { Button, IconButton, Kbd, Menu, Segmented, Sheet, StatusPill } from "./ui/kit";
+import { useRoom } from "./multiplayer";
+import { InviteSheet, PresenceBar, RemoteCursors, RoomStrip, useFollow } from "./RoomUI";
 import "./desk.css";
 
 /** A camera move longer than this many ms is a tween; panning and wheel zoom set the camera directly. */
@@ -31,7 +35,7 @@ export const THEMES: { id: Theme; name: string; note: string }[] = [
   { id: "taku", name: "Taku Pearl", note: "pearl glass, warm coral" },
 ];
 const isTheme = (v: string | null): v is Theme => v === "a" || v === "b" || v === "c" || v === "taku";
-const pickTheme = (boardId: string): Theme => {
+export const pickTheme = (boardId = ""): Theme => {
   const q = new URLSearchParams(location.search).get("theme");
   if (isTheme(q)) return q;
   if (boardId === "taku") return "taku";
@@ -152,6 +156,10 @@ export function Desk({ initial, store, test, film = false }: { initial: Board; s
   }, [persist]);
   const dispatchRef = useRef(dispatch);
   dispatchRef.current = dispatch;
+  // z0live voice drives this desk and its call state rides the bottom edge (voiceBridge.ts, server/voice.ts)
+  const boardListRef = useRef(boardList);
+  boardListRef.current = boardList;
+  const voice = useVoiceBridge({ enabled: !test, board: () => ({ ...boardRef.current, camera: cam.current }), dispatch: (c) => dispatchRef.current(c), boards: () => boardListRef.current });
 
   /** First paint: if the saved camera leaves the active workspace tiny (or off screen), fit it. Phones fit the focused window. */
   const autofit = useCallback(() => {
@@ -442,6 +450,15 @@ export function Desk({ initial, store, test, film = false }: { initial: Board; s
   const themeName = THEMES.find((t) => t.id === theme)!.name;
 
   const focusWin = ws.focus ? board.windows[ws.focus] : Object.values(board.windows).find((w) => ws.order.includes(w.id));
+  // multiplayer room: presence, follow, ghost cards and transcripts (never on the private hq board)
+  const { room, state: rs } = useRoom(board.id, { hq: hasHq || board.id === "hq" });
+  const [invite, setInvite] = useState(false);
+  useEffect(() => { room.where({ focusedNodeId: ws.focus ?? null }); }, [room, ws.focus]);
+  const followWin = useCallback((w: { focusedNodeId?: string | null }) => {
+    const id = w.focusedNodeId;
+    if (id && boardRef.current.windows[id] && activeWorkspace(boardRef.current).focus !== id) dispatch({ t: "focus", to: { id } });
+  }, [dispatch]);
+  const [following, setFollowing] = useFollow(rs, followWin);
   const phoneHqView = phone && hasHq && typeof focusWin?.props?.hqView === "string" ? (focusWin.props.hqView as string) : null;
   const phoneTakuView = phone && hasTaku && typeof focusWin?.props?.takuView === "string" ? (focusWin.props.takuView as string) : null;
   const wsWindows = ws.order.map((id) => board.windows[id]).filter((w): w is Win => Boolean(w));
@@ -576,6 +593,7 @@ export function Desk({ initial, store, test, film = false }: { initial: Board; s
 
       <div className="dk-bottom" ref={botEl}>
         {hint && !phoneTakuView && <div className="dk-hint" role="status" data-chrome>{hint}</div>}
+        <VoiceRibbon s={voice} />
         {phone && !phoneTakuView && pager.length > 1 && (
           <nav className="dk-pager" data-chrome aria-label="Windows" {...swipe}>
             <IconButton label="Previous window" onClick={() => step(-1)}>‹</IconButton>
@@ -587,7 +605,15 @@ export function Desk({ initial, store, test, film = false }: { initial: Board; s
           </nav>
         )}
         {demoIds.length > 0 && <DemoDock bus={bus} ids={demoIds} />}
+        {rs.enabled && !phoneTakuView && (
+          <section className="dk-room" data-chrome data-scroll aria-label="Room">
+            <PresenceBar room={room} state={rs} following={following} onFollow={setFollowing} onInvite={() => setInvite(true)} />
+            <RoomStrip room={room} state={rs} />
+          </section>
+        )}
       </div>
+      {rs.enabled && <RemoteCursors room={room} state={rs} />}
+      <div data-chrome><InviteSheet room={room} open={invite} onClose={() => setInvite(false)} /></div>
 
       <Sheet open={help} onClose={() => setHelp(false)} title="Move around the desk">
         <HelpBody phone={phone} />

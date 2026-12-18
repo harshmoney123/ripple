@@ -112,6 +112,8 @@ Small questions an agent asks while it works (a choice, a slider, a confirm, a p
 
 ```bash
 bun test src                                              # intent-surface core (visual review, fast controls)
+bun test tests/room.test.ts tests/ingest.test.ts           # multiplayer room: presence, ghosts, scoped bot tokens
+bun test tests/sync.test.ts                               # cloud host + Studio mirror (public mode, ripple-sync, infra dry runs)
 (cd sync && npm ci && npx vitest run && npx playwright test)        # sync: unit + 3-browser P2P e2e (local Nostr relay)
 (cd turn-worker && npm ci && npx vitest run)                        # TURN credential worker (Miniflare)
 (cd canvas && npm ci && npx vitest run && npx playwright test)      # canvas + dock: unit + e2e (needs sync's npm ci for the relay)
@@ -119,3 +121,7 @@ bun test src                                              # intent-surface core 
 ```
 
 No CI: run the commands above. Workers never merge `main`.
+
+Hosting on GCP with a two-way Studio mirror (Terraform or gcloud, dry run by default): [docs/GCP-HOSTING.md](docs/GCP-HOSTING.md).
+
+Join a hosted desk (collaborators, a Meet bot, Hermes) in under 30 s: [docs/JOIN.md](docs/JOIN.md).

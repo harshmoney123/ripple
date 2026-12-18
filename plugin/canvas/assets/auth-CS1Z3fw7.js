@@ -1,57 +1,4 @@
-// \0rolldown/runtime.js
-var __create = Object.create;
-var __defProp = Object.defineProperty;
-var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
-var __getOwnPropNames = Object.getOwnPropertyNames;
-var __getProtoOf = Object.getPrototypeOf;
-var __hasOwnProp = Object.prototype.hasOwnProperty;
-var __commonJSMin = (cb, mod) => () => (mod || (cb((mod = { exports: {} }).exports, mod, mod.exports), cb = null), mod.exports);
-var __copyProps = (to, from, except, desc) => {
-	if (from && typeof from === "object" || typeof from === "function") {
-		for (let key of __getOwnPropNames(from)) if (!__hasOwnProp.call(to, key) && key !== except) {
-			desc = __getOwnPropDesc(from, key);
-			__defProp(to, key, {
-				get: desc && desc.get && !desc.configurable ? desc.get : () => from[key],
-				enumerable: !desc || desc.enumerable
-			});
-		}
-	}
-	return to;
-};
-var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(isNodeMode || !mod || !mod.__esModule || !__hasOwnProp.call(mod, "default") ? __defProp(target, "default", {
-	value: mod,
-	enumerable: true
-}) : target, mod));
-// \0vite/modulepreload-polyfill.js
-(function polyfill() {
-	const relList = document.createElement("link").relList;
-	if (relList && relList.supports && relList.supports("modulepreload")) return;
-	for (const link of document.querySelectorAll("link[rel=\"modulepreload\"]")) processPreload(link);
-	new MutationObserver((mutations) => {
-		for (const mutation of mutations) {
-			if (mutation.type !== "childList") continue;
-			for (const node of mutation.addedNodes) if (node.tagName === "LINK" && node.rel === "modulepreload") processPreload(node);
-		}
-	}).observe(document, {
-		childList: true,
-		subtree: true
-	});
-	function getFetchOpts(link) {
-		const fetchOpts = {};
-		if (link.integrity) fetchOpts.integrity = link.integrity;
-		if (link.referrerPolicy) fetchOpts.referrerPolicy = link.referrerPolicy;
-		if (link.crossOrigin === "use-credentials") fetchOpts.credentials = "include";
-		else if (link.crossOrigin === "anonymous") fetchOpts.credentials = "omit";
-		else fetchOpts.credentials = "same-origin";
-		return fetchOpts;
-	}
-	function processPreload(link) {
-		if (link.ep) return;
-		link.ep = true;
-		const fetchOpts = getFetchOpts(link);
-		fetch(link.href, fetchOpts);
-	}
-})();
+import { t as __commonJSMin } from "./rolldown-runtime-nwr4M8im.js";
 // node_modules/scheduler/cjs/scheduler.production.js
 /**
 * @license React
@@ -11553,4 +11500,105 @@ function frameUrl(origin, token, mode, o = {}) {
 	if (o.test) u.searchParams.set("test", "1");
 	return `${u}#t=${token}`;
 }
-export { parseHostReply as a, require_react_dom as c, __toESM as d, parseFrameRequest as i, require_react as l, frameUrl as n, require_jsx_runtime as o, paneId as r, require_client as s, canvasId as t, __commonJSMin as u };
+// ../web/auth.ts
+/**
+* Review token on the client (tailnet mode; see server/serve.ts --host).
+*
+* Dash opens Ripple as an artifact-stage link, `http://100.x.y.z:<port>/#t=<token>`, inside a
+* WebView. The token rides in the fragment (never sent in the request line or Referer), is kept
+* in sessionStorage, removed from the address bar, and sent as a bearer header on every fetch.
+* Images use `?t=` because they cannot carry headers. Card frames never get this token: each doc
+* gets its own read-only token from GET /api/cards. On loopback there is no token and this is a no-op.
+*/
+var token = "";
+var patched = false;
+var KEYS = ["t", "token"];
+/**
+* Pull a token out of a URL. Accepts `#t=`, `#token=`, `?t=` and `?token=` (fragment wins) and returns the
+* address with every token parameter removed while keeping the rest (`board`, `mode`, `view`, ...).
+* Pure: no window access, so it is testable without a DOM.
+*/
+function extractToken(href) {
+	const u = new URL(href, "http://x.invalid");
+	const hash = new URLSearchParams(u.hash.slice(1));
+	let found = "";
+	for (const k of KEYS) {
+		const v = hash.get(k);
+		if (v && !found) found = v;
+		hash.delete(k);
+	}
+	for (const k of KEYS) {
+		const v = u.searchParams.get(k);
+		if (v && !found) found = v;
+		u.searchParams.delete(k);
+	}
+	const q = u.searchParams.toString();
+	const h = hash.toString();
+	return {
+		token: found,
+		clean: u.pathname + (q ? `?${q}` : "") + (h ? `#${h}` : "")
+	};
+}
+function patchFetch() {
+	if (patched) return;
+	patched = true;
+	const raw = window.fetch.bind(window);
+	window.fetch = ((input, init = {}) => {
+		const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+		if (!(url.startsWith("/") || url.startsWith(location.origin + "/")) || !token) return raw(input, init);
+		const headers = new Headers(init.headers ?? (input instanceof Request ? input.headers : void 0));
+		headers.set("authorization", `Bearer ${token}`);
+		return raw(input, {
+			...init,
+			headers
+		});
+	});
+}
+/** Set the room token by hand (the Room Access card): remembered for this tab, sent on every fetch from now on. */
+function setToken(t) {
+	token = t.trim();
+	try {
+		if (token) sessionStorage.setItem("ripple_t", token);
+		else sessionStorage.removeItem("ripple_t");
+	} catch {}
+	if (token) patchFetch();
+	return token;
+}
+function initToken() {
+	const { token: t, clean } = extractToken(location.href);
+	if (t) {
+		try {
+			sessionStorage.setItem("ripple_t", t);
+		} catch {}
+		history.replaceState(null, "", clean);
+	}
+	try {
+		token = t || sessionStorage.getItem("ripple_t") || "";
+	} catch {
+		token = t;
+	}
+	if (token) patchFetch();
+	return token;
+}
+/** The room token, for the invite sheet's share link and curl lines. Never log it. */
+function currentToken() {
+	return token;
+}
+/** Same-origin path + token, for URLs that cannot carry a header (img src). */
+function withT(u) {
+	if (!token || !u.startsWith("/")) return u;
+	return `${u}${u.includes("?") ? "&" : "?"}t=${token}`;
+}
+/** Device ids: localStorage may be missing in a WebView or sandbox; never crash on it. */
+function stored(key, make) {
+	try {
+		const v = localStorage.getItem(key);
+		if (v) return v;
+		const n = make();
+		localStorage.setItem(key, n);
+		return n;
+	} catch {
+		return make();
+	}
+}
+export { stored as a, frameUrl as c, parseHostReply as d, require_jsx_runtime as f, require_react as h, setToken as i, paneId as l, require_react_dom as m, extractToken as n, withT as o, require_client as p, initToken as r, canvasId as s, currentToken as t, parseFrameRequest as u };

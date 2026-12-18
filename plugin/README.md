@@ -3,7 +3,7 @@
 One package, id `ripple`. Guide: [`docs/HERMES.md`](../docs/HERMES.md). Hosts: [`docs/HOSTS.md`](../docs/HOSTS.md).
 
 ```sh
-hermes plugins install kvnloo/ripple/plugin --enable   # or bin/ripple-plugin-install from a checkout
+hermes plugins install kvnloo/ripple#plugin --enable   # or bin/ripple-plugin-install from a checkout
 ```
 
 The Desktop half is off until you turn it on in Desktop's Plugins page. Talking from the fullscreen

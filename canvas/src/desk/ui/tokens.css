@@ -13,7 +13,7 @@
 @font-face { font-family: "JetBrains Mono"; src: url("./fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "JetBrains Mono"; src: url("./fonts/jetbrains-mono-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 
-.dk {
+.dk, .rm-scope {
   /* scale (theme independent) */
   --dk-s1: 4px; --dk-s2: 8px; --dk-s3: 12px; --dk-s4: 16px; --dk-s5: 24px; --dk-s6: 32px;
   --dk-fs-1: 11px; --dk-fs-2: 12px; --dk-fs-3: 13px; --dk-fs-4: 15px; --dk-fs-5: 18px; --dk-fs-6: 24px; --dk-fs-7: 34px;
@@ -32,7 +32,7 @@
 }
 
 /* ---- A: Night Atlas (default) ---- */
-.dk, .dk[data-theme="a"] {
+.dk, .dk[data-theme="a"], .rm-scope {
   color-scheme: dark;
   --dk-bg: #0c0c0a;
   --dk-bg-dot: rgba(236, 232, 223, .09);

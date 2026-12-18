@@ -8,7 +8,8 @@
  * - Room: `GET /api/room` (a data route, so it needs the token) gives the session's invite
  *   secret and relays. With no room yet, this page creates one (this tab hosts) and registers
  *   it with `POST /api/room`. The first registration wins, and a page that loses the race joins
- *   the winner. The secret never goes in the URL.
+ *   the winner. The secret never goes in the URL. With a host lease (`BootOptions.authority`, the
+ *   Hermes plugin) the page registers a fresh secret first and joins whichever one won.
  * - Events: the same `ripple.review/v1` envelopes as the review page, from the same device id
  *   (`ripple.device.<channel>`, so `dash-…` under `?channel=dash`), with the manifest's
  *   session id and the next generation for that device, POSTed in batches to `/api/events`.
@@ -16,6 +17,7 @@
  * - https: the room keys use WebCrypto, which plain-http pages off loopback do not get; such a
  *   page says so (the server writes the dock/canvas links only when it runs with TLS).
  */
+import { newSecret, type HostAuthority, type HostLease } from "@kvnloo/ripple-sync";
 import { Sequencer, type Envelope } from "@ripple/review/events";
 import { initToken, stored } from "@ripple/web/auth";
 import { openRoom, type BootOptions, type RoomBoot } from "./boot";
@@ -51,6 +53,47 @@ async function getJson<T>(path: string): Promise<T> {
 
 const writeHeaders = { "content-type": "application/json", "x-ripple": "1" };
 
+/**
+ * A host lease and snapshot store on a Ripple server (server/serve.ts or the Hermes plugin's
+ * plugin/canvas_server.py): `POST /api/host/claim|beat` and `GET|PUT /api/snapshot`. `baseUrl`
+ * is "" for same-origin pages; `token` is sent as a bearer header (never in a URL) when given.
+ * Same-origin pages that ran `initToken()` already carry the token on every fetch.
+ */
+export function serverAuthority(baseUrl = "", token = ""): HostAuthority {
+  const base = baseUrl.replace(/\/+$/, "");
+  const auth: Record<string, string> = token ? { authorization: `Bearer ${token}` } : {};
+  const lease = async (path: string, body: unknown): Promise<HostLease> => {
+    const r = await fetch(`${base}${path}`, { method: "POST", headers: { ...writeHeaders, ...auth }, body: JSON.stringify(body) });
+    // 409 is a fenced answer (another holder): it still carries the lease as the server sees it.
+    if (r.status === 409) {
+      const b = (await r.json().catch(() => null)) as Partial<HostLease> | null;
+      return { granted: false, hostPeerId: b?.hostPeerId ?? null, epoch: b?.epoch ?? -1, leaseUntil: b?.leaseUntil ?? 0 };
+    }
+    if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
+    return (await r.json()) as HostLease;
+  };
+  return {
+    claim: (peerId) => lease("/api/host/claim", { peerId }),
+    beat: (peerId, epoch) => lease("/api/host/beat", { peerId, epoch }),
+    async getSnapshot() {
+      const r = await fetch(`${base}/api/snapshot`, { headers: auth });
+      if (r.status === 204) return null;
+      if (!r.ok) throw new Error(`/api/snapshot: HTTP ${r.status}`);
+      return new Uint8Array(await r.arrayBuffer());
+    },
+    async putSnapshot(peerId, epoch, snapshot, keepalive) {
+      const r = await fetch(`${base}/api/snapshot?peerId=${encodeURIComponent(peerId)}&epoch=${epoch}`, {
+        method: "PUT", headers: { "x-ripple": "1", "content-type": "application/octet-stream", ...auth },
+        body: new Blob([snapshot as BlobPart]),
+        keepalive: !!keepalive && snapshot.byteLength < 60_000, // browsers cap keepalive bodies at 64 KiB
+      });
+      if (r.status === 409) return false;
+      if (!r.ok) throw new Error(`/api/snapshot: HTTP ${r.status}`);
+      return true;
+    },
+  };
+}
+
 export async function openServed(o: BootOptions): Promise<Served> {
   initToken();
   // Room keys and peer identity use WebCrypto, which plain-http pages off loopback do not get.
@@ -67,14 +110,20 @@ export async function openServed(o: BootOptions): Promise<Served> {
   const sequencer = new Sequencer(manifest.session_id, device, generation);
 
   const opts: BootOptions = { ...o, relayUrls: o.relayUrls ?? (room.relay.length ? room.relay : undefined) };
-  let boot = await openRoom({ ...opts, roomLink: room.secret ? `#${room.secret}` : undefined });
-  if (!room.secret && boot.session) {
-    const r = await fetch("/api/room", { method: "POST", headers: writeHeaders, body: JSON.stringify({ secret: boot.session.secret }) });
+  const register = async (secret: string) => {
+    const r = await fetch("/api/room", { method: "POST", headers: writeHeaders, body: JSON.stringify({ secret }) });
     const won = (await r.json().catch(() => null)) as { secret?: string } | null;
     if (!r.ok || !won?.secret) throw new Error(`could not register the room: HTTP ${r.status}`);
-    if (won.secret !== boot.session.secret) {
+    return won.secret;
+  };
+  // With a host lease the server decides who hosts, so register first and every page joins one room.
+  const secret = room.secret ?? (o.authority ? await register(newSecret()) : null);
+  let boot = await openRoom({ ...opts, roomLink: secret ? `#${secret}` : undefined });
+  if (!secret && boot.session) {
+    const won = await register(boot.session.secret);
+    if (won !== boot.session.secret) {
       boot.session.close(); // another page registered first: join that room instead
-      boot = await openRoom({ ...opts, roomLink: `#${won.secret}` });
+      boot = await openRoom({ ...opts, roomLink: `#${won}` });
     }
   }
   // Sharing happens through the server's stage links (they carry the token), not an invite secret.

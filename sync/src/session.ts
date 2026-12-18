@@ -1,6 +1,8 @@
 /**
  * RoomSession: one joined room. Loro doc sync over Trystero, host authority and
  * persistence, read-only when the host is gone, presence, blobs, agent path.
+ * With a HostAuthority (the Hermes plugin), hosting is a fenced lease: when the host goes
+ * away, a guest takes the lease over and hosts from the snapshot the authority kept.
  *
  * Wire protocol (all actions on the one Trystero room, CONTRACT §4):
  *  hello    JSON  {v, tid, pub, host, agents: AgentCert[], sig}   identity handshake, per connection
@@ -49,6 +51,28 @@ export type RoomOptions = {
   syncIntervalMs?: number
   /** Host only: called with every persisted snapshot (optional bridge `persist`, §4). */
   onPersist?: (snapshot: Uint8Array) => void
+  /**
+   * A server every pane of this room shares (the Hermes plugin). With it, hosting is a lease
+   * instead of "whoever created the room": any pane may take over once the host is gone, starting
+   * from the snapshot the host kept uploading. Without it (invite rooms), the creator hosts.
+   */
+  authority?: HostAuthority
+  /** With `authority`: how often the host renews its lease and a hostless guest tries to claim it (ms). */
+  leaseBeatMs?: number
+}
+
+/** The host lease as the authority sees it: `epoch` changes with each new holder. */
+export type HostLease = { granted: boolean; hostPeerId: string | null; epoch: number; leaseUntil: number }
+
+export interface HostAuthority {
+  /** Granted when nobody holds the lease, it lapsed, or `peerId` already holds it. */
+  claim(peerId: string): Promise<HostLease>
+  /** Renew; refused once another peer holds the lease (a new epoch). */
+  beat(peerId: string, epoch: number): Promise<HostLease>
+  /** The last snapshot a host uploaded, or null. */
+  getSnapshot(): Promise<Uint8Array | null>
+  /** Store the room's snapshot; false once `epoch` is no longer current. `keepalive`: the page is going away. */
+  putSnapshot(peerId: string, epoch: number, snapshot: Uint8Array, keepalive?: boolean): Promise<boolean>
 }
 
 export type { AgentVerdict }
@@ -66,6 +90,9 @@ const MAX_INTENT_BYTES = 8 * 1024
 
 const hostKey = (roomId: string) => `room/${roomId}/host`
 const pinKey = (roomId: string) => `room/${roomId}/pin`
+
+/** With an authority: the host uploads its snapshot at most this often (and once more on pagehide). */
+const UPLOAD_MS = 2000
 
 const PALETTE = ['#e8590c', '#1c7ed6', '#2f9e44', '#ae3ec9', '#f08c00', '#0c8599', '#e03131']
 
@@ -103,18 +130,26 @@ export class RoomSession implements RoomTransport {
   private closed = false
   private lastStatus = ''
   private ch!: ReturnType<RoomSession['channels']>
+  /** With an authority: the lease term this tab hosts under (fences its beats and uploads). */
+  private epoch = 0
+  private leaseTimer: ReturnType<typeof setInterval> | null = null
+  private leaseBusy = false
+  private uploadTimer: ReturnType<typeof setTimeout> | null = null
+  private lastUpload = 0
+  /** The last snapshot we turned down (we hosted, or it came from a peer we had not pinned yet). */
+  private heldSnap: { bytes: Uint8Array; from: string; signer: string } | null = null
 
   private constructor(
     readonly keys: RoomKeys,
     readonly identity: HumanIdentity,
-    readonly isHost: boolean,
+    private host: boolean,
     private hostPeerId: string | null,
     private store: KV,
     private net: Net,
     private opts: RoomOptions,
   ) {
     this.blobs = new BlobStore(store)
-    this.synced = isHost
+    this.synced = host
     this.me = {
       peerId: identity.peerId, kind: 'human', name: opts.name ?? identity.peerId.slice(0, 6),
       color: opts.color ?? PALETTE[identity.peerId.charCodeAt(0) % PALETTE.length],
@@ -127,8 +162,13 @@ export class RoomSession implements RoomTransport {
     const store = opts.store ?? defaultStore()
     const identity = opts.identity ?? (await loadOrCreateIdentity(store))
     const saved = await store.get<HostRecord>(hostKey(keys.roomId))
-    const isHost = create || saved?.hostPeerId === identity.peerId
-    const pin = isHost ? identity.peerId : ((await store.get<string>(pinKey(keys.roomId))) ?? null)
+    const lease = opts.authority ? await opts.authority.claim(identity.peerId) : null
+    const isHost = lease ? lease.granted : create || saved?.hostPeerId === identity.peerId
+    const pin = isHost ? identity.peerId : lease ? lease.hostPeerId : ((await store.get<string>(pinKey(keys.roomId))) ?? null)
+    // A leased host starts from the authority's snapshot (this browser's own copy only if it has none).
+    const start = !isHost ? undefined
+      : lease ? ((await opts.authority!.getSnapshot().catch(() => null)) ?? saved?.snapshot)
+      : saved?.hostPeerId === identity.peerId ? saved.snapshot : undefined
     let net: Net
     if (opts.net) net = await opts.net(keys)
     else {
@@ -137,9 +177,9 @@ export class RoomSession implements RoomTransport {
     }
     const s = new RoomSession(keys, identity, isHost, pin, store, net, opts)
     if (isHost) {
-      if (saved?.hostPeerId === identity.peerId) s.doc.import(saved.snapshot)
-      const meta = s.doc.getMap('meta')
-      if (meta.get('hostPeerId') !== identity.peerId) { meta.set('hostPeerId', identity.peerId); s.doc.commit() }
+      s.epoch = lease?.epoch ?? 0
+      if (start) s.safeImport(start)
+      s.markHost()
       await s.persistNow()
     } else {
       s.doc.detach() // read-only until the host's snapshot arrives
@@ -149,6 +189,7 @@ export class RoomSession implements RoomTransport {
   }
 
   // ---- RoomTransport ---------------------------------------------------------------------------
+  get isHost() { return this.host }
   get roomId() { return this.keys.roomId }
   get peerId() { return this.identity.peerId }
   get secret() { return this.keys.secret }
@@ -296,7 +337,7 @@ export class RoomSession implements RoomTransport {
   resync() { for (const tid of this.peers.keys()) this.sendSync(tid, true) }
 
   /** Host: write the snapshot now (also runs on a debounce after every change). */
-  async flush() { if (this.isHost) await this.persistNow() }
+  async flush() { if (this.isHost) { await this.persistNow(); await this.upload() } }
 
   async leave() {
     if (this.closed) return
@@ -304,6 +345,8 @@ export class RoomSession implements RoomTransport {
     this.closed = true
     this.cleanups.forEach((f) => f())
     if (this.syncTimer) clearInterval(this.syncTimer)
+    if (this.leaseTimer) clearInterval(this.leaseTimer)
+    if (this.uploadTimer) clearTimeout(this.uploadTimer)
     if (this.persistTimer) clearTimeout(this.persistTimer)
     if (this.presenceTimer) clearTimeout(this.presenceTimer)
     await this.net.leave()
@@ -353,7 +396,7 @@ export class RoomSession implements RoomTransport {
     const ch = (this.ch = this.channels())
     const c = this.cleanups
     c.push(this.doc.subscribeLocalUpdates((u) => { if (!this.closed) void this.broadcastUpdate(u) }))
-    if (this.isHost) c.push(this.doc.subscribe(() => this.schedulePersist()))
+    c.push(this.doc.subscribe(() => this.schedulePersist()))
     c.push(this.net.onPeerJoin((tid) => void this.sendHello(tid)))
     c.push(this.net.onPeerLeave((tid) => this.onLeave(tid)))
     c.push(ch.hello.onMessage((d, from) => void this.onHello(d, from)))
@@ -372,8 +415,9 @@ export class RoomSession implements RoomTransport {
     }))
     const iv = this.opts.syncIntervalMs ?? 10_000
     if (iv > 0) this.syncTimer = setInterval(() => { if (this.hostTid) this.sendSync(this.hostTid, true) }, iv)
-    if (typeof addEventListener === 'function' && this.isHost) {
-      const onHide = () => void this.persistNow()
+    if (this.opts.authority) this.leaseTimer = setInterval(() => void this.tickLease(), this.opts.leaseBeatMs ?? 5000)
+    if (typeof addEventListener === 'function') {
+      const onHide = () => { if (this.isHost) { void this.persistNow(); void this.upload(true) } }
       addEventListener('pagehide', onHide)
       c.push(() => removeEventListener('pagehide', onHide))
     }
@@ -403,6 +447,7 @@ export class RoomSession implements RoomTransport {
     if (this.closed) return
     const first = !this.peers.has(from)
     this.peers.set(from, { tid: from, peerId: peerIdFromPub(h.pub), pub: h.pub, host: !!h.host, agents })
+    if (from === this.hostTid && !h.host) { this.hostTid = null; this.synced = false } // our host lost its lease
     let late = false
     for (const a of agents) {
       const p = this.pendingAgentPresence.get(`${from}|${a}`)
@@ -426,6 +471,7 @@ export class RoomSession implements RoomTransport {
     for (const [k, v] of this.presences) if (v.tid === tid) { this.presences.delete(k); changed = true }
     if (changed) this.emitPresence()
     if (tid === this.hostTid) this.hostTid = null
+    if (this.heldSnap?.from === tid) this.heldSnap = null
     this.emitStatus()
   }
 
@@ -455,16 +501,15 @@ export class RoomSession implements RoomTransport {
     const signer = peerIdFromPub(meta.pub)
     if (this.closed) return
     if (meta.k === 'snap') {
-      if (this.isHost) return
-      if (this.hostPeerId && signer !== this.hostPeerId) return
       let claimed: unknown
       try { const t = new LoroDoc(); t.import(bytes); claimed = t.getMap('meta').get('hostPeerId') } catch { return }
       if (claimed !== signer) return
-      this.safeImport(bytes)
-      if (!this.hostPeerId) { this.hostPeerId = signer; await this.store.set(pinKey(this.roomId), signer) }
-      this.synced = true
-      this.hostTid = from
-      this.emitStatus()
+      // Not ours to take now, but the authority may name this signer the host later (repin).
+      if (this.isHost || (this.hostPeerId && signer !== this.hostPeerId)) {
+        if (this.opts.authority) this.heldSnap = { bytes, from, signer }
+        return
+      }
+      await this.acceptSnapshot(bytes, from, signer)
       return
     }
     // App cards and calls change only through the host's `appup` check (docs/APPS.md §3): an update that
@@ -473,6 +518,16 @@ export class RoomSession implements RoomTransport {
       if (touchesApps(this.doc, bytes)) { console.warn('[hermes-room] app write not via the host dropped', signer); return }
     }
     this.safeImport(bytes)
+  }
+
+  /** A host's signed snapshot: import it and treat its sender as the host. */
+  private async acceptSnapshot(bytes: Uint8Array, from: string, signer: string) {
+    this.heldSnap = null
+    this.safeImport(bytes)
+    if (!this.hostPeerId) { this.hostPeerId = signer; await this.store.set(pinKey(this.roomId), signer) }
+    this.synced = true
+    this.hostTid = from
+    this.emitStatus()
   }
 
   /**
@@ -576,9 +631,91 @@ export class RoomSession implements RoomTransport {
     }
   }
 
+  // ---- host lease (with an authority) ------------------------------------------------------------
+  /** Every leaseBeatMs: the host renews its lease; a guest with no host tries to take it over. */
+  private async tickLease() {
+    const auth = this.opts.authority
+    if (!auth || this.closed || this.leaseBusy) return
+    this.leaseBusy = true
+    try {
+      if (this.isHost) {
+        const lease = await auth.beat(this.peerId, this.epoch)
+        if (!lease.granted && !this.closed) this.demote(lease.hostPeerId)
+      } else if (!this.hostTid) {
+        const lease = await auth.claim(this.peerId)
+        if (this.closed) return
+        if (lease.granted) await this.promote(lease.epoch)
+        else this.repin(lease.hostPeerId)
+      }
+    } catch {
+      // the server is unreachable: keep the current role and try again next tick
+    } finally {
+      this.leaseBusy = false
+    }
+  }
+
+  /** The authority granted us the lease: host from the latest state we can reach. */
+  private async promote(epoch: number) {
+    const saved = await this.store.get<HostRecord>(hostKey(this.roomId))
+    const snap = (await this.opts.authority!.getSnapshot().catch(() => null)) ?? saved?.snapshot
+    if (this.closed) return
+    if (snap) this.safeImport(snap) // CRDT merge with whatever the last host already sent us
+    this.host = true
+    this.epoch = epoch
+    this.hostPeerId = this.peerId
+    this.hostTid = null
+    this.heldSnap = null
+    this.synced = true
+    this.emitStatus() // attaches the doc before we write to it
+    this.markHost()
+    await this.persistNow()
+    for (const tid of this.peers.keys()) { void this.sendHello(tid); void this.sendSnapshot(tid) }
+  }
+
+  /** Our lease went to another peer: stop writing as host and follow the one the authority names. */
+  private demote(hostPeerId: string | null) {
+    this.host = false
+    this.epoch = 0
+    this.synced = false
+    this.hostTid = null
+    if (this.persistTimer) { clearTimeout(this.persistTimer); this.persistTimer = null }
+    if (this.uploadTimer) { clearTimeout(this.uploadTimer); this.uploadTimer = null }
+    for (const tid of this.peers.keys()) void this.sendHello(tid)
+    this.repin(hostPeerId)
+    this.emitStatus()
+  }
+
+  /** Follow the host the authority names, taking its snapshot if it already reached us. */
+  private repin(hostPeerId: string | null) {
+    if (!hostPeerId || hostPeerId === this.hostPeerId) return
+    this.hostPeerId = hostPeerId
+    const held = this.heldSnap
+    if (held?.signer === hostPeerId) void this.acceptSnapshot(held.bytes, held.from, held.signer)
+  }
+
+  private markHost() {
+    const meta = this.doc.getMap('meta')
+    if (meta.get('hostPeerId') !== this.peerId) { meta.set('hostPeerId', this.peerId); this.doc.commit() }
+  }
+
+  /** Host: keep the authority's snapshot current, at most once per UPLOAD_MS. */
+  private scheduleUpload() {
+    if (!this.opts.authority || this.uploadTimer) return
+    const wait = Math.max(0, this.lastUpload + UPLOAD_MS - Date.now())
+    this.uploadTimer = setTimeout(() => { this.uploadTimer = null; void this.upload() }, wait)
+  }
+
+  private async upload(keepalive = false) {
+    const auth = this.opts.authority
+    if (!auth || !this.isHost) return
+    this.lastUpload = Date.now()
+    const ok = await auth.putSnapshot(this.peerId, this.epoch, this.doc.export({ mode: 'snapshot' }), keepalive).catch(() => true)
+    if (!ok) void this.tickLease() // fenced: another peer holds the lease now
+  }
+
   // ---- host persistence --------------------------------------------------------------------------
   private schedulePersist() {
-    if (this.persistTimer) return
+    if (!this.isHost || this.persistTimer) return
     this.persistTimer = setTimeout(() => { this.persistTimer = null; void this.persistNow() }, this.opts.persistDebounceMs ?? 150)
   }
 
@@ -587,6 +724,7 @@ export class RoomSession implements RoomTransport {
     const snapshot = this.doc.export({ mode: 'snapshot' })
     await this.store.set(hostKey(this.roomId), { hostPeerId: this.peerId, snapshot, at: Date.now() } satisfies HostRecord)
     this.opts.onPersist?.(snapshot)
+    this.scheduleUpload()
   }
 
   // ---- status ------------------------------------------------------------------------------------

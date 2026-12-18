@@ -5,6 +5,7 @@ import type { DemoBus } from "./demo";
 import { Code, langOf, Markdown } from "./md";
 import { HqWindowBody, type HqViewKind } from "./hq";
 import { TakuWindowBody, type TakuViewKind } from "./takuViews";
+import { AppWindow } from "./appwin";
 
 const GlbView = lazy(() => import("./glb").then((m) => ({ default: m.GlbView })));
 
@@ -29,6 +30,7 @@ export function WindowBody({ win, src, bus, compact }: { win: Win; src?: string;
       return <audio src={src} controls preload="none" />;
     case "pdf":
     case "web":
+      if (typeof p.app === "string") return <AppWindow app={p.app} title={win.title} />;
       return <Frame win={win} src={src} bus={p.demo ? bus : undefined} />;
     case "glb":
       return <Suspense fallback={<div className="dk-note">loading 3D…</div>}><GlbView src={src} title={win.title} spin={typeof p.spin === "number" ? p.spin : undefined} /></Suspense>;

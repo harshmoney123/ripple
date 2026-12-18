@@ -11,10 +11,12 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { createCore, type Core, type Host, type Pane } from "../host/core";
 import { frameUrl } from "../host/protocol";
+import { extractToken } from "@ripple/web/auth";
 
 const q = new URLSearchParams(location.search);
-const token = new URLSearchParams(location.hash.slice(1)).get("t") ?? sessionStorage.getItem("ripple-token") ?? "";
-if (token) { sessionStorage.setItem("ripple-token", token); history.replaceState(null, "", location.pathname + location.search); }
+const found = extractToken(location.href); // #t= #token= ?t= ?token=; the rest of the address stays
+const token = found.token || sessionStorage.getItem("ripple-token") || "";
+if (found.token) { sessionStorage.setItem("ripple-token", found.token); history.replaceState(null, "", found.clean); }
 const test = q.has("test");
 
 // ------------------------------------------------------------------ the Host

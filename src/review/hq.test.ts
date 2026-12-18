@@ -3,7 +3,7 @@ import { afterAll, describe, expect, test } from 'bun:test';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { classifyStream, collectHqSnapshot, executeHqAction, readTranscript, type HqConfig } from '../../server/hq';
+import { classifyStream, collectHqSnapshot, isOwnerAction, executeHqAction, readTranscript, type HqConfig } from '../../server/hq';
 
 const root = mkdtempSync(join(tmpdir(), 'ripple-hq-test-'));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
@@ -152,5 +152,44 @@ describe('Ripple HQ backend', () => {
     expect(snap.hermes).toEqual([]);
     expect(snap.kanban.blocked).toEqual([]);
     expect(snap.decidedAction.kind).toBe('clear');
+  });
+});
+
+describe('isOwnerAction', () => {
+  test('flags real owner waits', () => {
+    expect(isOwnerAction('blocked', 'needs_input', 'Approve deploy', '')).toBe(true);
+    expect(isOwnerAction('blocked', '', 'Merge ripple #31', 'Kevin to confirm')).toBe(true);
+  });
+  test('ignores CI / acceptance / already-approved / unmatched triage', () => {
+    expect(isOwnerAction('blocked', '', 'Merge x', 'PR acceptance missing')).toBe(false);
+    expect(isOwnerAction('blocked', 'needs_input', 'x', 'Not sent to Kevin (unmatched_triage)')).toBe(false);
+    expect(isOwnerAction('blocked', '', 'Merge x', 'Kevin APPROVED, merging')).toBe(false);
+    expect(isOwnerAction('running', 'needs_input', 'x', '')).toBe(false);
+  });
+  test('ignores every false-positive log dump seen on the live 2026-12-08 boards', () => {
+    const dumps = [
+      'BLOCKED: Paused by Kevin: stop all tasks',
+      'Paused: Kevin said stop all tasks until further notice',
+      'PR acceptance failure: contract red for Kevin',
+      "You don't need to ask Kevin, proceed",
+      'Kevin: no decision needed here',
+      'stale_lock: worker pid 123 lost; Kevin may reclaim',
+      'provider rate-limited, Kevin to confirm later',
+      'quota wall hit; waiting for Kevin approval window',
+      'owner admission closed; merge deferred',
+      'Disk floor reached; Kevin approval needed to prune',
+      "resurfaced to Kevin's Telegram",
+      'KEVIN (via Neon) says go',
+      'ITEM 3 DONE; Kevin may merge',
+      'Review: passes; ok to merge',
+      'Correction from tek: Kevin approved earlier',
+    ];
+    for (const d of dumps) expect({ d, v: isOwnerAction('blocked', 'needs_input', 'Merge thing', d) }).toEqual({ d, v: false });
+  });
+  test('a blocked card older than 48h never counts as an owner action', () => {
+    expect(isOwnerAction('blocked', 'needs_input', 'Approve deploy', 'Kevin to confirm', 60)).toBe(true);
+    expect(isOwnerAction('blocked', 'needs_input', 'Approve deploy', 'Kevin to confirm', 2880)).toBe(true);
+    expect(isOwnerAction('blocked', 'needs_input', 'Approve deploy', 'Kevin to confirm', 2881)).toBe(false);
+    expect(isOwnerAction('blocked', 'needs_input', 'Approve deploy', 'Kevin to confirm', 305 * 60)).toBe(false);
   });
 });

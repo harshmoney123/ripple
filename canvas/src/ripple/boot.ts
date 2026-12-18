@@ -10,7 +10,7 @@
  */
 import {
   createRoom, idbStore, joinRoom, loadOrCreateAgentIdentity, loadOrCreateIdentity, parseInvite,
-  type RoomSession,
+  type HostAuthority, type RoomSession,
 } from "@kvnloo/ripple-sync";
 import type { Author } from "@kvnloo/ripple-sync/model";
 import type { RoomTransport } from "@kvnloo/ripple-sync/transport";
@@ -39,6 +39,8 @@ export type BootOptions = {
   bridge?: "mock";
   /** Register this tab's own Hermes as the room's agent (the Hermes plugin's server: replies land as its cards). */
   agent?: "hermes";
+  /** p2p only: a server that leases hosting to any pane (the Hermes plugin), so the room outlives its creator. */
+  authority?: HostAuthority;
   title?: string;
 };
 
@@ -80,7 +82,7 @@ export async function openRoom(o: BootOptions = {}): Promise<RoomBoot> {
   const name = o.name ?? `Guest ${identity.peerId.slice(0, 3)}`;
   const relayUrls = o.relayUrls?.length ? o.relayUrls : undefined;
   const opts = {
-    store, identity, name, color: colorOf(identity.peerId), relayUrls, turnUrl: o.turnUrl,
+    store, identity, name, color: colorOf(identity.peerId), relayUrls, turnUrl: o.turnUrl, authority: o.authority,
     // tests and private relays on this machine: host candidates only, nothing leaves the box
     ...(relayUrls && relayUrls.every(isLoopback) ? { iceServers: [] as RTCIceServer[], syncIntervalMs: 1000, persistDebounceMs: 20 } : {}),
   };

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  launchd agent: keep a local Ripple session mirrored with the cloud host (bin/ripple-sync, two-way).
+  infra/studio/setup-studio-mirror.sh renders and installs this with your paths; or copy it to
+  ~/Library/LaunchAgents/com.ripple.sync.plist, replace every /path/to/... and ripple.example.com,
+  then: launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.ripple.sync.plist
+  The token lives in a 0600 file (token-file), never in this plist.
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.ripple.sync</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/path/to/ripple/bin/ripple-sync</string>
+    <string>--session</string>
+    <string>/path/to/session</string>
+    <string>--remote</string>
+    <string>https://ripple.example.com</string>
+    <string>--token-file</string>
+    <string>/path/to/ripple-sync.token</string>
+    <string>--mode</string>
+    <string>both</string>
+    <string>--interval</string>
+    <string>15</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/path/to/bun/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>30</integer>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>StandardOutPath</key>
+  <string>/path/to/logs/ripple-sync.log</string>
+  <key>StandardErrorPath</key>
+  <string>/path/to/logs/ripple-sync.log</string>
+</dict>
+</plist>

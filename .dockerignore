@@ -1,0 +1,26 @@
+# Build context for infra/gcp/Dockerfile: sources only, never local state or secrets.
+.git
+**/node_modules
+**/dist
+**/.DS_Store
+**/*.log
+**/*.sqlite
+**/*.sqlite-*
+**/session
+**/*.ids.bin
+**/.env
+**/.env.*
+!**/.env.*.example
+**/*.tfstate
+**/*.tfstate.*
+**/.terraform
+**/terraform.tfvars
+**/__pycache__
+**/coverage
+canvas/test-results
+canvas/playwright-report
+plugin
+tools
+turn-worker
+docs
+tests

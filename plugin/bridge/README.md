@@ -16,7 +16,7 @@ Needs Hermes ≥ 0.23.5 (tested on 0.23.6). Python dependencies: `websockets` an
 Once this directory is on the repository's default branch:
 
 ```bash
-hermes plugins install kvnloo/hermes-meetings/room/bridge --enable
+hermes plugins install kvnloo/ripple#plugin --enable
 ```
 
 Before then, from a clone with the branch checked out (this is the form the
@@ -87,6 +87,14 @@ Parses the invite, derives `roomId` (HKDF-SHA256), asks `[y/N]` on the terminal,
 then speaks §5 as JSON lines: page→agent on stdin (after the answer line),
 agent→page on stdout. Passing `-` keeps the secret out of the process list. Exit
 status: 0 ended, 1 not approved, 2 cannot join, 3 protocol violation.
+
+**Hosted desks:** a desk link (`https://<host>/?mode=desk&board=<board>#t=<token>`) selects
+`--transport room`. It uses the link's token once to mint a scoped `rpb_` bot token (that board's
+`ingest` and `state` only), polls `state` for final transcript lines (untrusted `meet:<speaker>`
+utterances) and turns `propose` / `artifact` into ghost / artifact ingests. It never claims `done`;
+the server enforces the 3-ghost cap. It refuses `board=hq` before any request and logs HTTP status
+codes only. The collaborator one-liner is `hermes ripple join '<desk link>' --setup`; see
+[docs/JOIN.md](../../docs/JOIN.md).
 
 **What is missing for a real headless participant:**
 

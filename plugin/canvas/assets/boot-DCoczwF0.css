@@ -1,3 +1,292 @@
+/*
+ * Ripple desk design system: tokens.
+ * Every colour, size, radius, shadow and duration in the desk comes from a --dk-* variable defined here.
+ * Three looks (concepts A/B/C) are three token sets; components never branch on the theme.
+ *   [data-theme="a"]  Night Atlas   warm black, ivory ink, Dash gold as light        (Sound Atlas / Dash lineage)
+ *   [data-theme="b"]  Paper Studio  cream paper, graphite ink, ink-blue accent       (Keyes & Fox document lineage)
+ *   [data-theme="c"]  Console       cold graphite, mint signal, mono labels, 4px     (Omarchy / hardware HUD lineage)
+ */
+@font-face { font-family: "Hanken Grotesk"; src: url("/assets/hanken-grotesk-latin-wght-normal-CaVRRdDk.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Cormorant Garamond"; src: url("/assets/cormorant-garamond-latin-500-normal-BsRWmXhO.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Cormorant Garamond"; src: url("/assets/cormorant-garamond-latin-600-normal-Co1r35X9.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("/assets/newsreader-latin-wght-normal-CCVVNp6i.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("/assets/jetbrains-mono-latin-500-normal-BWZEU5yA.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("/assets/jetbrains-mono-latin-600-normal-C8RAYTDA.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+
+.dk, .rm-scope {
+  /* scale (theme independent) */
+  --dk-s1: 4px; --dk-s2: 8px; --dk-s3: 12px; --dk-s4: 16px; --dk-s5: 24px; --dk-s6: 32px;
+  --dk-fs-1: 11px; --dk-fs-2: 12px; --dk-fs-3: 13px; --dk-fs-4: 15px; --dk-fs-5: 18px; --dk-fs-6: 24px; --dk-fs-7: 34px;
+  --dk-dur-fast: 160ms; --dk-dur-med: 280ms; --dk-dur-slow: 440ms;
+  --dk-ease-out: cubic-bezier(.23, 1, .32, 1);      /* the user is driving: fast start, soft landing */
+  --dk-ease-io: cubic-bezier(.65, 0, .35, 1);      /* the desk is driving: travel between places */
+  --dk-dur-breath: 4800ms; --dk-hint-hold: 6400ms; --dk-delay-ui: 200ms; --dk-delay-win: 120ms; --dk-stagger: 70ms;
+  --dk-scale-in: .985; --dk-glow-lo: 10px; --dk-glow-hi: 24px; --dk-orb-hi: #fff;
+  --dk-dur-pulse: 900ms; --dk-pop-y: 6px; --dk-pop-scale: .97; --dk-sheet-y: 40px; --dk-scrim: rgba(0, 0, 0, .46);
+  --dk-glow-dot: 12px; --dk-fade-op: .9;
+  --dk-hit: 44px;                                    /* minimum touch target */
+  --dk-safe-b: env(safe-area-inset-bottom, 0px);
+  --dk-safe-t: env(safe-area-inset-top, 0px);
+  --dk-font-body: "Hanken Grotesk", system-ui, sans-serif;
+  --dk-font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* ---- A: Night Atlas (default) ---- */
+.dk, .dk[data-theme="a"], .rm-scope {
+  color-scheme: dark;
+  --dk-bg: #0c0c0a;
+  --dk-bg-dot: rgba(236, 232, 223, .09);
+  --dk-surface: rgba(26, 25, 21, .66);               /* glass */
+  --dk-surface-solid: #16150f;
+  --dk-surface-2: rgba(236, 232, 223, .06);
+  --dk-surface-3: rgba(236, 232, 223, .11);
+  --dk-win: #12110d;
+  --dk-hairline: rgba(236, 232, 223, .10);
+  --dk-hairline-strong: rgba(236, 232, 223, .20);
+  --dk-ink: #ece8df; --dk-ink-2: rgba(236, 232, 223, .68); --dk-ink-3: rgba(236, 232, 223, .44);
+  --dk-accent: #d7b986; --dk-accent-hi: #e6cd96; --dk-on-accent: #1b1509;
+  --dk-accent-wash: rgba(236, 232, 223, .08);
+  --dk-ok: #9fd3a6; --dk-warn: #e58a5a; --dk-err: #ff9d8c;
+  --dk-font-display: "Cormorant Garamond", Georgia, serif;
+  --dk-display-w: 600; --dk-display-track: 0; --dk-label-font: var(--dk-font-body); --dk-label-case: none; --dk-label-track: 0;
+  --dk-r1: 10px; --dk-r2: 14px; --dk-r3: 22px; --dk-win-r: 14px;
+  --dk-glass: blur(14px) saturate(1.15);
+  --dk-rim: inset 0 1px 0 rgba(236, 232, 223, .10);
+  --dk-e1: 0 1px 2px rgba(0, 0, 0, .5);
+  --dk-e2: 0 8px 24px rgba(0, 0, 0, .45), var(--dk-rim);
+  --dk-e3: 0 24px 64px rgba(0, 0, 0, .6), var(--dk-rim);
+  --dk-focus-glow: 0 0 0 1px var(--dk-accent), 0 0 32px rgba(215, 185, 134, .18);
+  --dk-rise: 18px;
+}
+
+/* ---- B: Paper Studio ---- */
+.dk[data-theme="b"] {
+  color-scheme: light;
+  --dk-bg: #e9e4d8;
+  --dk-bg-dot: rgba(31, 29, 25, .13);
+  --dk-surface: rgba(251, 248, 241, .78);
+  --dk-surface-solid: #fbf8f1;
+  --dk-surface-2: rgba(31, 29, 25, .05);
+  --dk-surface-3: rgba(31, 29, 25, .09);
+  --dk-win: #fbf8f1;
+  --dk-hairline: rgba(31, 29, 25, .14);
+  --dk-hairline-strong: rgba(31, 29, 25, .28);
+  --dk-ink: #1f1d19; --dk-ink-2: rgba(31, 29, 25, .70); --dk-ink-3: rgba(31, 29, 25, .46);
+  --dk-accent: #2c4a93; --dk-accent-hi: #3d5fb3; --dk-on-accent: #fbf8f1;
+  --dk-accent-wash: rgba(44, 74, 147, .10);
+  --dk-ok: #2f7a4a; --dk-warn: #9a6a12; --dk-err: #b3382a;
+  --dk-font-display: "Newsreader", Georgia, serif;
+  --dk-display-w: 500; --dk-display-track: -.01em; --dk-label-font: var(--dk-font-body); --dk-label-case: none; --dk-label-track: 0;
+  --dk-r1: 6px; --dk-r2: 10px; --dk-r3: 16px; --dk-win-r: 8px;
+  --dk-glass: blur(14px) saturate(1.2);
+  --dk-rim: inset 0 1px 0 rgba(255, 255, 255, .8);
+  --dk-e1: 0 1px 1px rgba(60, 50, 30, .10);
+  --dk-e2: 0 6px 18px rgba(60, 50, 30, .14), var(--dk-rim);
+  --dk-e3: 0 18px 48px rgba(60, 50, 30, .20), var(--dk-rim);
+  --dk-focus-glow: 0 0 0 2px var(--dk-accent), 0 10px 30px rgba(44, 74, 147, .16);
+  --dk-rise: 0px;
+}
+
+/* ---- C: Console ---- */
+.dk[data-theme="c"] {
+  color-scheme: dark;
+  --dk-bg: #090d10;
+  --dk-bg-dot: rgba(98, 230, 181, .10);
+  --dk-surface: rgba(14, 20, 24, .86);
+  --dk-surface-solid: #0e1418;
+  --dk-surface-2: rgba(214, 226, 228, .05);
+  --dk-surface-3: rgba(214, 226, 228, .10);
+  --dk-win: #0b1013;
+  --dk-hairline: rgba(214, 226, 228, .13);
+  --dk-hairline-strong: rgba(214, 226, 228, .28);
+  --dk-ink: #d6e2e4; --dk-ink-2: rgba(214, 226, 228, .66); --dk-ink-3: rgba(214, 226, 228, .42);
+  --dk-accent: #62e6b5; --dk-accent-hi: #8ff2cc; --dk-on-accent: #04130d;
+  --dk-accent-wash: rgba(98, 230, 181, .12);
+  --dk-ok: #62e6b5; --dk-warn: #f0c35c; --dk-err: #ff7a7a;
+  --dk-font-display: "JetBrains Mono", ui-monospace, monospace;
+  --dk-display-w: 600; --dk-display-track: -.02em; --dk-label-font: var(--dk-font-mono); --dk-label-case: uppercase; --dk-label-track: .08em;
+  --dk-r1: 3px; --dk-r2: 4px; --dk-r3: 6px; --dk-win-r: 4px;
+  --dk-glass: blur(6px);
+  --dk-rim: inset 0 0 0 1px rgba(214, 226, 228, .04);
+  --dk-e1: none;
+  --dk-e2: 0 0 0 1px var(--dk-hairline);
+  --dk-e3: 0 12px 40px rgba(0, 0, 0, .6), 0 0 0 1px var(--dk-hairline);
+  --dk-focus-glow: 0 0 0 1px var(--dk-accent), 0 0 20px rgba(98, 230, 181, .22);
+  --dk-rise: 6px;
+}
+
+/* ---- Taku Pearl: bright pearl-sky glass from Taku OS feedTokens.ts ---- */
+.dk[data-theme="taku"] {
+  color-scheme: light;
+  --dk-bg: #ebeef3;
+  --dk-bg-dot: rgba(27, 27, 27, .09);
+  --dk-surface: rgba(255, 255, 255, .86);
+  --dk-surface-solid: #ffffff;
+  --dk-surface-2: rgba(0, 0, 0, .04);
+  --dk-surface-3: rgba(0, 0, 0, .08);
+  --dk-win: rgba(255, 255, 255, .92);
+  --dk-hairline: rgba(0, 0, 0, .09);
+  --dk-hairline-strong: rgba(0, 0, 0, .18);
+  --dk-ink: rgba(0, 0, 0, .92);
+  --dk-ink-2: rgba(0, 0, 0, .70);
+  --dk-ink-3: rgba(0, 0, 0, .50);
+  --dk-accent: #ff713e;
+  --dk-accent-hi: #ff865a;
+  --dk-on-accent: #ffffff;
+  --dk-accent-wash: rgba(255, 113, 62, .12);
+  --dk-ok: #1c7d42;
+  --dk-warn: #c26a06;
+  --dk-err: #dc2626;
+  --dk-font-display: "Hanken Grotesk", system-ui, sans-serif;
+  --dk-display-w: 600;
+  --dk-display-track: -.02em;
+  --dk-label-font: var(--dk-font-body);
+  --dk-label-case: none;
+  --dk-label-track: -.005em;
+  --dk-r1: 10px;
+  --dk-r2: 16px;
+  --dk-r3: 24px;
+  --dk-win-r: 20px;
+  --dk-glass: blur(18px) saturate(1.35);
+  --dk-rim: inset 0 1px 0 rgba(255, 255, 255, .95);
+  --dk-e1: 0 1px 2px rgba(15, 23, 42, .06);
+  --dk-e2: 0 10px 28px rgba(15, 23, 42, .08), var(--dk-rim);
+  --dk-e3: 0 22px 54px rgba(15, 23, 42, .13), var(--dk-rim);
+  --dk-focus-glow: 0 0 0 1.5px #ff713e, 0 16px 38px rgba(255, 113, 62, .18);
+  --dk-rise: 12px;
+}
+/* Multiplayer Room UI (RoomUI.tsx). Every value is a --dk-* token from ui/tokens.css (.rm-scope / .dk). */
+
+.rm-scope { font-family: var(--dk-font-body); color: var(--dk-ink); }
+
+.rm-btn {
+  min-height: 32px; padding: 0 var(--dk-s3); border-radius: var(--dk-r1); border: 1px solid var(--dk-hairline-strong);
+  background: var(--dk-surface-2); color: var(--dk-ink); font: 600 var(--dk-fs-2) / 1 var(--dk-font-body); cursor: pointer;
+  transition: background var(--dk-dur-fast) var(--dk-ease-out), border-color var(--dk-dur-fast) var(--dk-ease-out); white-space: nowrap;
+}
+.rm-btn:hover { background: var(--dk-surface-3); }
+.rm-btn.is-active { border-color: var(--dk-accent); color: var(--dk-accent); }
+.rm-btn:disabled { opacity: .5; cursor: not-allowed; }
+.rm-btn:focus-visible, .rm-follow:focus-visible, .rm-name:focus-visible, .rm-tabs button:focus-visible, .rm-tline:focus-visible, .rm-x:focus-visible { outline: none; box-shadow: var(--dk-focus-glow); }
+.rm-primary { background: var(--dk-accent); border-color: var(--dk-accent); color: var(--dk-on-accent); }
+.rm-primary:hover { background: var(--dk-accent-hi); }
+
+/* ---- presence ---- */
+.rm-presence { display: flex; align-items: center; gap: var(--dk-s2); min-width: 0; max-width: 100%; flex-wrap: nowrap; }
+.rm-live { display: inline-flex; width: 8px; height: 8px; flex: none; }
+.rm-live i { width: 8px; height: 8px; border-radius: 50%; background: var(--dk-ink-3); }
+.rm-presence[data-connected="1"] .rm-live i { background: var(--dk-ok); box-shadow: 0 0 var(--dk-glow-lo) var(--dk-ok); }
+.rm-peers { display: flex; gap: var(--dk-s1); min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.rm-pill {
+  --rm-c: var(--dk-accent);
+  display: inline-flex; align-items: center; gap: var(--dk-s1); flex: none; height: 30px; padding: 0 var(--dk-s1) 0 3px;
+  border-radius: 999px; border: 1px solid var(--dk-hairline); background: var(--dk-surface-2); font-size: var(--dk-fs-2);
+}
+.rm-pill.is-following { border-color: var(--rm-c); }
+.rm-av {
+  display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; flex: none;
+  background: var(--rm-c); color: var(--dk-on-accent); font: 700 var(--dk-fs-1) / 1 var(--dk-font-body);
+}
+.rm-pname { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rm-name { background: none; border: 0; color: var(--dk-ink); font: 600 var(--dk-fs-2) var(--dk-font-body); cursor: text; padding: 0 var(--dk-s1); max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: var(--dk-r1); }
+.rm-name small { color: var(--dk-ink-3); font-weight: 500; }
+.rm-pill input { width: 130px; height: 24px; border-radius: var(--dk-r1); border: 1px solid var(--dk-hairline-strong); background: var(--dk-surface-solid); color: var(--dk-ink); font: 500 var(--dk-fs-2) var(--dk-font-body); padding: 0 var(--dk-s2); }
+.rm-badge { padding: 2px 6px; border-radius: 999px; background: var(--dk-accent-wash); color: var(--dk-accent); font: 600 var(--dk-fs-1) / 1.2 var(--dk-font-mono); white-space: nowrap; }
+.rm-follow { height: 22px; padding: 0 var(--dk-s2); border-radius: 999px; border: 1px solid var(--dk-hairline); background: none; color: var(--dk-ink-2); font: 600 var(--dk-fs-1) var(--dk-font-body); cursor: pointer; }
+.rm-follow[aria-pressed="true"] { background: var(--rm-c); border-color: var(--rm-c); color: var(--dk-on-accent); }
+
+/* ---- remote cursors (never takes a click) ---- */
+.rm-cursors { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+.rm-cursor { --rm-c: var(--dk-accent); position: absolute; display: flex; align-items: flex-start; gap: 2px; transition: left 80ms linear, top 80ms linear; pointer-events: none; }
+.rm-cursor svg { fill: var(--rm-c); stroke: var(--dk-bg); stroke-width: 1; filter: drop-shadow(var(--dk-e1)); }
+.rm-cursor b { margin-top: 12px; padding: 1px 6px; border-radius: var(--dk-r1); background: var(--rm-c); color: var(--dk-on-accent); font: 600 var(--dk-fs-1) / 1.4 var(--dk-font-body); white-space: nowrap; }
+
+/* ---- room strip: transcript + ghost tray + dropped cards (in the page flow, never over content) ---- */
+.rm-strip { flex: none; display: flex; flex-direction: column; gap: var(--dk-s2); padding: var(--dk-s2) 18px; border-bottom: 1px solid var(--dk-hairline); max-height: 42vh; overflow-y: auto; background: var(--dk-bg); }
+.rm-ask { display: flex; flex-direction: column; gap: var(--dk-s1); }
+.rm-ask-form { display: flex; align-items: center; gap: var(--dk-s2); min-width: 0; }
+.rm-ask-form input {
+  flex: 1; min-width: 0; height: 32px; padding: 0 var(--dk-s3); border-radius: var(--dk-r1);
+  border: 1px solid var(--dk-hairline-strong); background: var(--dk-surface-solid); color: var(--dk-ink);
+  font: 500 var(--dk-fs-2) var(--dk-font-body);
+}
+.rm-ask-form input:focus-visible { outline: none; box-shadow: var(--dk-focus-glow); }
+.rm-ask-status { margin: 0; font-size: var(--dk-fs-2); color: var(--dk-ink-2); }
+.rm-ask-status.is-thinking { color: var(--dk-accent); }
+.rm-ask-status.is-capped { color: var(--dk-warn); }
+.rm-ask-status.is-error { color: var(--dk-err); }
+.rm-transcript { border: 1px solid var(--dk-hairline); border-radius: var(--dk-r1); background: var(--dk-surface-2); }
+.rm-tline { display: flex; align-items: center; gap: var(--dk-s2); width: 100%; min-height: 32px; padding: 0 var(--dk-s3); background: none; border: 0; color: var(--dk-ink); font: 500 var(--dk-fs-2) var(--dk-font-body); cursor: pointer; text-align: left; border-radius: var(--dk-r1); }
+.rm-tdot { width: 6px; height: 6px; border-radius: 50%; background: var(--dk-err); flex: none; animation: rm-pulse var(--dk-dur-pulse) var(--dk-ease-io) infinite alternate; }
+.rm-tlast { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rm-tline small { color: var(--dk-ink-3); flex: none; }
+.rm-transcript ol { list-style: none; margin: 0; padding: 0 var(--dk-s3) var(--dk-s2); max-height: 140px; overflow-y: auto; font-size: var(--dk-fs-2); color: var(--dk-ink-2); display: flex; flex-direction: column; gap: 2px; }
+.rm-transcript li b, .rm-tlast b { color: var(--dk-ink); }
+.rm-transcript li.is-partial { color: var(--dk-ink-3); font-style: italic; }
+@keyframes rm-pulse { to { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .rm-tdot { animation: none; } .rm-cursor { transition: none; } }
+
+.rm-tray { display: flex; flex-direction: column; gap: var(--dk-s2); }
+.rm-tray-h { font: 600 var(--dk-fs-2) var(--dk-font-body); color: var(--dk-ink-2); }
+.rm-tray-h small { color: var(--dk-accent); margin-left: var(--dk-s1); }
+.rm-ghosts { display: flex; gap: var(--dk-s2); overflow-x: auto; padding-bottom: 2px; }
+.rm-ghosts:empty { display: none; }
+.rm-ghost {
+  flex: 0 0 min(300px, calc(100vw - 52px)); display: flex; flex-direction: column; gap: var(--dk-s1); padding: var(--dk-s2) var(--dk-s3);
+  border: 1px dashed var(--dk-hairline-strong); border-radius: var(--dk-r2); background: var(--dk-surface); min-width: 0;
+}
+.rm-ghost header { display: flex; align-items: center; gap: var(--dk-s1); flex-wrap: wrap; font-size: var(--dk-fs-1); color: var(--dk-ink-3); }
+.rm-ghost h4 { margin: 0; font: 600 var(--dk-fs-3) / 1.3 var(--dk-font-body); color: var(--dk-ink); overflow-wrap: anywhere; }
+.rm-gbody { margin: 0; font-size: var(--dk-fs-2); color: var(--dk-ink-2); overflow-wrap: anywhere; max-height: 72px; overflow-y: auto; white-space: pre-wrap; }
+.rm-glink { font-size: var(--dk-fs-1); color: var(--dk-accent); overflow-wrap: anywhere; }
+.rm-frame { width: 100%; height: 120px; border: 1px solid var(--dk-hairline); border-radius: var(--dk-r1); background: var(--dk-surface-solid); }
+.rm-checks { font-family: var(--dk-font-mono); color: var(--dk-warn); }
+.rm-checks.is-ok, .rm-done { color: var(--dk-ok); font-family: var(--dk-font-mono); }
+.rm-ghost footer { display: flex; gap: var(--dk-s2); margin-top: auto; }
+.rm-dropped ul { list-style: none; margin: var(--dk-s2) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--dk-s2); font-size: var(--dk-fs-2); }
+.rm-dropped li { padding: var(--dk-s2) var(--dk-s3); border: 1px solid var(--dk-hairline); border-radius: var(--dk-r1); background: var(--dk-surface-2); overflow-wrap: anywhere; }
+.rm-dropped li small { color: var(--dk-ink-3); }
+.rm-btn small { margin-left: var(--dk-s1); color: inherit; opacity: .7; }
+
+/* ---- invite sheet (fixed: works on the full-page Physics desk and inside the Desk) ---- */
+.rm-modal { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: var(--dk-s4); background: var(--dk-scrim); }
+.rm-modal > section {
+  width: min(640px, 100%); max-height: calc(100dvh - 2 * var(--dk-s4)); display: flex; flex-direction: column;
+  background: var(--dk-surface-solid); border: 1px solid var(--dk-hairline-strong); border-radius: var(--dk-r3); box-shadow: var(--dk-e3); overflow: hidden;
+}
+.rm-modal header { display: flex; align-items: center; justify-content: space-between; padding: var(--dk-s4) var(--dk-s4) var(--dk-s2); }
+.rm-modal h2 { margin: 0; font: var(--dk-display-w) var(--dk-fs-5) / 1.2 var(--dk-font-display); }
+.rm-x { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--dk-surface-2); color: var(--dk-ink); font-size: var(--dk-fs-5); cursor: pointer; }
+.rm-tabs { display: flex; gap: var(--dk-s1); padding: 0 var(--dk-s4); border-bottom: 1px solid var(--dk-hairline); overflow-x: auto; scrollbar-width: none; }
+.rm-tabs button { flex: none; min-height: 40px; padding: 0 var(--dk-s3); background: none; border: 0; border-bottom: 2px solid transparent; color: var(--dk-ink-2); font: 600 var(--dk-fs-2) var(--dk-font-body); cursor: pointer; }
+.rm-tabs button.is-on { color: var(--dk-ink); border-bottom-color: var(--dk-accent); }
+.rm-body { padding: var(--dk-s3) var(--dk-s4) var(--dk-s4); overflow-y: auto; display: flex; flex-direction: column; gap: var(--dk-s3); font-size: var(--dk-fs-3); color: var(--dk-ink-2); }
+.rm-body p { margin: 0; line-height: 1.5; }
+.rm-body code { font-family: var(--dk-font-mono); font-size: var(--dk-fs-2); color: var(--dk-ink); }
+.rm-muted { color: var(--dk-ink-3); font-size: var(--dk-fs-2); }
+.rm-note { padding: var(--dk-s2) var(--dk-s3); border-radius: var(--dk-r1); background: var(--dk-accent-wash); color: var(--dk-ink); font-size: var(--dk-fs-2); }
+.rm-row { display: flex; gap: var(--dk-s2); align-items: flex-end; flex-wrap: wrap; }
+.rm-field { display: flex; flex-direction: column; gap: var(--dk-s1); font-size: var(--dk-fs-1); color: var(--dk-ink-3); }
+.rm-field input, .rm-copy input, .rm-copy pre {
+  height: 32px; border-radius: var(--dk-r1); border: 1px solid var(--dk-hairline-strong); background: var(--dk-bg); color: var(--dk-ink);
+  font: 500 var(--dk-fs-2) var(--dk-font-mono); padding: 0 var(--dk-s2); min-width: 0;
+}
+.rm-field input { width: 140px; }
+.rm-copy { display: flex; flex-direction: column; gap: var(--dk-s1); }
+.rm-copy-l { font-size: var(--dk-fs-1); color: var(--dk-ink-3); }
+.rm-copy > div { display: flex; gap: var(--dk-s2); align-items: flex-start; }
+.rm-copy input { flex: 1; }
+.rm-copy pre { flex: 1; height: auto; margin: 0; padding: var(--dk-s2); white-space: pre-wrap; word-break: break-all; line-height: 1.5; max-height: 160px; overflow: auto; }
+.rm-copy.is-secret input { border-color: var(--dk-warn); }
+
+@media (max-width: 700px) {
+  .rm-strip { padding: var(--dk-s2) 12px; max-height: 38vh; }
+  .rm-presence { width: 100%; }
+  .rm-pname { max-width: 80px; }
+  .rm-name { max-width: 110px; }
+  .rm-modal { padding: var(--dk-s2); align-items: end; }
+  .rm-modal > section { max-height: calc(100dvh - 2 * var(--dk-s2)); }
+}
 /* Ripple HQ panels: Night Atlas / Paper Studio / Console via --dk-* tokens only.
    Zero hardcoded palette colours; every surface reads cleanly across all 3 desk themes. */
 
@@ -2282,163 +2571,6 @@
   background: rgba(255, 90, 31, 0.12);
   color: #c74110;
 }
-/*
- * Ripple desk design system: tokens.
- * Every colour, size, radius, shadow and duration in the desk comes from a --dk-* variable defined here.
- * Three looks (concepts A/B/C) are three token sets; components never branch on the theme.
- *   [data-theme="a"]  Night Atlas   warm black, ivory ink, Dash gold as light        (Sound Atlas / Dash lineage)
- *   [data-theme="b"]  Paper Studio  cream paper, graphite ink, ink-blue accent       (Keyes & Fox document lineage)
- *   [data-theme="c"]  Console       cold graphite, mint signal, mono labels, 4px     (Omarchy / hardware HUD lineage)
- */
-@font-face { font-family: "Hanken Grotesk"; src: url("/assets/hanken-grotesk-latin-wght-normal-CaVRRdDk.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "Cormorant Garamond"; src: url("/assets/cormorant-garamond-latin-500-normal-BsRWmXhO.woff2") format("woff2"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "Cormorant Garamond"; src: url("/assets/cormorant-garamond-latin-600-normal-Co1r35X9.woff2") format("woff2"); font-weight: 600; font-display: swap; }
-@font-face { font-family: "Newsreader"; src: url("/assets/newsreader-latin-wght-normal-CCVVNp6i.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
-@font-face { font-family: "JetBrains Mono"; src: url("/assets/jetbrains-mono-latin-500-normal-BWZEU5yA.woff2") format("woff2"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "JetBrains Mono"; src: url("/assets/jetbrains-mono-latin-600-normal-C8RAYTDA.woff2") format("woff2"); font-weight: 600; font-display: swap; }
-
-.dk {
-  /* scale (theme independent) */
-  --dk-s1: 4px; --dk-s2: 8px; --dk-s3: 12px; --dk-s4: 16px; --dk-s5: 24px; --dk-s6: 32px;
-  --dk-fs-1: 11px; --dk-fs-2: 12px; --dk-fs-3: 13px; --dk-fs-4: 15px; --dk-fs-5: 18px; --dk-fs-6: 24px; --dk-fs-7: 34px;
-  --dk-dur-fast: 160ms; --dk-dur-med: 280ms; --dk-dur-slow: 440ms;
-  --dk-ease-out: cubic-bezier(.23, 1, .32, 1);      /* the user is driving: fast start, soft landing */
-  --dk-ease-io: cubic-bezier(.65, 0, .35, 1);      /* the desk is driving: travel between places */
-  --dk-dur-breath: 4800ms; --dk-hint-hold: 6400ms; --dk-delay-ui: 200ms; --dk-delay-win: 120ms; --dk-stagger: 70ms;
-  --dk-scale-in: .985; --dk-glow-lo: 10px; --dk-glow-hi: 24px; --dk-orb-hi: #fff;
-  --dk-dur-pulse: 900ms; --dk-pop-y: 6px; --dk-pop-scale: .97; --dk-sheet-y: 40px; --dk-scrim: rgba(0, 0, 0, .46);
-  --dk-glow-dot: 12px; --dk-fade-op: .9;
-  --dk-hit: 44px;                                    /* minimum touch target */
-  --dk-safe-b: env(safe-area-inset-bottom, 0px);
-  --dk-safe-t: env(safe-area-inset-top, 0px);
-  --dk-font-body: "Hanken Grotesk", system-ui, sans-serif;
-  --dk-font-mono: "JetBrains Mono", ui-monospace, monospace;
-}
-
-/* ---- A: Night Atlas (default) ---- */
-.dk, .dk[data-theme="a"] {
-  color-scheme: dark;
-  --dk-bg: #0c0c0a;
-  --dk-bg-dot: rgba(236, 232, 223, .09);
-  --dk-surface: rgba(26, 25, 21, .66);               /* glass */
-  --dk-surface-solid: #16150f;
-  --dk-surface-2: rgba(236, 232, 223, .06);
-  --dk-surface-3: rgba(236, 232, 223, .11);
-  --dk-win: #12110d;
-  --dk-hairline: rgba(236, 232, 223, .10);
-  --dk-hairline-strong: rgba(236, 232, 223, .20);
-  --dk-ink: #ece8df; --dk-ink-2: rgba(236, 232, 223, .68); --dk-ink-3: rgba(236, 232, 223, .44);
-  --dk-accent: #d7b986; --dk-accent-hi: #e6cd96; --dk-on-accent: #1b1509;
-  --dk-accent-wash: rgba(236, 232, 223, .08);
-  --dk-ok: #9fd3a6; --dk-warn: #e58a5a; --dk-err: #ff9d8c;
-  --dk-font-display: "Cormorant Garamond", Georgia, serif;
-  --dk-display-w: 600; --dk-display-track: 0; --dk-label-font: var(--dk-font-body); --dk-label-case: none; --dk-label-track: 0;
-  --dk-r1: 10px; --dk-r2: 14px; --dk-r3: 22px; --dk-win-r: 14px;
-  --dk-glass: blur(14px) saturate(1.15);
-  --dk-rim: inset 0 1px 0 rgba(236, 232, 223, .10);
-  --dk-e1: 0 1px 2px rgba(0, 0, 0, .5);
-  --dk-e2: 0 8px 24px rgba(0, 0, 0, .45), var(--dk-rim);
-  --dk-e3: 0 24px 64px rgba(0, 0, 0, .6), var(--dk-rim);
-  --dk-focus-glow: 0 0 0 1px var(--dk-accent), 0 0 32px rgba(215, 185, 134, .18);
-  --dk-rise: 18px;
-}
-
-/* ---- B: Paper Studio ---- */
-.dk[data-theme="b"] {
-  color-scheme: light;
-  --dk-bg: #e9e4d8;
-  --dk-bg-dot: rgba(31, 29, 25, .13);
-  --dk-surface: rgba(251, 248, 241, .78);
-  --dk-surface-solid: #fbf8f1;
-  --dk-surface-2: rgba(31, 29, 25, .05);
-  --dk-surface-3: rgba(31, 29, 25, .09);
-  --dk-win: #fbf8f1;
-  --dk-hairline: rgba(31, 29, 25, .14);
-  --dk-hairline-strong: rgba(31, 29, 25, .28);
-  --dk-ink: #1f1d19; --dk-ink-2: rgba(31, 29, 25, .70); --dk-ink-3: rgba(31, 29, 25, .46);
-  --dk-accent: #2c4a93; --dk-accent-hi: #3d5fb3; --dk-on-accent: #fbf8f1;
-  --dk-accent-wash: rgba(44, 74, 147, .10);
-  --dk-ok: #2f7a4a; --dk-warn: #9a6a12; --dk-err: #b3382a;
-  --dk-font-display: "Newsreader", Georgia, serif;
-  --dk-display-w: 500; --dk-display-track: -.01em; --dk-label-font: var(--dk-font-body); --dk-label-case: none; --dk-label-track: 0;
-  --dk-r1: 6px; --dk-r2: 10px; --dk-r3: 16px; --dk-win-r: 8px;
-  --dk-glass: blur(14px) saturate(1.2);
-  --dk-rim: inset 0 1px 0 rgba(255, 255, 255, .8);
-  --dk-e1: 0 1px 1px rgba(60, 50, 30, .10);
-  --dk-e2: 0 6px 18px rgba(60, 50, 30, .14), var(--dk-rim);
-  --dk-e3: 0 18px 48px rgba(60, 50, 30, .20), var(--dk-rim);
-  --dk-focus-glow: 0 0 0 2px var(--dk-accent), 0 10px 30px rgba(44, 74, 147, .16);
-  --dk-rise: 0px;
-}
-
-/* ---- C: Console ---- */
-.dk[data-theme="c"] {
-  color-scheme: dark;
-  --dk-bg: #090d10;
-  --dk-bg-dot: rgba(98, 230, 181, .10);
-  --dk-surface: rgba(14, 20, 24, .86);
-  --dk-surface-solid: #0e1418;
-  --dk-surface-2: rgba(214, 226, 228, .05);
-  --dk-surface-3: rgba(214, 226, 228, .10);
-  --dk-win: #0b1013;
-  --dk-hairline: rgba(214, 226, 228, .13);
-  --dk-hairline-strong: rgba(214, 226, 228, .28);
-  --dk-ink: #d6e2e4; --dk-ink-2: rgba(214, 226, 228, .66); --dk-ink-3: rgba(214, 226, 228, .42);
-  --dk-accent: #62e6b5; --dk-accent-hi: #8ff2cc; --dk-on-accent: #04130d;
-  --dk-accent-wash: rgba(98, 230, 181, .12);
-  --dk-ok: #62e6b5; --dk-warn: #f0c35c; --dk-err: #ff7a7a;
-  --dk-font-display: "JetBrains Mono", ui-monospace, monospace;
-  --dk-display-w: 600; --dk-display-track: -.02em; --dk-label-font: var(--dk-font-mono); --dk-label-case: uppercase; --dk-label-track: .08em;
-  --dk-r1: 3px; --dk-r2: 4px; --dk-r3: 6px; --dk-win-r: 4px;
-  --dk-glass: blur(6px);
-  --dk-rim: inset 0 0 0 1px rgba(214, 226, 228, .04);
-  --dk-e1: none;
-  --dk-e2: 0 0 0 1px var(--dk-hairline);
-  --dk-e3: 0 12px 40px rgba(0, 0, 0, .6), 0 0 0 1px var(--dk-hairline);
-  --dk-focus-glow: 0 0 0 1px var(--dk-accent), 0 0 20px rgba(98, 230, 181, .22);
-  --dk-rise: 6px;
-}
-
-/* ---- Taku Pearl: bright pearl-sky glass from Taku OS feedTokens.ts ---- */
-.dk[data-theme="taku"] {
-  color-scheme: light;
-  --dk-bg: #ebeef3;
-  --dk-bg-dot: rgba(27, 27, 27, .09);
-  --dk-surface: rgba(255, 255, 255, .86);
-  --dk-surface-solid: #ffffff;
-  --dk-surface-2: rgba(0, 0, 0, .04);
-  --dk-surface-3: rgba(0, 0, 0, .08);
-  --dk-win: rgba(255, 255, 255, .92);
-  --dk-hairline: rgba(0, 0, 0, .09);
-  --dk-hairline-strong: rgba(0, 0, 0, .18);
-  --dk-ink: rgba(0, 0, 0, .92);
-  --dk-ink-2: rgba(0, 0, 0, .70);
-  --dk-ink-3: rgba(0, 0, 0, .50);
-  --dk-accent: #ff713e;
-  --dk-accent-hi: #ff865a;
-  --dk-on-accent: #ffffff;
-  --dk-accent-wash: rgba(255, 113, 62, .12);
-  --dk-ok: #1c7d42;
-  --dk-warn: #c26a06;
-  --dk-err: #dc2626;
-  --dk-font-display: "Hanken Grotesk", system-ui, sans-serif;
-  --dk-display-w: 600;
-  --dk-display-track: -.02em;
-  --dk-label-font: var(--dk-font-body);
-  --dk-label-case: none;
-  --dk-label-track: -.005em;
-  --dk-r1: 10px;
-  --dk-r2: 16px;
-  --dk-r3: 24px;
-  --dk-win-r: 20px;
-  --dk-glass: blur(18px) saturate(1.35);
-  --dk-rim: inset 0 1px 0 rgba(255, 255, 255, .95);
-  --dk-e1: 0 1px 2px rgba(15, 23, 42, .06);
-  --dk-e2: 0 10px 28px rgba(15, 23, 42, .08), var(--dk-rim);
-  --dk-e3: 0 22px 54px rgba(15, 23, 42, .13), var(--dk-rim);
-  --dk-focus-glow: 0 0 0 1.5px #ff713e, 0 16px 38px rgba(255, 113, 62, .18);
-  --dk-rise: 12px;
-}
 /* Ripple desk UI kit: component styles. Values come from tokens.css only. */
 .ku-btn {
   appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--dk-s2);
@@ -2504,6 +2636,26 @@
   .ku-btn, .ku-seg { height: var(--dk-hit); } .ku-btn.ku-icon { width: var(--dk-hit); }
 }
 @media (prefers-reduced-motion: reduce) { .ku-btn, .ku-seg button, .ku-pop, .ku-sheet, .ku-sheet > section, .ku-caret { transition: none; animation: none; } .ku-status[data-state="saving"] i { animation: none; } }
+/* z0live voice ribbon: one line on the bottom edge, never a control surface. */
+.vr {
+  position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 40;
+  display: flex; align-items: center; gap: 10px; max-width: min(92vw, 980px);
+  padding: 6px 14px; border-radius: 999px; pointer-events: none;
+  font: 500 13px/1.3 ui-sans-serif, system-ui, sans-serif; color: var(--dk-ink, #f3ead8);
+  background: color-mix(in srgb, var(--dk-bg, #0d0b08) 72%, transparent); backdrop-filter: blur(10px);
+  border: 1px solid color-mix(in srgb, var(--dk-ink, #f3ead8) 14%, transparent);
+}
+.vr b { font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: 11px; opacity: .7; }
+.vr-line { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
+.vr[data-partial="1"] .vr-line { opacity: .7; font-style: italic; }
+.vr-del { white-space: nowrap; opacity: .75; font-size: 12px; }
+.vr-orb { width: 10px; height: 10px; border-radius: 50%; flex: none; background: #8a8170; transform: scale(calc(1 + var(--lvl) * .6)); transition: transform .12s, background .2s; }
+.vr[data-phase="listening"] .vr-orb { background: #6fb6ff; }
+.vr[data-phase="hearing"] .vr-orb { background: #4fd1a5; animation: vr-pulse 1s ease-in-out infinite; }
+.vr[data-phase="thinking"] .vr-orb { background: #e7b84a; animation: vr-pulse 1.6s ease-in-out infinite; }
+.vr[data-phase="speaking"] .vr-orb { background: #f08a5d; animation: vr-pulse .7s ease-in-out infinite; }
+@keyframes vr-pulse { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .vr-orb { animation: none !important; } }
 /* The spatial desk. Motion is transform/opacity only; the world div is the one moving layer.
    Every value is a --dk-* token (ui/tokens.css); components live in ui/kit.css. */
 html, body, #root { height: 100%; margin: 0; }
@@ -2551,6 +2703,7 @@ html, body, #root { height: 100%; margin: 0; }
 .dk-win-body > video, .dk-win-body > img, .dk-win-body > iframe { width: 100%; height: 100%; object-fit: contain; border: 0; background: #000; }
 .dk-win-body > audio { width: 100%; margin-top: 8px; }
 .dk-dzi { width: 100%; height: 100%; }
+.dk-app { width: 100%; height: 100%; } .dk-app > * { width: 100%; height: 100%; }
 
 /* content kinds: notes are a real note, text is a real page */
 .dk-text, .dk-note, .dk-repo { margin: 0; padding: var(--dk-s4) var(--dk-s5); white-space: pre-wrap; overflow: auto; height: 100%; box-sizing: border-box; color: var(--dk-ink-2); }
@@ -2625,6 +2778,10 @@ html, body, #root { height: 100%; margin: 0; }
 
 /* a soft floor on game windows: content that scrolls inside the frame fades out instead of being cut */
 .dk-win-body:has(> iframe)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--dk-s5); pointer-events: none; background: linear-gradient(to bottom, transparent, var(--dk-win)); opacity: var(--dk-fade-op); }
+/* multiplayer room bar (presence + ghost tray + transcript), docked under the pager/dock */
+.dk-room { width: min(720px, 100%); box-sizing: border-box; display: flex; flex-direction: column; gap: var(--dk-s2); padding: var(--dk-s2); border: 1px solid var(--dk-hairline-strong); border-radius: var(--dk-r3, 16px); background: var(--dk-surface-solid); box-shadow: var(--dk-e2); max-height: 46vh; overflow: hidden; }
+.dk-room .rm-strip { border-bottom: 0; padding: 0; background: none; max-height: calc(46vh - 64px); }
+@media (max-width: 700px) { .dk-room { max-height: 40vh; } .dk-room .rm-strip { max-height: calc(40vh - 64px); } }
 /*
  * Ripple desk design system: tokens.
  * Every colour, size, radius, shadow and duration in the desk comes from a --dk-* variable defined here.
@@ -2640,7 +2797,7 @@ html, body, #root { height: 100%; margin: 0; }
 @font-face { font-family: "JetBrains Mono"; src: url("/assets/jetbrains-mono-latin-500-normal-BWZEU5yA.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "JetBrains Mono"; src: url("/assets/jetbrains-mono-latin-600-normal-C8RAYTDA.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 
-.dk {
+.dk, .rm-scope {
   /* scale (theme independent) */
   --dk-s1: 4px; --dk-s2: 8px; --dk-s3: 12px; --dk-s4: 16px; --dk-s5: 24px; --dk-s6: 32px;
   --dk-fs-1: 11px; --dk-fs-2: 12px; --dk-fs-3: 13px; --dk-fs-4: 15px; --dk-fs-5: 18px; --dk-fs-6: 24px; --dk-fs-7: 34px;
@@ -2659,7 +2816,7 @@ html, body, #root { height: 100%; margin: 0; }
 }
 
 /* ---- A: Night Atlas (default) ---- */
-.dk, .dk[data-theme="a"] {
+.dk, .dk[data-theme="a"], .rm-scope {
   color-scheme: dark;
   --dk-bg: #0c0c0a;
   --dk-bg-dot: rgba(236, 232, 223, .09);

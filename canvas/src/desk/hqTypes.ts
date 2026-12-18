@@ -21,6 +21,7 @@ export interface HqThread {
   openPrCount: number;
   prUrls: string[];
   lastPreview: string;
+  pulse?: HqAgentPulse;
 }
 
 export interface HqHermesSession {
@@ -51,6 +52,7 @@ export interface HqKanbanCard {
   blockKind: string;
   reason: string;
   ownerAction: boolean;
+  pulse?: HqAgentPulse;
 }
 
 export interface HqKanbanBoardCount {
@@ -72,6 +74,7 @@ export interface HqPr {
   updatedAt: string;
   ageMin: number;
   stream: StreamId;
+  visual?: HqPrVisual;
 }
 
 export interface HqService {
@@ -160,6 +163,36 @@ export interface HqSnapshot {
   services: HqService[];
   boards: HqBoardLink[];
   recentCaptures: HqCaptureItem[];
+  artifacts?: HqArtifact[];
+}
+
+export type CiState = 'pass' | 'fail' | 'pending' | 'none';
+
+export interface HqPrVisual {
+  additions: number;
+  deletions: number;
+  changedFiles: number;
+  files: { path: string; additions: number; deletions: number }[];
+  ci: CiState;
+  reviewDecision: string;
+  mergeable: string;
+}
+
+export interface HqAgentPulse {
+  pulse: string;
+  milestones: { label: string; done: boolean }[];
+}
+
+export interface HqArtifact {
+  id: string;
+  kind: 'device' | 'mirror' | 'render' | 'screenshot';
+  title: string;
+  source: string;
+  thumb: string;
+  w: number;
+  h: number;
+  ageMin: number;
+  updatedAt: string;
 }
 
 export interface TranscriptMessage {

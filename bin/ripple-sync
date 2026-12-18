@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Two-way mirror between a local ripple session dir and a remote ripple server. See server/sync.ts, docs/GCP-HOSTING.md.
+set -euo pipefail
+HERE=$(cd "$(dirname "$0")/.." && pwd)
+exec bun "$HERE/server/sync.ts" "$@"
