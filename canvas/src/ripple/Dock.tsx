@@ -15,6 +15,7 @@
 import { appLine, useAppCards } from "../apps";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { checksLabel, receiptLine, type Card, type Presence } from "@kvnloo/ripple-sync/model";
+import { roomWarning } from "../app/roomWarning";
 import type { RoomStatus } from "@kvnloo/ripple-sync/transport";
 import { useCardsVersion, useMeta } from "../app/ctx";
 import { useUi } from "../app/ui";
@@ -141,7 +142,7 @@ export function Dock({ boot, focusId, onExpand, onDeclare, onGate, status }: Doc
         </div>
         <div className="ripple-row">
           <span className="chip on ripple-phase" data-testid="dock-phase">{phase}</span>
-          {ro && <span className="ripple-ro" data-testid="dock-readonly">host offline · read-only</span>}
+          {ro && <span className="ripple-ro" role="status" data-testid="dock-readonly">{roomWarning(roomStatus)}</span>}
           {status && <span className="ripple-status" data-testid="dock-status">{status}</span>}
           <span className="ripple-halos">
             {agents.map((a) => (

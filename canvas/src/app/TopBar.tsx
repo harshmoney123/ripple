@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { roomWarning } from "./roomWarning";
 import type { Presence } from "@kvnloo/ripple-sync/model";
 import { PHASES } from "@kvnloo/ripple-sync/model";
 import { tryRule, useCardsVersion, useMeta, useRoom } from "./ctx";
@@ -46,7 +47,12 @@ function FinishLine() {
 
 export function TopBar() {
   const ctx = useRoom();
-  const { room, me, presences } = ctx;
+  const { room, me, presences, transport } = ctx;
+  const [warning, setWarning] = useState("");
+  useEffect(() => {
+    setWarning("");
+    return transport.onStatus?.((status) => setWarning(roomWarning(status)));
+  }, [transport]);
   const meta = useMeta(room);
   const trayOpen = useUi((s) => s.trayOpen);
   useCardsVersion(room);
@@ -61,6 +67,7 @@ export function TopBar() {
   return (
     <header className="topbar">
       <div className="title">{meta.title ?? "Room"}</div>
+      {warning && <span role="status" data-testid="room-readonly">{warning}</span>}
       <div className="people" data-testid="people">{people.map((p) => <Halo key={p.peerId} p={p} />)}</div>
       <FinishLine />
       <div className="phase" role="group" aria-label="phase" data-testid="phase">
