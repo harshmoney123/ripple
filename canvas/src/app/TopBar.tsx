@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Presence } from "@kvnloo/ripple-sync/model";
 import { PHASES } from "@kvnloo/ripple-sync/model";
 import { tryRule, useCardsVersion, useMeta, useRoom } from "./ctx";
+import { copyInvite } from "./copyInvite";
 import { ui, useUi } from "./ui";
 
 function Halo({ p }: { p: Presence }) {
@@ -76,7 +77,7 @@ export function TopBar() {
       <button className="end" data-testid="end" onClick={end}>End</button>
       {ctx.inviteLink && (
         <button className="invite" data-testid="invite" title={ctx.inviteLink}
-          onClick={() => { void navigator.clipboard?.writeText(ctx.inviteLink!).catch(() => {}); ctx.toast("invite link copied"); }}>Invite</button>
+          onClick={() => { void copyInvite(ctx.inviteLink!, ctx.toast); }}>Invite</button>
       )}
       <button
         type="button"

@@ -1,3 +1,4 @@
+import { copyText } from "../app/copyInvite";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { HqSnapshot, StreamId, TranscriptMessage } from "./hqTypes";
 import "./hq.css";
@@ -808,8 +809,8 @@ function ShipyardView() {
                   <button
                     type="button"
                     className="hq-btn"
-                    onClick={() => {
-                      void navigator.clipboard?.writeText(cmd);
+                    onClick={async () => {
+                      if (!(await copyText(cmd, "Copy this merge command:"))) return;
                       setCopied(p.url);
                       setTimeout(() => setCopied(null), 1800);
                     }}
