@@ -23,6 +23,19 @@ def publish(call, **args):
     return result(call("room_publish_artifact", {"title": "Demo", **args}))
 
 
+def test_experiment_snapshot(paired, call):
+    run = {"run": "run-42", "source": "rev <abc>", "metrics": {"loss": 0, "<script>": 0.75}}
+    assert publish(call, experiment=run)["ok"]
+    msg = paired.recv()
+    ref = msg["card"]["data"]["bundle"]
+    html = base64.b64decode(msg["blobs"][ref["sha256"]]).decode()
+    assert "run-42" in html and "rev &lt;abc&gt;" in html
+    assert "&lt;script&gt;" in html and "<script>" not in html
+    assert "<td>0</td>" in html and "<td>0.75</td>" in html
+    assert "exactly one" in publish(call, html=HTML, experiment=run)["error"]
+    assert not publish(call, experiment={**run, "metrics": {"loss": True}})["ok"]
+
+
 def test_publish_done_with_snapshot(service, paired, call):
     value = publish(call, html=HTML, snapshot_base64=base64.b64encode(PNG).decode(), checks=PASS, done=True,
                     assumption="dark mode")

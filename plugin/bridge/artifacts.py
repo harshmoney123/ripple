@@ -9,9 +9,11 @@ from __future__ import annotations
 import base64
 import binascii
 import hashlib
+import math
 import os
 import re
 import stat
+from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Iterable, Optional
@@ -138,10 +140,24 @@ def blob(data: bytes, mime: str) -> tuple[dict, str]:
 
 
 def html_blob(args: dict, roots: Iterable[Path]) -> tuple[dict, str]:
-    if bool(args.get("html")) == bool(args.get("html_path")):
-        raise ValueError("Pass exactly one of html or html_path.")
-    data = args["html"].encode("utf-8", "replace") if args.get("html") \
-        else read_file(args["html_path"], roots, (".html", ".htm"))
+    if sum(bool(args.get(k)) for k in ("html", "html_path", "experiment")) != 1:
+        raise ValueError("Pass exactly one of html, html_path or experiment.")
+    if args.get("experiment"):
+        run = args["experiment"]
+        rows = []
+        for name, value in run["metrics"].items():
+            if isinstance(value, float) and not math.isfinite(value):
+                raise ValueError("Metrics must be finite.")
+            rows.append(f'<tr><th scope="row">{escape(name)}</th><td>{value}</td></tr>')
+        data = (f'<!doctype html><meta charset="utf-8"><title>{escape(run["run"])}</title>'
+                '<style>body{font:16px system-ui;overflow-wrap:anywhere;color-scheme:light dark}'
+                'table{width:100%}th{text-align:left}td{text-align:right;font-variant-numeric:tabular-nums}</style>'
+                f'<h1>{escape(run["run"])}</h1><p>Source: {escape(run["source"])}</p>'
+                f'<table><caption>Reported metrics</caption>{"".join(rows)}</table>').encode("utf-8", "replace")
+    elif args.get("html"):
+        data = args["html"].encode("utf-8", "replace")
+    else:
+        data = read_file(args["html_path"], roots, (".html", ".htm"))
     reference = blob(data, "text/html")
     check_bundle(data)
     return reference

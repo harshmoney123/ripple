@@ -58,6 +58,18 @@ on a machine can hold port 8797.
 | `room_request_run` | `run_request`, `status` | blocks for your answer; **runs nothing** |
 | `room_publish_artifact` | `artifact` | one inlined HTML file ≤ 25 MiB, optional PNG; `done` refused unless there are checks and all pass |
 
+For a research snapshot, pass `experiment` instead of `html` or `html_path`
+to `room_publish_artifact`, for example:
+
+```json
+{"title":"Validation run", "experiment":{"run":"run-42", "source":"revision abc123, step 500", "metrics":{"loss":0.12,"accuracy":0.92}}}
+```
+
+Publish another snapshot with the same `cardId` to update your own card.
+The bridge renders the supplied values as an inline table. It never fetches the
+source, polls a tracker or treats a metric as a passing check. Use a revision
+or dataset label rather than a private URL.
+
 `checks` are what the agent reports. The bridge enforces the arithmetic, not the
 truth of each item.
 
